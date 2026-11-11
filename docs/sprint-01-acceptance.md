@@ -59,6 +59,8 @@ asserts that mastery increases.
 
 - Writing, Listening, Speaking and mock exams (screens marked with their
   future phase).
+- Reading parts that require long passages and matching/gapped-text support in
+  the generator.
 - Authentication, multi-user accounts, PostgreSQL, file storage.
 - Real LLM provider adapters (interface and prompt are ready).
 - PDF import.
