@@ -14,10 +14,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
-from app.config import get_settings  # noqa: E402
-from app.db import SessionLocal, engine  # noqa: E402
-from app.engines.knowledge.importer import import_catalog  # noqa: E402
-from app.models import Base  # noqa: E402
+from app.config import get_settings
+from app.db import SessionLocal, engine
+from app.engines.knowledge.importer import import_catalog
+from app.models import Base
 
 
 def main() -> int:
