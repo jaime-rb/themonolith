@@ -1,0 +1,76 @@
+{
+  "level": "C1",
+  "version": "1.0",
+  "objectives": [
+    {
+      "id": "C1-LO-01",
+      "statement": "Use negative and conditional inversion accurately in formal contexts.",
+      "skill": "USE_OF_ENGLISH",
+      "topics": ["INVERSION"],
+      "success_criteria": "Produces inverted auxiliary order after negative adverbials and in conditional clauses."
+    },
+    {
+      "id": "C1-LO-02",
+      "statement": "Form the required word class and meaning in Cambridge Part 3 word formation tasks.",
+      "skill": "USE_OF_ENGLISH",
+      "topics": ["WORD_FORMATION"],
+      "success_criteria": "Applies prefixes and suffixes correctly, including negative forms."
+    },
+    {
+      "id": "C1-LO-03",
+      "statement": "Select accurate collocations in formal and academic texts.",
+      "skill": "USE_OF_ENGLISH",
+      "topics": ["COLLOCATIONS"],
+      "success_criteria": "Chooses the conventional word partnership in multiple-choice cloze items."
+    },
+    {
+      "id": "C1-LO-04",
+      "statement": "Manage cohesion with advanced discourse markers.",
+      "skill": "USE_OF_ENGLISH",
+      "topics": ["DISCOURSE_MARKERS", "CONJUNCTIONS_AND_LINKERS"],
+      "success_criteria": "Uses markers that match the logical relationship and register."
+    },
+    {
+      "id": "C1-LO-05",
+      "statement": "Rewrite sentences with key word transformations while preserving meaning.",
+      "skill": "USE_OF_ENGLISH",
+      "topics": ["PASSIVE_VOICE", "CLEFT_SENTENCES", "INVERSION", "ADVANCED_MODALITY"],
+      "success_criteria": "Matches validated transformation variants and uses the given key word unchanged."
+    },
+    {
+      "id": "C1-LO-06",
+      "statement": "Use nominalisation and complex noun phrases to write formally.",
+      "skill": "WRITING",
+      "topics": ["NOMINALISATION", "COMPLEX_NOUN_PHRASES"],
+      "success_criteria": "Converts clauses into noun phrases without losing meaning or clarity."
+    },
+    {
+      "id": "C1-LO-07",
+      "statement": "Hedge and boost claims appropriately in academic argument.",
+      "skill": "WRITING",
+      "topics": ["HEDGING_AND_BOOSTING", "ADVANCED_MODALITY"],
+      "success_criteria": "Calibrates certainty to the evidence presented."
+    },
+    {
+      "id": "C1-LO-08",
+      "statement": "Maintain a consistent formal register and tone.",
+      "skill": "WRITING",
+      "topics": ["FORMAL_REGISTER_AND_TONE", "PASSIVE_VOICE"],
+      "success_criteria": "Avoids inappropriate informal features in formal texts."
+    },
+    {
+      "id": "C1-LO-09",
+      "statement": "Discuss environmental and social issues with precise vocabulary.",
+      "skill": "READING",
+      "topics": ["ENVIRONMENT_AND_SOCIETY", "MEDIA_AND_POLITICS"],
+      "success_criteria": "Understands and selects advanced topic vocabulary in context."
+    },
+    {
+      "id": "C1-LO-10",
+      "statement": "Apply elimination strategies to C1 Advanced Reading and Use of English.",
+      "skill": "USE_OF_ENGLISH",
+      "topics": ["COLLOCATIONS", "DISCOURSE_MARKERS"],
+      "success_criteria": "Eliminates distractors using collocation, grammar and meaning clues."
+    }
+  ]
+}

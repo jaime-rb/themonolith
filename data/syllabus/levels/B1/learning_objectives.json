@@ -1,0 +1,76 @@
+{
+  "level": "B1",
+  "version": "1.0",
+  "objectives": [
+    {
+      "id": "B1-LO-01",
+      "statement": "Use present perfect and past simple appropriately to talk about experiences and finished events.",
+      "skill": "USE_OF_ENGLISH",
+      "topics": ["PRESENT_TENSES", "PAST_TENSES"],
+      "success_criteria": "Chooses the correct tense in short narrative and experience contexts."
+    },
+    {
+      "id": "B1-LO-02",
+      "statement": "Sequence past events using the past perfect simple.",
+      "skill": "USE_OF_ENGLISH",
+      "topics": ["PAST_PERFECT"],
+      "success_criteria": "Uses had + past participle correctly after by the time and when."
+    },
+    {
+      "id": "B1-LO-03",
+      "statement": "Use first and second conditionals to discuss real and hypothetical situations.",
+      "skill": "USE_OF_ENGLISH",
+      "topics": ["CONDITIONALS"],
+      "success_criteria": "Selects the correct verb forms in conditional sentences."
+    },
+    {
+      "id": "B1-LO-04",
+      "statement": "Combine ideas with defining and non-defining relative clauses.",
+      "skill": "USE_OF_ENGLISH",
+      "topics": ["RELATIVE_CLAUSES"],
+      "success_criteria": "Completes relative clauses with who, which, that, where and whose."
+    },
+    {
+      "id": "B1-LO-05",
+      "statement": "Understand and use common phrasal verbs in everyday contexts.",
+      "skill": "USE_OF_ENGLISH",
+      "topics": ["PHRASAL_VERBS"],
+      "success_criteria": "Chooses phrasal verbs that fit the meaning and grammar of the sentence."
+    },
+    {
+      "id": "B1-LO-06",
+      "statement": "Compare people, places and things using comparative and superlative structures.",
+      "skill": "USE_OF_ENGLISH",
+      "topics": ["COMPARATIVES_AND_SUPERLATIVES"],
+      "success_criteria": "Forms comparatives and superlatives correctly, including as ... as."
+    },
+    {
+      "id": "B1-LO-07",
+      "statement": "Link ideas with common conjunctions and linking adverbs.",
+      "skill": "USE_OF_ENGLISH",
+      "topics": ["CONJUNCTIONS_AND_LINKERS"],
+      "success_criteria": "Chooses linkers that express contrast, reason and result."
+    },
+    {
+      "id": "B1-LO-08",
+      "statement": "Talk about past habits and states using used to and would.",
+      "skill": "USE_OF_ENGLISH",
+      "topics": ["USED_TO_AND_WOULD"],
+      "success_criteria": "Distinguishes past habits from present situations."
+    },
+    {
+      "id": "B1-LO-09",
+      "statement": "Use topic vocabulary related to work, study and travel.",
+      "skill": "READING",
+      "topics": ["WORK_AND_STUDY", "TRAVEL_AND_HOLIDAYS"],
+      "success_criteria": "Recognises and uses common collocations in familiar topics."
+    },
+    {
+      "id": "B1-LO-10",
+      "statement": "Apply strategies for open cloze tasks in B1 Preliminary Reading Part 6.",
+      "skill": "READING",
+      "topics": ["ARTICLES_AND_DETERMINERS", "PREPOSITIONS_OF_TIME_AND_PLACE", "CONJUNCTIONS_AND_LINKERS"],
+      "success_criteria": "Predicts grammatical words from context before checking meaning."
+    }
+  ]
+}

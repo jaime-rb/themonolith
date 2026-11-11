@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cambridge-trainer.local/schema/topic.schema.json",
+  "title": "Cambridge English Trainer topic concept",
+  "description": "Schema for a shared concept or a level-specific topic. Shared files use {version, concepts}; level files use {level, version, topics}.",
+  "type": "object",
+  "required": ["id", "name", "description", "category"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]{2,79}$",
+      "description": "Stable UPPER_SNAKE_CASE identifier. Never renamed once used by attempts."
+    },
+    "name": { "type": "string", "minLength": 2, "maxLength": 160 },
+    "description": { "type": "string", "minLength": 10 },
+    "category": {
+      "type": "string",
+      "enum": [
+        "GRAMMAR",
+        "VOCABULARY",
+        "COLLOCATIONS",
+        "PHRASAL_VERBS",
+        "DEPENDENT_PREPOSITIONS",
+        "WORD_FORMATION",
+        "COMMUNICATIVE_FUNCTIONS",
+        "EXAM_STRATEGIES"
+      ]
+    },
+    "difficulty": { "type": "integer", "minimum": 1, "maximum": 5 },
+    "level_requirements": {
+      "type": "object",
+      "description": "Shared concepts must define at least one level. Keys are CEFR levels; values describe the focus at that level.",
+      "propertyNames": { "enum": ["A2", "B1", "B2", "C1", "C2"] },
+      "additionalProperties": {
+        "type": "array",
+        "items": { "type": "string", "minLength": 1 }
+      }
+    },
+    "focus": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Level-file shorthand converted into level_requirements[level]."
+    },
+    "subtopics": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "exercise_types": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "MULTIPLE_CHOICE",
+          "OPEN_CLOZE",
+          "WORD_FORMATION",
+          "KEY_WORD_TRANSFORMATION",
+          "GAPPED_TEXT",
+          "MATCHING"
+        ]
+      },
+      "minItems": 1
+    },
+    "prerequisites": {
+      "type": "array",
+      "description": "Topic IDs that should be practised first. Unknown IDs produce a loader warning and are skipped.",
+      "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{2,79}$" }
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "examples": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          { "type": "string" },
+          {
+            "type": "object",
+            "required": ["sentence"],
+            "properties": {
+              "sentence": { "type": "string", "minLength": 1 },
+              "note": { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" }
+  },
+  "examples": [
+    {
+      "id": "RELATIVE_CLAUSES",
+      "name": "Relative Clauses",
+      "description": "Defining and non-defining relative clauses.",
+      "category": "GRAMMAR",
+      "difficulty": 3,
+      "level_requirements": {
+        "B1": ["who", "which", "that", "where"],
+        "B2": ["non-defining", "whose", "preposition + relative pronoun"],
+        "C1": ["reduced relatives", "advanced relative structures"]
+      },
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE"],
+      "prerequisites": ["WORD_ORDER"],
+      "tags": ["grammar", "clauses"],
+      "version": "1.0"
+    }
+  ]
+}

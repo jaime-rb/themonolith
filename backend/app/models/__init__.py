@@ -1,0 +1,26 @@
+"""Import every model so SQLAlchemy metadata is complete."""
+
+from app.models.base import Base, TimestampMixin, utcnow
+from app.models.catalog import ExamType, Level, Topic, TopicRelation
+from app.models.exercise import AnswerKey, Exercise, ExerciseItem
+from app.models.learning import Attempt, ErrorRecord, ReviewSchedule, StudySession, TopicProgress
+from app.models.user import User
+
+__all__ = [
+    "Base",
+    "TimestampMixin",
+    "utcnow",
+    "Level",
+    "ExamType",
+    "Topic",
+    "TopicRelation",
+    "User",
+    "Exercise",
+    "ExerciseItem",
+    "AnswerKey",
+    "StudySession",
+    "Attempt",
+    "ErrorRecord",
+    "TopicProgress",
+    "ReviewSchedule",
+]

@@ -1,0 +1,50 @@
+{
+  "id": "curated-c1-inversion-001",
+  "title": "Negative and restrictive inversion",
+  "level": "C1",
+  "skill": "USE_OF_ENGLISH",
+  "exercise_type": "MULTIPLE_CHOICE",
+  "part": 1,
+  "difficulty": 4,
+  "instructions": "Choose the option that completes each sentence correctly.",
+  "context": null,
+  "topics": ["INVERSION", "FORMAL_REGISTER_AND_TONE"],
+  "items": [
+    {
+      "prompt": "Never ___ such a remarkable performance.",
+      "options": ["have I seen", "I have seen", "I saw", "did I saw"],
+      "answer": "have I seen",
+      "explanation": "After the negative adverbial never, the auxiliary comes before the subject: have I seen."
+    },
+    {
+      "prompt": "Not only ___ late, but he also forgot the documents.",
+      "options": ["was he", "he was", "he is", "did he"],
+      "answer": "was he",
+      "explanation": "Not only at the start of the clause triggers inversion of the auxiliary and subject."
+    },
+    {
+      "prompt": "Hardly ___ the house when the phone rang.",
+      "options": ["had I entered", "I had entered", "did I enter", "I entered"],
+      "answer": "had I entered",
+      "explanation": "Hardly ... when requires the past perfect with inversion: hardly had I entered ... when."
+    },
+    {
+      "prompt": "Rarely ___ such dedication in a junior employee.",
+      "options": ["does one see", "one sees", "one does see", "sees one"],
+      "answer": "does one see",
+      "explanation": "Rarely triggers inversion with the present simple auxiliary: rarely does one see."
+    },
+    {
+      "prompt": "___ I known about the traffic, I would have left earlier.",
+      "options": ["Had", "Have", "If", "Should"],
+      "answer": "Had",
+      "explanation": "Conditional inversion replaces if with Had: Had I known = If I had known."
+    },
+    {
+      "prompt": "Under no circumstances ___ the building during the alarm.",
+      "options": ["should you leave", "you should leave", "you leave", "leave you"],
+      "answer": "should you leave",
+      "explanation": "Negative adverbials such as under no circumstances require inversion: should you leave."
+    }
+  ]
+}

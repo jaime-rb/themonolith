@@ -1,0 +1,44 @@
+{
+  "id": "curated-c1-linkers-001",
+  "title": "Linking ideas in formal texts",
+  "level": "C1",
+  "skill": "USE_OF_ENGLISH",
+  "exercise_type": "OPEN_CLOZE",
+  "part": 2,
+  "difficulty": 4,
+  "instructions": "Think of the word which best fits each gap. Use only one word.",
+  "context": "Cohesion in academic writing",
+  "topics": ["CONJUNCTIONS_AND_LINKERS", "DISCOURSE_MARKERS", "FORMAL_REGISTER_AND_TONE"],
+  "items": [
+    {
+      "prompt": "___ the heavy rain, the event went ahead.",
+      "answers": ["Despite"],
+      "explanation": "Despite is followed by a noun phrase and introduces contrast."
+    },
+    {
+      "prompt": "___ the team had prepared thoroughly, they lost the final.",
+      "answers": ["Although"],
+      "explanation": "Although introduces a subordinate clause of concession."
+    },
+    {
+      "prompt": "The company expanded rapidly; ___, profits remained flat.",
+      "answers": ["however"],
+      "explanation": "However marks a contrast between two independent clauses and is followed by a comma."
+    },
+    {
+      "prompt": "Demand fell sharply; ___, production was reduced.",
+      "answers": ["therefore"],
+      "explanation": "Therefore signals a logical result."
+    },
+    {
+      "prompt": "The north of the country is mountainous, ___ the south is largely flat.",
+      "answers": ["whereas"],
+      "explanation": "Whereas contrasts two facts in a balanced structure."
+    },
+    {
+      "prompt": "The evidence was limited. ___, the committee recommended further research.",
+      "answers": ["Nevertheless"],
+      "explanation": "Nevertheless introduces a concession that does not cancel the previous statement."
+    }
+  ]
+}

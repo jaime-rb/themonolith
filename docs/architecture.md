@@ -1,0 +1,194 @@
+# Architecture
+
+The application separates academic content, exercise production, learning
+history and exam configuration so that each can evolve independently.
+
+```mermaid
+flowchart LR
+    U[Learner UI] --> API[FastAPI]
+    API --> K[Knowledge Engine]
+    API --> E[Exercise Engine]
+    API --> L[Learning Engine]
+    API --> X[Exam Engine]
+    K --> DB[(SQLite)]
+    E --> DB
+    L --> DB
+    X --> DB
+    E --> P[LLM provider]
+    P -. stub .-> B[Curated bank]
+```
+
+## Engines
+
+### Knowledge Engine
+
+`backend/app/engines/knowledge/`
+
+- `catalog_loader.py` reads and validates JSON files in `data/syllabus`.
+- `importer.py` normalises them into `topics`, `topic_relations` and
+  `exam_types`.
+- Content IDs are stable and immutable. Removed topics are deactivated, never
+  deleted.
+- Level requirements are stored as JSON so one concept can have different
+  depth at A2, B1, B2, C1 and C2.
+
+### Exercise Engine
+
+`backend/app/engines/exercise/`
+
+Pipeline:
+
+1. Choose the topic and a compatible exercise type. If no explicit type is
+   requested, each compatible type is tried until a provider can satisfy it.
+2. Build a versioned prompt (`llm/prompts.py`).
+3. Call the configured provider (`llm/`). Sprint 1 ships `stub`, which serves
+   the manually reviewed bank in `data/examples/exercises`.
+4. Validate structure, answers, explanations and topic references
+   (`validator.py`).
+5. Persist the exercise, items, answer keys and validation result **before**
+   showing it to the learner.
+6. Correct objective answers deterministically (`corrector.py`).
+
+The LLM never decides whether an objective answer is correct. It only supplies
+content; the validator and answer-key comparison gate everything.
+
+Every exercise stores: provider, model, prompt version, validator version,
+generation metadata, validation issues, topic IDs and source (`CURATED` or
+`LLM`).
+
+### Learning Engine
+
+`backend/app/engines/learning/`
+
+- `progress.py` recomputes topic progress from the append-only attempt
+  history. Nothing is edited manually.
+- `scheduler.py` implements a compact spaced-repetition schedule.
+- `recommender.py` combines due reviews, weak topics and new content.
+- `dashboard.py` aggregates totals by level and skill.
+- `errors.py` powers the error bank.
+
+Mastery is deliberately conservative:
+
+```text
+confidence = 1 - exp(-attempts / 4)
+mastery    = accuracy * confidence + 0.5 * (1 - confidence)
+```
+
+A single lucky answer therefore does not produce high mastery. Once there are
+enough observations, mastery converges on weighted accuracy.
+
+Review intervals start at 1 day and grow through 3, 7, 16, 35 and 60 days,
+scaled by ease. An error resets the interval and reduces ease.
+
+### Exam Engine
+
+`backend/app/engines/exam/structure.py`
+
+- Reads `exam_types.structure`, imported from
+  `data/syllabus/levels/{level}/exam_structure.json`.
+- Provides section and part lookup for future mock exams.
+- Sprint 1 stores full B1 Preliminary and C1 Advanced structures, but only the
+  Reading & Use of English practice flow is implemented.
+
+## Request flows
+
+### Generate an exercise
+
+```mermaid
+sequenceDiagram
+    participant UI
+    participant API
+    participant Gen as ExerciseGenerator
+    participant Provider as LLM provider
+    participant Val as Validator
+    participant DB
+    UI->>API: POST /api/exercises/generate
+    API->>Gen: level, topic, type
+    Gen->>Provider: structured request
+    Provider-->>Gen: JSON exercise
+    Gen->>Val: validate payload
+    Val-->>Gen: valid + issues
+    Gen->>DB: save exercise/items/keys
+    alt valid
+        Gen-->>API: exercise
+        API-->>UI: 200 exercise
+    else invalid
+        Gen-->>API: validation error
+        API-->>UI: 422 with issues
+    end
+```
+
+### Submit answers
+
+```mermaid
+sequenceDiagram
+    participant UI
+    participant API
+    participant Corrector
+    participant DB
+    participant Learning
+    UI->>API: POST /api/attempts
+    API->>Corrector: item + key + answer
+    Corrector-->>API: correct, score, feedback
+    API->>DB: append attempts
+    API->>DB: insert errors for wrong answers
+    API->>Learning: recompute topic progress
+    Learning->>DB: topic_progress + review_schedule
+    API-->>UI: per-item results + score
+```
+
+## Data model
+
+| Table | Purpose |
+| --- | --- |
+| `levels` | A2–C2 and their associated Cambridge exams |
+| `exam_types` | Exam versions and full part structures |
+| `topics` | Normalised catalogue with level requirements |
+| `topic_relations` | Prerequisites |
+| `users` | Sprint 1 has one local user |
+| `study_sessions` | Practice session lifecycle |
+| `exercises` | Generated or curated exercises and generation metadata |
+| `exercise_items` | Individual questions |
+| `answer_keys` | Accepted answers, explanation, rule and criteria version |
+| `attempts` | Append-only answer history |
+| `errors` | Classified incorrect attempts |
+| `topic_progress` | Derived mastery, accuracy and confidence |
+| `review_schedule` | Due dates, interval, ease and lapses |
+
+Writing, speaking, mock-exam and AI-evaluation tables are deferred to later
+phases. The migrations are in `backend/alembic/versions/`.
+
+## Correction rules
+
+| Exercise type | Rule |
+| --- | --- |
+| Multiple choice | Letter or option text; normalised match against the key |
+| Open cloze | Normalised match against any accepted variant |
+| Word formation | Normalised match against any accepted variant |
+| Key word transformation | Normalised match against validated variants |
+| Writing / Speaking | Deferred; will use LLM evaluation with evidence |
+
+Normalisation ignores case, surrounding whitespace, typographic apostrophes
+and trailing punctuation. Internal punctuation is preserved (`it's` ≠ `its`).
+
+## Security and privacy
+
+- API keys are read by the backend only (`CAMBRIDGE_LLM_API_KEY`), never
+  exposed to the browser.
+- The frontend talks to the backend through `/api`; Vite proxies it in
+  development.
+- Attempts and generated exercises are stored locally in SQLite.
+- No audio is recorded in Sprint 1.
+- Data export and deletion are planned for Phase 6.
+
+## Extending the system
+
+- **New provider:** implement the `LLMProvider` protocol in
+  `engines/exercise/llm/` and add it to `get_provider`. No other module needs to
+  change.
+- **New exercise type:** add it to `constants.py`, extend the validator and
+  corrector, then add a template or provider instruction.
+- **New level:** add JSON files under `data/syllabus/levels/` and run the
+  importer.
+- **New dashboard metric:** extend `engines/learning/dashboard.py`; underlying
+  data stays in attempts.

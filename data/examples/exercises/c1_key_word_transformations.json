@@ -1,0 +1,50 @@
+{
+  "id": "curated-c1-key-word-001",
+  "title": "Key word transformations",
+  "level": "C1",
+  "skill": "USE_OF_ENGLISH",
+  "exercise_type": "KEY_WORD_TRANSFORMATION",
+  "part": 4,
+  "difficulty": 4,
+  "instructions": "Complete the second sentence so that it has a similar meaning to the first. Use the word given in capitals and do not change it.",
+  "context": null,
+  "topics": ["INVERSION", "PASSIVE_VOICE", "CLEFT_SENTENCES", "FORMAL_REGISTER_AND_TONE"],
+  "items": [
+    {
+      "prompt": "I have never seen such a response.\nNEVER\n___ such a response.",
+      "key_word": "NEVER",
+      "answers": ["Never have I seen"],
+      "explanation": "A negative adverbial at the start of the sentence triggers inversion: Never have I seen ..."
+    },
+    {
+      "prompt": "The manager made the decision.\nWAS\nThe decision ___ by the manager.",
+      "key_word": "WAS",
+      "answers": ["was made"],
+      "explanation": "The active sentence becomes a past simple passive: was made."
+    },
+    {
+      "prompt": "It was only when I got home that I realised the truth.\nNOT\nNot until I got home ___ the truth.",
+      "key_word": "NOT",
+      "answers": ["did I realise"],
+      "explanation": "Not until at the beginning of the clause requires auxiliary inversion: did I realise."
+    },
+    {
+      "prompt": "People believe that the company is losing money.\nSAID\nThe company ___ to be losing money.",
+      "key_word": "SAID",
+      "answers": ["is said"],
+      "explanation": "The reporting passive is formed with be + said + to-infinitive: is said to be."
+    },
+    {
+      "prompt": "Although it was expensive, we bought it.\nDESPITE\n___ expensive, we bought it.",
+      "key_word": "DESPITE",
+      "answers": ["Despite being"],
+      "explanation": "Despite can be followed by a gerund: despite being expensive."
+    },
+    {
+      "prompt": "We need a longer holiday, not more money.\nWHAT\n___ is a longer holiday.",
+      "key_word": "WHAT",
+      "answers": ["What we need"],
+      "explanation": "A wh-cleft focuses the information: What we need is a longer holiday."
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "curated-b1-used-to-001",
+  "title": "Past habits with used to",
+  "level": "B1",
+  "skill": "USE_OF_ENGLISH",
+  "exercise_type": "MULTIPLE_CHOICE",
+  "part": 1,
+  "difficulty": 2,
+  "instructions": "Choose the correct form to talk about past habits and states.",
+  "context": null,
+  "topics": ["USED_TO_AND_WOULD", "PAST_TENSES"],
+  "items": [
+    {
+      "prompt": "I ___ like coffee, but now I love it.",
+      "options": ["didn't use to", "didn't used to", "don't use to", "wasn't used to"],
+      "answer": "didn't use to",
+      "explanation": "After did/didn't, the correct form is use to, not used to."
+    },
+    {
+      "prompt": "My grandmother ___ us stories when we were children.",
+      "options": ["used to tell", "used to telling", "use to tell", "was used to tell"],
+      "answer": "used to tell",
+      "explanation": "Used to + infinitive describes a repeated past habit."
+    },
+    {
+      "prompt": "Did you ___ play football at school?",
+      "options": ["use to", "used to", "used", "using to"],
+      "answer": "use to",
+      "explanation": "In questions with did, used to becomes use to."
+    },
+    {
+      "prompt": "There ___ a cinema here, but it closed years ago.",
+      "options": ["used to be", "used to being", "use to be", "was used to be"],
+      "answer": "used to be",
+      "explanation": "Used to can describe past states as well as habits: there used to be."
+    },
+    {
+      "prompt": "He ___ in London, but he moved last year.",
+      "options": ["used to live", "used to living", "use to live", "was used to live"],
+      "answer": "used to live",
+      "explanation": "Used to + infinitive expresses a past state that is no longer true."
+    }
+  ]
+}

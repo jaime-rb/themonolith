@@ -1,0 +1,91 @@
+{
+  "level": "B1",
+  "version": "1.0",
+  "topics": [
+    {
+      "id": "WORK_AND_STUDY",
+      "name": "Work and Study",
+      "description": "Everyday vocabulary for jobs, education, training and workplace routines.",
+      "category": "VOCABULARY",
+      "difficulty": 2,
+      "focus": ["jobs", "education", "work routines", "application processes"],
+      "exercise_types": ["MULTIPLE_CHOICE", "MATCHING", "OPEN_CLOZE"],
+      "prerequisites": [],
+      "tags": ["vocabulary", "work", "education"],
+      "subtopics": ["jobs and duties", "school and university", "applying for a job"],
+      "examples": [
+        {"sentence": "She applied for a position as a research assistant.", "note": "job application vocabulary"},
+        {"sentence": "He is studying for a degree in engineering.", "note": "education vocabulary"}
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "TRAVEL_AND_HOLIDAYS",
+      "name": "Travel and Holidays",
+      "description": "Vocabulary for transport, accommodation, trips and holiday experiences.",
+      "category": "VOCABULARY",
+      "difficulty": 2,
+      "focus": ["transport", "accommodation", "holiday activities", "travel problems"],
+      "exercise_types": ["MULTIPLE_CHOICE", "MATCHING", "OPEN_CLOZE"],
+      "prerequisites": [],
+      "tags": ["vocabulary", "travel"],
+      "subtopics": ["transport", "accommodation", "holiday activities"],
+      "examples": [
+        {"sentence": "We booked a return ticket to Lisbon.", "note": "transport vocabulary"},
+        {"sentence": "The hotel was fully booked.", "note": "accommodation vocabulary"}
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "HEALTH_AND_LIFESTYLE",
+      "name": "Health and Lifestyle",
+      "description": "Vocabulary for health, fitness, food and healthy habits.",
+      "category": "VOCABULARY",
+      "difficulty": 2,
+      "focus": ["health", "fitness", "food and diet", "healthy habits"],
+      "exercise_types": ["MULTIPLE_CHOICE", "MATCHING", "OPEN_CLOZE"],
+      "prerequisites": [],
+      "tags": ["vocabulary", "health", "lifestyle"],
+      "subtopics": ["illness and treatment", "exercise", "diet"],
+      "examples": [
+        {"sentence": "She made a full recovery after the operation.", "note": "health vocabulary"},
+        {"sentence": "Regular exercise improves your mood.", "note": "fitness vocabulary"}
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "SHOPPING_AND_MONEY",
+      "name": "Shopping and Money",
+      "description": "Vocabulary for shops, payments, prices and personal finance.",
+      "category": "VOCABULARY",
+      "difficulty": 2,
+      "focus": ["shops", "payments", "prices", "personal finance"],
+      "exercise_types": ["MULTIPLE_CHOICE", "MATCHING", "OPEN_CLOZE"],
+      "prerequisites": [],
+      "tags": ["vocabulary", "shopping", "money"],
+      "subtopics": ["shops and products", "paying", "saving and spending"],
+      "examples": [
+        {"sentence": "I paid by contactless card.", "note": "payment vocabulary"},
+        {"sentence": "The jacket was on sale, so I bought it.", "note": "shopping vocabulary"}
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "TECHNOLOGY_B1",
+      "name": "Technology (B1)",
+      "description": "Everyday technology vocabulary for devices, apps and online communication.",
+      "category": "VOCABULARY",
+      "difficulty": 2,
+      "focus": ["devices", "apps", "online communication", "digital problems"],
+      "exercise_types": ["MULTIPLE_CHOICE", "MATCHING", "OPEN_CLOZE"],
+      "prerequisites": [],
+      "tags": ["vocabulary", "technology"],
+      "subtopics": ["devices", "the internet", "social media"],
+      "examples": [
+        {"sentence": "My phone battery runs out very quickly.", "note": "device vocabulary"},
+        {"sentence": "She uploaded the photos to the cloud.", "note": "online storage"}
+      ],
+      "version": "1.0"
+    }
+  ]
+}

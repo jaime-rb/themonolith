@@ -1,0 +1,199 @@
+{
+  "version": "1.0",
+  "concepts": [
+    {
+      "id": "COLLOCATIONS",
+      "name": "Collocations",
+      "description": "Common word partnerships whose components are conventionally used together.",
+      "category": "COLLOCATIONS",
+      "difficulty": 3,
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE"],
+      "prerequisites": [],
+      "tags": ["vocabulary", "collocations"],
+      "subtopics": ["verb + noun", "adjective + noun", "adverb + adjective", "academic collocations"],
+      "examples": [
+        {"sentence": "make a decision", "note": "verb + noun collocation"},
+        {"sentence": "strongly influenced", "note": "adverb + adjective collocation"}
+      ],
+      "level_requirements": {
+        "B1": ["everyday verb + noun collocations"],
+        "B2": ["adjective + noun collocations", "common academic collocations"],
+        "C1": ["academic and formal collocations", "less predictable partnerships"],
+        "C2": ["idiomatic and low-frequency collocations"]
+      },
+      "version": "1.0"
+    },
+    {
+      "id": "PHRASAL_VERBS",
+      "name": "Phrasal Verbs",
+      "description": "Multi-word verbs and their meanings, including separable and inseparable patterns.",
+      "category": "PHRASAL_VERBS",
+      "difficulty": 3,
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE"],
+      "prerequisites": [],
+      "tags": ["vocabulary", "phrasal verbs"],
+      "subtopics": ["everyday phrasal verbs", "separable and inseparable", "formal phrasal verbs", "meaning in context"],
+      "examples": [
+        {"sentence": "She put off the meeting until Friday.", "note": "separable phrasal verb"},
+        {"sentence": "The plan fell through at the last minute.", "note": "inseparable phrasal verb"}
+      ],
+      "level_requirements": {
+        "A2": ["common everyday phrasal verbs"],
+        "B1": ["phrasal verbs in familiar contexts"],
+        "B2": ["separable and inseparable patterns", "less common meanings"],
+        "C1": ["formal and idiomatic phrasal verbs"],
+        "C2": ["low-frequency and nuanced phrasal verbs"]
+      },
+      "version": "1.0"
+    },
+    {
+      "id": "DEPENDENT_PREPOSITIONS",
+      "name": "Dependent Prepositions",
+      "description": "Prepositions that are selected by particular verbs, adjectives and nouns.",
+      "category": "DEPENDENT_PREPOSITIONS",
+      "difficulty": 3,
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE"],
+      "prerequisites": ["PREPOSITIONS_OF_TIME_AND_PLACE"],
+      "tags": ["vocabulary", "prepositions"],
+      "subtopics": ["verb + preposition", "adjective + preposition", "noun + preposition"],
+      "examples": [
+        {"sentence": "She is responsible for the budget.", "note": "adjective + preposition"},
+        {"sentence": "They apologised for the delay.", "note": "verb + preposition"}
+      ],
+      "level_requirements": {
+        "B1": ["common verb + preposition combinations"],
+        "B2": ["adjective and noun + preposition"],
+        "C1": ["less predictable dependent prepositions"],
+        "C2": ["prepositional precision in formal usage"]
+      },
+      "version": "1.0"
+    },
+    {
+      "id": "WORD_FORMATION",
+      "name": "Word Formation",
+      "description": "Affixation, derivation and changes of word class used to complete gapped texts.",
+      "category": "WORD_FORMATION",
+      "difficulty": 4,
+      "exercise_types": ["WORD_FORMATION", "MULTIPLE_CHOICE"],
+      "prerequisites": ["GERUNDS_AND_INFINITIVES"],
+      "tags": ["vocabulary", "morphology", "word formation"],
+      "subtopics": ["prefixes", "suffixes", "word class changes", "negative forms", "compound words"],
+      "examples": [
+        {"sentence": "The development of the site took two years.", "note": "develop to development"},
+        {"sentence": "His inability to decide frustrated the team.", "note": "negative prefix + noun suffix"}
+      ],
+      "level_requirements": {
+        "B1": ["common prefixes and suffixes"],
+        "B2": ["word class changes", "negative forms"],
+        "C1": ["less frequent suffixes", "abstract nouns"],
+        "C2": ["complex derivation and register-sensitive forms"]
+      },
+      "version": "1.0"
+    },
+    {
+      "id": "IDIOMS_AND_FIXED_EXPRESSIONS",
+      "name": "Idioms and Fixed Expressions",
+      "description": "Idiomatic expressions and fixed phrases whose meaning is not fully predictable.",
+      "category": "VOCABULARY",
+      "difficulty": 4,
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE"],
+      "prerequisites": ["COLLOCATIONS"],
+      "tags": ["vocabulary", "idioms", "fixed expressions"],
+      "subtopics": ["everyday idioms", "formal fixed expressions", "binomials", "metaphorical language"],
+      "examples": [
+        {"sentence": "The negotiations reached a dead end.", "note": "fixed expression"},
+        {"sentence": "We need to weigh up the pros and cons.", "note": "binomial expression"}
+      ],
+      "level_requirements": {
+        "B2": ["common idioms in context"],
+        "C1": ["formal and semi-formal fixed expressions"],
+        "C2": ["allusive and culturally specific expressions"]
+      },
+      "version": "1.0"
+    },
+    {
+      "id": "COMMUNICATIVE_FUNCTIONS",
+      "name": "Communicative Functions",
+      "description": "Language used to perform everyday functions such as suggesting, agreeing, apologising and requesting.",
+      "category": "COMMUNICATIVE_FUNCTIONS",
+      "difficulty": 2,
+      "exercise_types": ["MULTIPLE_CHOICE", "MATCHING"],
+      "prerequisites": [],
+      "tags": ["functions", "speaking", "pragmatics"],
+      "subtopics": ["suggesting", "agreeing", "requesting", "apologising", "giving advice"],
+      "examples": [
+        {"sentence": "Why don't we meet at six?", "note": "making a suggestion"},
+        {"sentence": "I'm afraid I can't make it.", "note": "polite refusal"}
+      ],
+      "level_requirements": {
+        "A2": ["basic requests", "basic suggestions"],
+        "B1": ["agreeing and disagreeing politely", "giving advice"],
+        "C1": ["nuanced stance and politeness"]
+      },
+      "version": "1.0"
+    },
+    {
+      "id": "AGREEING_AND_DISAGREEING",
+      "name": "Agreeing and Disagreeing",
+      "description": "Strategies for expressing agreement, partial agreement and disagreement with appropriate register.",
+      "category": "COMMUNICATIVE_FUNCTIONS",
+      "difficulty": 3,
+      "exercise_types": ["MULTIPLE_CHOICE", "MATCHING"],
+      "prerequisites": ["COMMUNICATIVE_FUNCTIONS"],
+      "tags": ["functions", "speaking", "discussion"],
+      "subtopics": ["strong agreement", "partial agreement", "polite disagreement", "challenging an opinion"],
+      "examples": [
+        {"sentence": "I couldn't agree more.", "note": "strong agreement"},
+        {"sentence": "I see your point, but ...", "note": "polite partial disagreement"}
+      ],
+      "level_requirements": {
+        "B1": ["basic agreement and disagreement"],
+        "B2": ["partial agreement", "hedged disagreement"],
+        "C1": ["nuanced evaluative disagreement"]
+      },
+      "version": "1.0"
+    },
+    {
+      "id": "MAKING_SUGGESTIONS",
+      "name": "Making Suggestions",
+      "description": "Ways of proposing plans, responding to suggestions and negotiating alternatives.",
+      "category": "COMMUNICATIVE_FUNCTIONS",
+      "difficulty": 2,
+      "exercise_types": ["MULTIPLE_CHOICE", "MATCHING"],
+      "prerequisites": ["COMMUNICATIVE_FUNCTIONS"],
+      "tags": ["functions", "speaking"],
+      "subtopics": ["why don't we", "shall we", "how about", "responding to suggestions"],
+      "examples": [
+        {"sentence": "How about taking the earlier train?", "note": "suggestion with how about"},
+        {"sentence": "That sounds like a good idea.", "note": "accepting a suggestion"}
+      ],
+      "level_requirements": {
+        "A2": ["basic suggestions with let's and shall"],
+        "B1": ["suggestions with how about and why don't"],
+        "B2": ["negotiating alternatives politely"]
+      },
+      "version": "1.0"
+    },
+    {
+      "id": "EXPRESSING_OPINIONS",
+      "name": "Expressing Opinions",
+      "description": "Language for stating, supporting and qualifying opinions in discussion and writing.",
+      "category": "COMMUNICATIVE_FUNCTIONS",
+      "difficulty": 3,
+      "exercise_types": ["MULTIPLE_CHOICE", "MATCHING"],
+      "prerequisites": ["COMMUNICATIVE_FUNCTIONS"],
+      "tags": ["functions", "speaking", "writing"],
+      "subtopics": ["stating an opinion", "supporting with reasons", "hedging", "concluding"],
+      "examples": [
+        {"sentence": "From my point of view, the proposal is unrealistic.", "note": "stating an opinion"},
+        {"sentence": "There is a strong case for reform.", "note": "formal opinion with support"}
+      ],
+      "level_requirements": {
+        "B1": ["basic opinion statements"],
+        "B2": ["supporting opinions with reasons"],
+        "C1": ["hedged and evaluative opinion language"]
+      },
+      "version": "1.0"
+    }
+  ]
+}

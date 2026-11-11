@@ -1,0 +1,58 @@
+"""FastAPI application entry point."""
+
+from __future__ import annotations
+
+import logging
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app import __version__
+from app.api.router import api_router
+from app.config import get_settings
+from app.db import SessionLocal, engine
+from app.models import Base
+from app.services.bootstrap import bootstrap
+
+logger = logging.getLogger(__name__)
+settings = get_settings()
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    if settings.auto_create_db:
+        Base.metadata.create_all(bind=engine)
+    with SessionLocal() as db:
+        state = bootstrap(db, settings)
+    app.state.bootstrap = state
+    logger.info("Bootstrap state: %s", state)
+    yield
+
+
+app = FastAPI(
+    title=settings.app_name,
+    version=__version__,
+    description="Adaptive Cambridge English exam preparation API.",
+    lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origin_list,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(api_router, prefix="/api")
+
+
+@app.get("/")
+def root() -> dict[str, str]:
+    return {
+        "name": settings.app_name,
+        "version": __version__,
+        "docs": "/docs",
+        "health": "/api/health",
+    }

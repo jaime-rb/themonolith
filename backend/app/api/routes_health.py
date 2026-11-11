@@ -1,0 +1,30 @@
+from __future__ import annotations
+
+from fastapi import APIRouter, Depends
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app import __version__
+from app.config import get_settings
+from app.db import get_db
+from app.models import Attempt, Exercise, Topic
+
+router = APIRouter(tags=["health"])
+
+
+@router.get("/health")
+def health(db: Session = Depends(get_db)) -> dict[str, object]:
+    settings = get_settings()
+    counts = {
+        "topics": db.scalar(select(func.count(Topic.id))) or 0,
+        "exercises": db.scalar(select(func.count(Exercise.id))) or 0,
+        "attempts": db.scalar(select(func.count(Attempt.id))) or 0,
+    }
+    return {
+        "status": "ok",
+        "app": settings.app_name,
+        "version": __version__,
+        "environment": settings.environment,
+        "llm_provider": settings.llm_provider,
+        "counts": counts,
+    }

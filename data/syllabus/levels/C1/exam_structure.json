@@ -1,0 +1,196 @@
+{
+  "level": "C1",
+  "exam_type_id": "C1_ADVANCED",
+  "name": "C1 Advanced",
+  "version": "2015",
+  "status": "pilot",
+  "scale": "Cambridge English Scale 180-199",
+  "total_duration_minutes": 235,
+  "notes": [
+    "Structure used for practice and mock exams. Verify against the current official handbook before exam day.",
+    "Part 4 key word transformations are corrected against validated answer variants.",
+    "Writing and Speaking are assessed against the four Cambridge criteria."
+  ],
+  "sections": [
+    {
+      "skill": "USE_OF_ENGLISH",
+      "name": "Reading and Use of English",
+      "duration_minutes": 90,
+      "parts": [
+        {
+          "part": 1,
+          "name": "Multiple-choice cloze",
+          "task_type": "MULTIPLE_CHOICE",
+          "item_count": 8,
+          "exercise_types": ["MULTIPLE_CHOICE"],
+          "instructions": "Read the text and decide which answer best fits each gap."
+        },
+        {
+          "part": 2,
+          "name": "Open cloze",
+          "task_type": "OPEN_CLOZE",
+          "item_count": 8,
+          "exercise_types": ["OPEN_CLOZE"],
+          "instructions": "Think of the word which best fits each gap. Use only one word."
+        },
+        {
+          "part": 3,
+          "name": "Word formation",
+          "task_type": "WORD_FORMATION",
+          "item_count": 8,
+          "exercise_types": ["WORD_FORMATION"],
+          "instructions": "Use the word given in capitals to form a word that fits each gap."
+        },
+        {
+          "part": 4,
+          "name": "Key word transformations",
+          "task_type": "KEY_WORD_TRANSFORMATION",
+          "item_count": 6,
+          "exercise_types": ["KEY_WORD_TRANSFORMATION"],
+          "instructions": "Complete the second sentence so that it has a similar meaning to the first, using the word given. Do not change the word given."
+        },
+        {
+          "part": 5,
+          "name": "Multiple choice",
+          "task_type": "MULTIPLE_CHOICE",
+          "item_count": 6,
+          "exercise_types": ["MULTIPLE_CHOICE"],
+          "instructions": "Read the text and choose the correct answer."
+        },
+        {
+          "part": 6,
+          "name": "Cross-text multiple matching",
+          "task_type": "MATCHING",
+          "item_count": 4,
+          "exercise_types": ["MATCHING"],
+          "instructions": "Match each statement to the correct text."
+        },
+        {
+          "part": 7,
+          "name": "Gapped text",
+          "task_type": "GAPPED_TEXT",
+          "item_count": 6,
+          "exercise_types": ["GAPPED_TEXT"],
+          "instructions": "Six paragraphs have been removed. Choose the paragraph that fits each gap."
+        },
+        {
+          "part": 8,
+          "name": "Multiple matching",
+          "task_type": "MATCHING",
+          "item_count": 10,
+          "exercise_types": ["MATCHING"],
+          "instructions": "Match each question to the correct section of the text."
+        }
+      ]
+    },
+    {
+      "skill": "WRITING",
+      "name": "Writing",
+      "duration_minutes": 90,
+      "assessment": {
+        "criteria": ["Content", "Communicative Achievement", "Organisation", "Language"]
+      },
+      "parts": [
+        {
+          "part": 1,
+          "name": "Essay",
+          "task_type": "WRITING_TASK",
+          "item_count": 1,
+          "word_limit": {"min": 220, "max": 260},
+          "instructions": "Write an essay discussing two of the points given. Write 220-260 words."
+        },
+        {
+          "part": 2,
+          "name": "Choice of task",
+          "task_type": "WRITING_TASK",
+          "item_count": 1,
+          "word_limit": {"min": 220, "max": 260},
+          "instructions": "Write a letter, proposal, report or review. Write 220-260 words."
+        }
+      ]
+    },
+    {
+      "skill": "LISTENING",
+      "name": "Listening",
+      "duration_minutes": 40,
+      "parts": [
+        {
+          "part": 1,
+          "name": "Short extracts",
+          "task_type": "MULTIPLE_CHOICE",
+          "item_count": 6,
+          "exercise_types": ["MULTIPLE_CHOICE"],
+          "instructions": "Listen to three short extracts and answer two questions about each."
+        },
+        {
+          "part": 2,
+          "name": "Sentence completion",
+          "task_type": "OPEN_CLOZE",
+          "item_count": 8,
+          "exercise_types": ["OPEN_CLOZE"],
+          "instructions": "Complete the sentences with one or two words."
+        },
+        {
+          "part": 3,
+          "name": "Multiple choice",
+          "task_type": "MULTIPLE_CHOICE",
+          "item_count": 6,
+          "exercise_types": ["MULTIPLE_CHOICE"],
+          "instructions": "Listen and choose the correct answer."
+        },
+        {
+          "part": 4,
+          "name": "Multiple matching",
+          "task_type": "MATCHING",
+          "item_count": 10,
+          "exercise_types": ["MATCHING"],
+          "instructions": "Match each statement to the correct speaker."
+        }
+      ]
+    },
+    {
+      "skill": "SPEAKING",
+      "name": "Speaking",
+      "duration_minutes": 15,
+      "assessment": {
+        "criteria": [
+          "Grammatical Resource",
+          "Lexical Resource",
+          "Discourse Management",
+          "Pronunciation",
+          "Interactive Communication"
+        ]
+      },
+      "parts": [
+        {
+          "part": 1,
+          "name": "Interview",
+          "task_type": "SPEAKING_TASK",
+          "duration_minutes": 2,
+          "instructions": "Answer questions about yourself and your interests."
+        },
+        {
+          "part": 2,
+          "name": "Long turn",
+          "task_type": "SPEAKING_TASK",
+          "duration_minutes": 4,
+          "instructions": "Compare two photographs and answer the question. Respond to your partner's photographs."
+        },
+        {
+          "part": 3,
+          "name": "Collaborative task",
+          "task_type": "SPEAKING_TASK",
+          "duration_minutes": 4,
+          "instructions": "Discuss the options and reach a decision with your partner."
+        },
+        {
+          "part": 4,
+          "name": "Discussion",
+          "task_type": "SPEAKING_TASK",
+          "duration_minutes": 5,
+          "instructions": "Discuss the topic in more depth with your partner."
+        }
+      ]
+    }
+  ]
+}

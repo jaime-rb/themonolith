@@ -1,0 +1,44 @@
+{
+  "id": "curated-b1-past-perfect-001",
+  "title": "Past perfect in narratives",
+  "level": "B1",
+  "skill": "USE_OF_ENGLISH",
+  "exercise_type": "MULTIPLE_CHOICE",
+  "part": 1,
+  "difficulty": 2,
+  "instructions": "Choose the correct option to complete each sentence.",
+  "context": null,
+  "topics": ["PAST_PERFECT", "PAST_TENSES"],
+  "items": [
+    {
+      "prompt": "By the time we arrived, the film ___.",
+      "options": ["had started", "has started", "started", "was starting"],
+      "answer": "had started",
+      "explanation": "The film started before we arrived, so the earlier past event takes the past perfect: had started."
+    },
+    {
+      "prompt": "I realised I ___ my keys at home.",
+      "options": ["had left", "left", "have left", "was leaving"],
+      "answer": "had left",
+      "explanation": "Leaving the keys happened before the realisation, so the past perfect had left is required."
+    },
+    {
+      "prompt": "She ___ the book before she watched the film.",
+      "options": ["had read", "has read", "read", "was reading"],
+      "answer": "had read",
+      "explanation": "Reading happened before watching, so the earlier action uses had + past participle."
+    },
+    {
+      "prompt": "They ___ for an hour when the bus finally came.",
+      "options": ["had been waiting", "have been waiting", "were waiting", "waited"],
+      "answer": "had been waiting",
+      "explanation": "The waiting started before and continued up to the moment the bus came, so the past perfect continuous is the most precise choice."
+    },
+    {
+      "prompt": "When I got to the station, the train ___.",
+      "options": ["had already left", "has already left", "already left", "was already leaving"],
+      "answer": "had already left",
+      "explanation": "The train left before I got to the station, so the past perfect had already left is correct."
+    }
+  ]
+}

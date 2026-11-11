@@ -1,0 +1,44 @@
+{
+  "id": "curated-b1-phrasal-verbs-001",
+  "title": "Everyday phrasal verbs",
+  "level": "B1",
+  "skill": "USE_OF_ENGLISH",
+  "exercise_type": "MULTIPLE_CHOICE",
+  "part": 1,
+  "difficulty": 2,
+  "instructions": "Choose the phrasal verb that best completes each sentence.",
+  "context": null,
+  "topics": ["PHRASAL_VERBS"],
+  "items": [
+    {
+      "prompt": "Could you ___ the music? I can't hear you.",
+      "options": ["turn down", "turn up", "turn off", "turn over"],
+      "answer": "turn down",
+      "explanation": "Turn down means reduce the volume."
+    },
+    {
+      "prompt": "We need to ___ the meeting until next week.",
+      "options": ["put off", "put on", "put out", "put up"],
+      "answer": "put off",
+      "explanation": "Put off means postpone."
+    },
+    {
+      "prompt": "She ___ her grandfather; they have the same laugh.",
+      "options": ["takes after", "takes off", "takes up", "takes over"],
+      "answer": "takes after",
+      "explanation": "Take after means resemble a family member."
+    },
+    {
+      "prompt": "I can't ___ my password.",
+      "options": ["figure out", "figure in", "figure on", "figure up"],
+      "answer": "figure out",
+      "explanation": "Figure out means understand or solve something."
+    },
+    {
+      "prompt": "The car ___ on the motorway.",
+      "options": ["broke down", "broke in", "broke up", "broke out"],
+      "answer": "broke down",
+      "explanation": "Break down means stop working, especially for a vehicle or machine."
+    }
+  ]
+}

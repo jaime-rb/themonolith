@@ -1,0 +1,57 @@
+{
+  "level": "C1",
+  "version": "1.0",
+  "topics": [
+    {
+      "id": "COMPLEX_NOUN_PHRASES",
+      "name": "Complex Noun Phrases",
+      "description": "Pre- and post-modification of noun phrases for dense, precise formal prose.",
+      "category": "GRAMMAR",
+      "difficulty": 4,
+      "focus": ["pre-modification", "post-modification", "noun + participle", "nested complements"],
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "KEY_WORD_TRANSFORMATION"],
+      "prerequisites": ["NOMINALISATION"],
+      "tags": ["grammar", "syntax", "formal writing"],
+      "subtopics": ["pre-modifiers", "post-modifiers", "participle modifiers"],
+      "examples": [
+        {"sentence": "The rapidly changing regulatory environment creates uncertainty.", "note": "complex pre-modification"},
+        {"sentence": "A policy aimed at reducing emissions was introduced.", "note": "complex post-modification"}
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "HEDGING_AND_BOOSTING",
+      "name": "Hedging and Boosting",
+      "description": "Language used to qualify claims and to strengthen arguments with appropriate force.",
+      "category": "GRAMMAR",
+      "difficulty": 4,
+      "focus": ["hedging verbs", "modal qualifiers", "boosting expressions", "academic caution"],
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "KEY_WORD_TRANSFORMATION"],
+      "prerequisites": ["ADVANCED_MODALITY"],
+      "tags": ["grammar", "register", "academic writing"],
+      "subtopics": ["tentative language", "emphatic language", "evaluative adverbs"],
+      "examples": [
+        {"sentence": "The findings suggest that the policy may have limited impact.", "note": "hedged claim"},
+        {"sentence": "There is little doubt that urgent action is required.", "note": "boosted claim"}
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "FORMAL_REGISTER_AND_TONE",
+      "name": "Formal Register and Tone",
+      "description": "Grammatical and lexical choices that create an appropriate formal or academic tone.",
+      "category": "EXAM_STRATEGIES",
+      "difficulty": 4,
+      "focus": ["formal vocabulary", "avoiding contractions", "impersonal structures", "tone consistency"],
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "KEY_WORD_TRANSFORMATION"],
+      "prerequisites": ["PASSIVE_VOICE"],
+      "tags": ["register", "writing", "exam strategy"],
+      "subtopics": ["formal alternatives", "impersonal style", "tone consistency"],
+      "examples": [
+        {"sentence": "The data indicates a significant increase in demand.", "note": "formal impersonal reporting"},
+        {"sentence": "Participants were asked to complete the questionnaire.", "note": "formal passive"}
+      ],
+      "version": "1.0"
+    }
+  ]
+}

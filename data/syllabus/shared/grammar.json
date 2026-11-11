@@ -1,0 +1,577 @@
+{
+  "version": "1.0",
+  "concepts": [
+    {
+      "id": "PRESENT_TENSES",
+      "name": "Present Tenses",
+      "description": "Present simple, present continuous and present perfect forms, including their use for routines, current situations, experience and recent events.",
+      "category": "GRAMMAR",
+      "difficulty": 2,
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE"],
+      "prerequisites": [],
+      "tags": ["grammar", "tenses", "present"],
+      "subtopics": ["present simple", "present continuous", "present perfect simple", "present perfect continuous"],
+      "examples": [
+        {"sentence": "She works in a hospital.", "note": "present simple for routines"},
+        {"sentence": "They have lived here since 2019.", "note": "present perfect with since"}
+      ],
+      "level_requirements": {
+        "A2": ["present simple", "present continuous"],
+        "B1": ["present perfect simple", "present perfect with for and since"],
+        "B2": ["present perfect continuous", "present tenses in narrative summaries"],
+        "C1": ["aspect choice in formal writing", "present perfect in discursive texts"],
+        "C2": ["stylistic use of present tenses"]
+      },
+      "version": "1.0"
+    },
+    {
+      "id": "PAST_TENSES",
+      "name": "Past Tenses",
+      "description": "Past simple, past continuous, past perfect and past perfect continuous, with attention to sequencing and background information.",
+      "category": "GRAMMAR",
+      "difficulty": 2,
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE"],
+      "prerequisites": ["PRESENT_TENSES"],
+      "tags": ["grammar", "tenses", "past"],
+      "subtopics": ["past simple", "past continuous", "past perfect simple", "past perfect continuous"],
+      "examples": [
+        {"sentence": "We were walking home when it started to rain.", "note": "past continuous for a background action"},
+        {"sentence": "He had finished before the guests arrived.", "note": "past perfect for an earlier event"}
+      ],
+      "level_requirements": {
+        "A2": ["past simple", "past continuous"],
+        "B1": ["past simple versus past continuous", "past perfect simple"],
+        "B2": ["past perfect continuous", "narrative sequencing"],
+        "C1": ["past forms in reported and formal narratives"],
+        "C2": ["stylistic control of past aspect"]
+      },
+      "version": "1.0"
+    },
+    {
+      "id": "PAST_PERFECT",
+      "name": "Past Perfect",
+      "description": "The past perfect simple and continuous for events that happened before another past moment.",
+      "category": "GRAMMAR",
+      "difficulty": 3,
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE"],
+      "prerequisites": ["PAST_TENSES"],
+      "tags": ["grammar", "tenses", "past perfect"],
+      "subtopics": ["past perfect simple", "past perfect continuous", "time markers"],
+      "examples": [
+        {"sentence": "By the time we arrived, the film had started.", "note": "past perfect after by the time"},
+        {"sentence": "She had been waiting for an hour when the call came.", "note": "past perfect continuous for duration"}
+      ],
+      "level_requirements": {
+        "B1": ["past perfect simple with by the time", "past perfect after when"],
+        "B2": ["past perfect continuous", "past perfect in narratives"],
+        "C1": ["past perfect for distancing and emphasis"],
+        "C2": ["stylistic use in complex narratives"]
+      },
+      "version": "1.0"
+    },
+    {
+      "id": "FUTURE_FORMS",
+      "name": "Future Forms",
+      "description": "Will, going to, present continuous and present simple for future arrangements, predictions, intentions and timetables.",
+      "category": "GRAMMAR",
+      "difficulty": 2,
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE"],
+      "prerequisites": ["PRESENT_TENSES"],
+      "tags": ["grammar", "tenses", "future"],
+      "subtopics": ["will", "going to", "present continuous for future", "future perfect", "future continuous"],
+      "examples": [
+        {"sentence": "I'm meeting Anna at six.", "note": "present continuous for a fixed arrangement"},
+        {"sentence": "By next June she will have completed the course.", "note": "future perfect"}
+      ],
+      "level_requirements": {
+        "A2": ["will", "going to", "present continuous for arrangements"],
+        "B1": ["future plans versus predictions", "present simple for timetables"],
+        "B2": ["future continuous", "future perfect"],
+        "C1": ["future forms for hedging and probability"],
+        "C2": ["stylistic use of future forms"]
+      },
+      "version": "1.0"
+    },
+    {
+      "id": "CONDITIONALS",
+      "name": "Conditionals",
+      "description": "Zero, first, second, third and mixed conditionals, including alternatives to if and conditional inversion.",
+      "category": "GRAMMAR",
+      "difficulty": 3,
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "KEY_WORD_TRANSFORMATION"],
+      "prerequisites": ["PRESENT_TENSES", "PAST_TENSES"],
+      "tags": ["grammar", "conditionals", "clauses"],
+      "subtopics": ["zero conditional", "first conditional", "second conditional", "third conditional", "mixed conditionals", "alternatives to if"],
+      "examples": [
+        {"sentence": "If I had known, I would have called.", "note": "third conditional"},
+        {"sentence": "Unless we leave now, we'll miss the train.", "note": "unless as an alternative to if not"}
+      ],
+      "level_requirements": {
+        "A2": ["zero conditional", "first conditional"],
+        "B1": ["first and second conditional"],
+        "B2": ["third conditional", "mixed conditionals", "unless and provided that"],
+        "C1": ["conditional inversion", "implicit conditions"],
+        "C2": ["complex conditional structures", "stylistic variation"]
+      },
+      "version": "1.0"
+    },
+    {
+      "id": "PASSIVE_VOICE",
+      "name": "Passive Voice",
+      "description": "Passive constructions across tenses, with and without agents, including impersonal and reporting passives.",
+      "category": "GRAMMAR",
+      "difficulty": 3,
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "KEY_WORD_TRANSFORMATION"],
+      "prerequisites": ["PAST_TENSES"],
+      "tags": ["grammar", "passive", "register"],
+      "subtopics": ["passive tenses", "agent omission", "impersonal passive", "reporting passive", "causative have"],
+      "examples": [
+        {"sentence": "The results were published last week.", "note": "past simple passive"},
+        {"sentence": "She is said to have left the country.", "note": "reporting passive"}
+      ],
+      "level_requirements": {
+        "A2": ["present and past simple passive"],
+        "B1": ["passive with different tenses", "agent omission"],
+        "B2": ["impersonal passive", "causative have and get"],
+        "C1": ["reporting passives", "passive in formal writing"],
+        "C2": ["complex passive structures", "register and emphasis"]
+      },
+      "version": "1.0"
+    },
+    {
+      "id": "RELATIVE_CLAUSES",
+      "name": "Relative Clauses",
+      "description": "Defining and non-defining relative clauses, relative pronouns and adverbs, prepositions, and reduced relative forms.",
+      "category": "GRAMMAR",
+      "difficulty": 3,
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "KEY_WORD_TRANSFORMATION"],
+      "prerequisites": ["WORD_ORDER"],
+      "tags": ["grammar", "clauses", "relative"],
+      "subtopics": ["who", "which", "that", "where", "whose", "non-defining clauses", "preposition + relative pronoun", "reduced relatives"],
+      "examples": [
+        {"sentence": "The woman who interviewed me was very kind.", "note": "defining relative clause"},
+        {"sentence": "My brother, who lives in Leeds, is a teacher.", "note": "non-defining relative clause"}
+      ],
+      "level_requirements": {
+        "A2": ["who", "which", "that", "where"],
+        "B1": ["defining and non-defining clauses", "whose"],
+        "B2": ["preposition + relative pronoun", "reduced relative clauses"],
+        "C1": ["advanced relative structures", "relative clauses in formal prose"],
+        "C2": ["stylistic precision and complex embedding"]
+      },
+      "version": "1.0"
+    },
+    {
+      "id": "REPORTED_SPEECH",
+      "name": "Reported Speech",
+      "description": "Reported statements, questions, commands and suggestions, including tense shift and reporting verbs.",
+      "category": "GRAMMAR",
+      "difficulty": 3,
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "KEY_WORD_TRANSFORMATION"],
+      "prerequisites": ["PAST_TENSES", "PRESENT_TENSES"],
+      "tags": ["grammar", "reported speech", "verbs"],
+      "subtopics": ["tense shift", "reported questions", "reported commands", "reporting verbs", "pronoun and time changes"],
+      "examples": [
+        {"sentence": "She said she would call later.", "note": "will becomes would"},
+        {"sentence": "He asked whether I had finished.", "note": "reported yes/no question"}
+      ],
+      "level_requirements": {
+        "B1": ["reported statements", "reported questions"],
+        "B2": ["reported commands and suggestions", "reporting verbs"],
+        "C1": ["complex reporting structures", "reporting in academic writing"],
+        "C2": ["stylistic use of reported discourse"]
+      },
+      "version": "1.0"
+    },
+    {
+      "id": "MODAL_VERBS",
+      "name": "Modal Verbs",
+      "description": "Core modal verbs for ability, permission, obligation, advice, deduction and probability.",
+      "category": "GRAMMAR",
+      "difficulty": 2,
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "KEY_WORD_TRANSFORMATION"],
+      "prerequisites": ["PRESENT_TENSES"],
+      "tags": ["grammar", "modals", "verbs"],
+      "subtopics": ["ability", "permission", "obligation", "advice", "deduction", "past modals"],
+      "examples": [
+        {"sentence": "You must wear a helmet here.", "note": "obligation"},
+        {"sentence": "She might have missed the bus.", "note": "past deduction"}
+      ],
+      "level_requirements": {
+        "A2": ["can", "must", "should"],
+        "B1": ["have to", "might", "could", "should"],
+        "B2": ["past modals", "modals of deduction"],
+        "C1": ["modal meaning in formal register"],
+        "C2": ["subtle modal shading"]
+      },
+      "version": "1.0"
+    },
+    {
+      "id": "ADVANCED_MODALITY",
+      "name": "Advanced Modality",
+      "description": "Advanced modal expressions for hedging, speculation, criticism and formal probability.",
+      "category": "GRAMMAR",
+      "difficulty": 4,
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "KEY_WORD_TRANSFORMATION"],
+      "prerequisites": ["MODAL_VERBS"],
+      "tags": ["grammar", "modals", "advanced"],
+      "subtopics": ["past deduction", "modal perfect", "hedging expressions", "speculative language"],
+      "examples": [
+        {"sentence": "The committee may well have underestimated the risk.", "note": "modal perfect with may well"},
+        {"sentence": "One could argue that the policy was premature.", "note": "hedged academic claim"}
+      ],
+      "level_requirements": {
+        "C1": ["modal perfect", "hedging with modals"],
+        "C2": ["nuanced speculative and evaluative modality"]
+      },
+      "version": "1.0"
+    },
+    {
+      "id": "GERUNDS_AND_INFINITIVES",
+      "name": "Gerunds and Infinitives",
+      "description": "Verb patterns with -ing forms and infinitives, including verbs that take both with different meanings.",
+      "category": "GRAMMAR",
+      "difficulty": 3,
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "WORD_FORMATION"],
+      "prerequisites": ["PRESENT_TENSES"],
+      "tags": ["grammar", "verb patterns", "gerund", "infinitive"],
+      "subtopics": ["verb + -ing", "verb + to-infinitive", "verb + object + infinitive", "meaning-changing pairs"],
+      "examples": [
+        {"sentence": "I enjoy reading before bed.", "note": "enjoy + -ing"},
+        {"sentence": "She stopped to check her messages.", "note": "stop + infinitive changes meaning"}
+      ],
+      "level_requirements": {
+        "A2": ["common verb + -ing", "common verb + to-infinitive"],
+        "B1": ["verb patterns with object", "common meaning-changing pairs"],
+        "B2": ["complex verb patterns", "preposition + gerund"],
+        "C1": ["advanced complementation"],
+        "C2": ["stylistic variation in complementation"]
+      },
+      "version": "1.0"
+    },
+    {
+      "id": "COMPARATIVES_AND_SUPERLATIVES",
+      "name": "Comparatives and Superlatives",
+      "description": "Comparative and superlative forms, comparison structures and modifiers.",
+      "category": "GRAMMAR",
+      "difficulty": 2,
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "KEY_WORD_TRANSFORMATION"],
+      "prerequisites": [],
+      "tags": ["grammar", "comparison"],
+      "subtopics": ["comparative adjectives", "superlative adjectives", "as ... as", "the more ... the more", "modifiers"],
+      "examples": [
+        {"sentence": "This one is slightly more expensive.", "note": "comparative with modifier"},
+        {"sentence": "The harder you work, the more you achieve.", "note": "double comparative"}
+      ],
+      "level_requirements": {
+        "A2": ["comparative forms", "superlative forms"],
+        "B1": ["as ... as", "less and least"],
+        "B2": ["double comparatives", "comparison with nouns and verbs"],
+        "C1": ["advanced comparative structures"],
+        "C2": ["stylistic comparison"]
+      },
+      "version": "1.0"
+    },
+    {
+      "id": "ARTICLES_AND_DETERMINERS",
+      "name": "Articles and Determiners",
+      "description": "The use of a, an, the and zero article, plus determiners such as this, each, every and another.",
+      "category": "GRAMMAR",
+      "difficulty": 3,
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE"],
+      "prerequisites": [],
+      "tags": ["grammar", "articles", "determiners"],
+      "subtopics": ["indefinite article", "definite article", "zero article", "determiners", "generic reference"],
+      "examples": [
+        {"sentence": "She plays the piano.", "note": "the with musical instruments"},
+        {"sentence": "Water boils at 100 degrees.", "note": "zero article for general truths"}
+      ],
+      "level_requirements": {
+        "A2": ["basic a/an and the"],
+        "B1": ["zero article", "countable and uncountable reference"],
+        "B2": ["generic reference", "articles in fixed expressions"],
+        "C1": ["advanced article use in formal prose"],
+        "C2": ["stylistic control of reference"]
+      },
+      "version": "1.0"
+    },
+    {
+      "id": "QUANTIFIERS",
+      "name": "Quantifiers",
+      "description": "Quantifiers and their agreement with countable and uncountable nouns.",
+      "category": "GRAMMAR",
+      "difficulty": 2,
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE"],
+      "prerequisites": ["ARTICLES_AND_DETERMINERS"],
+      "tags": ["grammar", "quantifiers", "nouns"],
+      "subtopics": ["some and any", "much and many", "few and little", "a lot of", "enough"],
+      "examples": [
+        {"sentence": "There is little time left.", "note": "little with uncountable nouns"},
+        {"sentence": "Few students passed the test.", "note": "few with countable nouns"}
+      ],
+      "level_requirements": {
+        "A2": ["some and any", "much and many"],
+        "B1": ["few and little", "a lot of", "enough"],
+        "B2": ["quantifiers in formal writing"],
+        "C1": ["advanced quantification"],
+        "C2": ["stylistic precision with quantity"]
+      },
+      "version": "1.0"
+    },
+    {
+      "id": "PREPOSITIONS_OF_TIME_AND_PLACE",
+      "name": "Prepositions of Time and Place",
+      "description": "Prepositions used for time, place, movement and location.",
+      "category": "GRAMMAR",
+      "difficulty": 1,
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE"],
+      "prerequisites": [],
+      "tags": ["grammar", "prepositions"],
+      "subtopics": ["in, on, at", "movement prepositions", "location prepositions", "time expressions"],
+      "examples": [
+        {"sentence": "We met at the station on Monday.", "note": "place and time prepositions"},
+        {"sentence": "She walked into the room.", "note": "movement"}
+      ],
+      "level_requirements": {
+        "A2": ["in, on, at", "basic movement prepositions"],
+        "B1": ["prepositions in time expressions", "location prepositions"],
+        "B2": ["prepositions in fixed phrases"],
+        "C1": ["advanced spatial and temporal relations"],
+        "C2": ["stylistic precision"]
+      },
+      "version": "1.0"
+    },
+    {
+      "id": "CONJUNCTIONS_AND_LINKERS",
+      "name": "Conjunctions and Linkers",
+      "description": "Coordinating and subordinating conjunctions, linking adverbs and their punctuation.",
+      "category": "GRAMMAR",
+      "difficulty": 3,
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE"],
+      "prerequisites": ["WORD_ORDER"],
+      "tags": ["grammar", "linking", "cohesion"],
+      "subtopics": ["although and despite", "because and so", "however and therefore", "punctuation with linkers"],
+      "examples": [
+        {"sentence": "Although it rained, the event was a success.", "note": "subordinating conjunction"},
+        {"sentence": "It rained; however, the event was a success.", "note": "linking adverb with punctuation"}
+      ],
+      "level_requirements": {
+        "A2": ["and, but, because, so"],
+        "B1": ["although, while, however"],
+        "B2": ["despite and in spite of", "linking adverbs"],
+        "C1": ["advanced contrast and concession"],
+        "C2": ["rhetorical and stylistic linking"]
+      },
+      "version": "1.0"
+    },
+    {
+      "id": "QUESTION_FORMS",
+      "name": "Question Forms",
+      "description": "Direct and indirect questions, question tags and negative questions.",
+      "category": "GRAMMAR",
+      "difficulty": 2,
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE"],
+      "prerequisites": ["PRESENT_TENSES"],
+      "tags": ["grammar", "questions"],
+      "subtopics": ["yes/no questions", "wh- questions", "indirect questions", "question tags"],
+      "examples": [
+        {"sentence": "Could you tell me where the station is?", "note": "indirect question word order"},
+        {"sentence": "You're coming, aren't you?", "note": "question tag"}
+      ],
+      "level_requirements": {
+        "A2": ["yes/no and wh- questions"],
+        "B1": ["question tags", "indirect questions"],
+        "B2": ["negative questions", "complex question forms"],
+        "C1": ["rhetorical questions"],
+        "C2": ["stylistic questioning"]
+      },
+      "version": "1.0"
+    },
+    {
+      "id": "WORD_ORDER",
+      "name": "Word Order",
+      "description": "Basic and advanced English word order, adverb position and sentence structure.",
+      "category": "GRAMMAR",
+      "difficulty": 2,
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "KEY_WORD_TRANSFORMATION"],
+      "prerequisites": [],
+      "tags": ["grammar", "syntax"],
+      "subtopics": ["subject + verb + object", "adverb position", "adjective order", "negative structures"],
+      "examples": [
+        {"sentence": "She always arrives early.", "note": "frequency adverb position"},
+        {"sentence": "It was a beautiful old wooden table.", "note": "adjective order"}
+      ],
+      "level_requirements": {
+        "A2": ["basic subject-verb-object order"],
+        "B1": ["adverb position", "adjective order"],
+        "B2": ["complex sentence order"],
+        "C1": ["marked word order"],
+        "C2": ["stylistic inversion and fronting"]
+      },
+      "version": "1.0"
+    },
+    {
+      "id": "USED_TO_AND_WOULD",
+      "name": "Used to and Would",
+      "description": "Past habits and states with used to and would, contrasted with the past simple.",
+      "category": "GRAMMAR",
+      "difficulty": 2,
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "KEY_WORD_TRANSFORMATION"],
+      "prerequisites": ["PAST_TENSES"],
+      "tags": ["grammar", "past habits"],
+      "subtopics": ["used to", "would for past habits", "past simple contrast", "be used to", "get used to"],
+      "examples": [
+        {"sentence": "I used to walk to school every day.", "note": "past habit with used to"},
+        {"sentence": "We would spend summers by the sea.", "note": "would for repeated past actions"}
+      ],
+      "level_requirements": {
+        "B1": ["used to for past habits and states"],
+        "B2": ["used to versus would", "be and get used to"],
+        "C1": ["nuanced reference to past habits"]
+      },
+      "version": "1.0"
+    },
+    {
+      "id": "SO_SUCH_TOO_ENOUGH",
+      "name": "So, Such, Too and Enough",
+      "description": "Structures with so, such, too and enough for emphasis, degree and result.",
+      "category": "GRAMMAR",
+      "difficulty": 2,
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "KEY_WORD_TRANSFORMATION"],
+      "prerequisites": ["COMPARATIVES_AND_SUPERLATIVES"],
+      "tags": ["grammar", "degree", "emphasis"],
+      "subtopics": ["so + adjective", "such + noun phrase", "too ... to", "enough ... to"],
+      "examples": [
+        {"sentence": "It was such a good film that we watched it twice.", "note": "such + noun phrase + result clause"},
+        {"sentence": "He was too tired to continue.", "note": "too + adjective + infinitive"}
+      ],
+      "level_requirements": {
+        "B1": ["so and such", "too and enough"],
+        "B2": ["result clauses with so and such"],
+        "C1": ["emphatic degree structures"]
+      },
+      "version": "1.0"
+    },
+    {
+      "id": "INVERSION",
+      "name": "Inversion",
+      "description": "Negative and restrictive inversion, conditional inversion and inversion after adverbials.",
+      "category": "GRAMMAR",
+      "difficulty": 4,
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "KEY_WORD_TRANSFORMATION"],
+      "prerequisites": ["WORD_ORDER"],
+      "tags": ["grammar", "inversion", "advanced syntax"],
+      "subtopics": ["negative inversion", "restrictive inversion", "conditional inversion", "inversion after adverbials"],
+      "examples": [
+        {"sentence": "Never have I seen such a response.", "note": "negative inversion with present perfect"},
+        {"sentence": "Had I known, I would have acted differently.", "note": "conditional inversion"}
+      ],
+      "level_requirements": {
+        "C1": ["negative inversion", "conditional inversion", "inversion after not only"],
+        "C2": ["complex inversion in formal and literary prose"]
+      },
+      "version": "1.0"
+    },
+    {
+      "id": "CLEFT_SENTENCES",
+      "name": "Cleft Sentences",
+      "description": "It-clefts and wh-clefts used to focus information and structure discourse.",
+      "category": "GRAMMAR",
+      "difficulty": 4,
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "KEY_WORD_TRANSFORMATION"],
+      "prerequisites": ["WORD_ORDER"],
+      "tags": ["grammar", "focus", "advanced syntax"],
+      "subtopics": ["it-cleft", "wh-cleft", "all-cleft", "focus and emphasis"],
+      "examples": [
+        {"sentence": "It was the manager who made the decision.", "note": "it-cleft focusing the subject"},
+        {"sentence": "What I need is a long holiday.", "note": "wh-cleft"}
+      ],
+      "level_requirements": {
+        "C1": ["it-clefts", "wh-clefts for emphasis"],
+        "C2": ["complex cleft structures in argumentative writing"]
+      },
+      "version": "1.0"
+    },
+    {
+      "id": "PARTICIPLE_CLAUSES",
+      "name": "Participle Clauses",
+      "description": "Present and past participle clauses for reason, result, time and reduced relative structures.",
+      "category": "GRAMMAR",
+      "difficulty": 4,
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "KEY_WORD_TRANSFORMATION"],
+      "prerequisites": ["RELATIVE_CLAUSES"],
+      "tags": ["grammar", "clauses", "participles"],
+      "subtopics": ["present participle clauses", "past participle clauses", "perfect participle clauses", "reduced relatives"],
+      "examples": [
+        {"sentence": "Having finished the report, she went home.", "note": "perfect participle clause"},
+        {"sentence": "The documents sent yesterday have arrived.", "note": "reduced relative clause"}
+      ],
+      "level_requirements": {
+        "C1": ["participle clauses of reason and result", "reduced relatives"],
+        "C2": ["complex participial structures in formal prose"]
+      },
+      "version": "1.0"
+    },
+    {
+      "id": "ELLIPSIS_AND_SUBSTITUTION",
+      "name": "Ellipsis and Substitution",
+      "description": "Omission and replacement of repeated elements to create natural, cohesive text.",
+      "category": "GRAMMAR",
+      "difficulty": 4,
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE"],
+      "prerequisites": ["CONJUNCTIONS_AND_LINKERS"],
+      "tags": ["grammar", "cohesion", "advanced"],
+      "subtopics": ["verb phrase ellipsis", "noun phrase substitution", "so and not", "do so"],
+      "examples": [
+        {"sentence": "I asked him to help, but he didn't.", "note": "verb phrase ellipsis"},
+        {"sentence": "I hope so.", "note": "substitution with so"}
+      ],
+      "level_requirements": {
+        "C1": ["ellipsis in conversation and formal text"],
+        "C2": ["complex substitution and omission in extended discourse"]
+      },
+      "version": "1.0"
+    },
+    {
+      "id": "NOMINALISATION",
+      "name": "Nominalisation",
+      "description": "Turning verbs and adjectives into nouns to achieve formal, information-dense prose.",
+      "category": "GRAMMAR",
+      "difficulty": 4,
+      "exercise_types": ["MULTIPLE_CHOICE", "WORD_FORMATION", "KEY_WORD_TRANSFORMATION"],
+      "prerequisites": ["WORD_FORMATION"],
+      "tags": ["grammar", "word formation", "formal style"],
+      "subtopics": ["verb to noun", "adjective to noun", "complex noun phrases", "formal register"],
+      "examples": [
+        {"sentence": "The implementation of the policy was delayed.", "note": "nominalisation of implement"},
+        {"sentence": "Their refusal to negotiate surprised everyone.", "note": "nominalisation of refuse"}
+      ],
+      "level_requirements": {
+        "C1": ["nominalisation in formal writing", "complex noun phrases"],
+        "C2": ["dense nominal structures and register control"]
+      },
+      "version": "1.0"
+    },
+    {
+      "id": "DISCOURSE_MARKERS",
+      "name": "Discourse Markers",
+      "description": "Markers that organise argument, signal stance and manage interaction in extended discourse.",
+      "category": "GRAMMAR",
+      "difficulty": 4,
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE"],
+      "prerequisites": ["CONJUNCTIONS_AND_LINKERS"],
+      "tags": ["grammar", "cohesion", "discourse"],
+      "subtopics": ["organising an argument", "signalling stance", "reference and cohesion", "spoken discourse markers"],
+      "examples": [
+        {"sentence": "Admittedly, the evidence is limited; nevertheless, the trend is clear.", "note": "stance marker plus contrast"},
+        {"sentence": "To sum up, the benefits outweigh the risks.", "note": "concluding marker"}
+      ],
+      "level_requirements": {
+        "B2": ["basic organising markers", "contrast and addition"],
+        "C1": ["stance markers", "reference and cohesion in essays"],
+        "C2": ["subtle rhetorical positioning"]
+      },
+      "version": "1.0"
+    }
+  ]
+}

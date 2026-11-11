@@ -1,0 +1,50 @@
+{
+  "id": "curated-c1-collocations-001",
+  "title": "Collocations in a policy report",
+  "level": "C1",
+  "skill": "USE_OF_ENGLISH",
+  "exercise_type": "MULTIPLE_CHOICE",
+  "part": 1,
+  "difficulty": 4,
+  "instructions": "Read the sentences and choose the option that forms the most natural collocation.",
+  "context": "Extract from a report on environmental policy",
+  "topics": ["COLLOCATIONS", "ENVIRONMENT_AND_SOCIETY"],
+  "items": [
+    {
+      "prompt": "The report ___ serious concerns about air quality.",
+      "options": ["raises", "rises", "lifts", "grows"],
+      "answer": "raises",
+      "explanation": "Raise concerns is the standard collocation; rise is intransitive and does not take an object."
+    },
+    {
+      "prompt": "The government has ___ a commitment to reduce emissions.",
+      "options": ["made", "done", "taken", "held"],
+      "answer": "made",
+      "explanation": "Make a commitment is the conventional verb + noun partnership."
+    },
+    {
+      "prompt": "The findings ___ a strong case for urgent action.",
+      "options": ["make", "do", "take", "give"],
+      "answer": "make",
+      "explanation": "Make a case is the fixed collocation meaning to justify an argument."
+    },
+    {
+      "prompt": "We need to ___ the balance between growth and sustainability.",
+      "options": ["strike", "hit", "beat", "knock"],
+      "answer": "strike",
+      "explanation": "Strike a balance is the standard expression."
+    },
+    {
+      "prompt": "The new policy had a significant ___ on rural communities.",
+      "options": ["impact", "affect", "consequence", "result"],
+      "answer": "impact",
+      "explanation": "Have an impact on is the correct noun + preposition pattern; affect is a verb."
+    },
+    {
+      "prompt": "The committee ___ a decision to postpone the project.",
+      "options": ["reached", "arrived", "got", "landed"],
+      "answer": "reached",
+      "explanation": "Reach a decision is the conventional collocation."
+    }
+  ]
+}

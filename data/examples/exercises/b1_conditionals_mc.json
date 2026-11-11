@@ -1,0 +1,50 @@
+{
+  "id": "curated-b1-conditionals-001",
+  "title": "First, second and third conditionals",
+  "level": "B1",
+  "skill": "USE_OF_ENGLISH",
+  "exercise_type": "MULTIPLE_CHOICE",
+  "part": 1,
+  "difficulty": 2,
+  "instructions": "Choose the option that completes each conditional sentence correctly.",
+  "context": null,
+  "topics": ["CONDITIONALS"],
+  "items": [
+    {
+      "prompt": "If I ___ enough money, I would travel around the world.",
+      "options": ["had", "have", "will have", "would have"],
+      "answer": "had",
+      "explanation": "This is a second conditional describing an imaginary present situation: if + past simple, would + infinitive."
+    },
+    {
+      "prompt": "Unless you hurry, you ___ the train.",
+      "options": ["will miss", "would miss", "missed", "have missed"],
+      "answer": "will miss",
+      "explanation": "Unless means if not. The main clause of a first conditional uses will + infinitive."
+    },
+    {
+      "prompt": "If it ___ tomorrow, we'll stay at home.",
+      "options": ["rains", "will rain", "rained", "would rain"],
+      "answer": "rains",
+      "explanation": "After if in a first conditional, use the present simple, not will."
+    },
+    {
+      "prompt": "I would have called you if I ___ your number.",
+      "options": ["had had", "have had", "would have", "had"],
+      "answer": "had had",
+      "explanation": "This is a third conditional: if + past perfect, would have + past participle."
+    },
+    {
+      "prompt": "If she ___ harder, she would have passed the exam.",
+      "options": ["had studied", "studied", "has studied", "would study"],
+      "answer": "had studied",
+      "explanation": "The result would have changed in the past, so the if-clause needs the past perfect."
+    },
+    {
+      "prompt": "If I ___ you, I would apologise immediately.",
+      "options": ["were", "am", "will be", "would be"],
+      "answer": "were",
+      "explanation": "In advice with if I were you, the past subjunctive were is the standard form."
+    }
+  ]
+}

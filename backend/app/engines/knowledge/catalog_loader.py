@@ -1,0 +1,354 @@
+"""Load and validate the JSON syllabus catalogue.
+
+The catalogue is the source of truth for academic content. SQLite holds a
+normalised copy that can be rebuilt at any time with ``import_catalog``.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from app.constants import CATEGORIES, EXERCISE_TYPES, LEVEL_CODES
+
+TOPIC_ID_PATTERN = re.compile(r"^[A-Z][A-Z0-9_]{2,79}$")
+LEVEL_RANK = {code: index for index, code in enumerate(LEVEL_CODES)}
+
+REQUIRED_CONCEPT_FIELDS = ("id", "name", "description", "category")
+
+
+class CatalogError(Exception):
+    """Raised when the catalogue cannot be loaded or contains blocking errors."""
+
+
+@dataclass
+class CatalogIssue:
+    severity: str  # "error" | "warning"
+    code: str
+    message: str
+    source: str = ""
+
+    def as_dict(self) -> dict[str, str]:
+        return {
+            "severity": self.severity,
+            "code": self.code,
+            "message": self.message,
+            "source": self.source,
+        }
+
+
+@dataclass
+class Catalog:
+    concepts: dict[str, dict[str, Any]] = field(default_factory=dict)
+    sources: dict[str, str] = field(default_factory=dict)
+    exam_structures: dict[str, dict[str, Any]] = field(default_factory=dict)
+    objectives: dict[str, dict[str, Any]] = field(default_factory=dict)
+    issues: list[CatalogIssue] = field(default_factory=list)
+
+    @property
+    def errors(self) -> list[CatalogIssue]:
+        return [issue for issue in self.issues if issue.severity == "error"]
+
+    @property
+    def warnings(self) -> list[CatalogIssue]:
+        return [issue for issue in self.issues if issue.severity == "warning"]
+
+    def topics_for_level(self, level: str) -> list[dict[str, Any]]:
+        return [concept for concept in self.concepts.values() if level in concept.get("levels", [])]
+
+
+def _issue(catalog: Catalog, severity: str, code: str, message: str, source: Path | str = "") -> None:
+    catalog.issues.append(CatalogIssue(severity, code, message, str(source)))
+
+
+def _read_json(path: Path) -> dict[str, Any]:
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise CatalogError(f"Invalid JSON in {path}: {exc}") from exc
+    if not isinstance(raw, dict):
+        raise CatalogError(f"Expected a JSON object in {path}")
+    return raw
+
+
+def _as_string_list(value: Any, default: list[str] | None = None) -> list[str]:
+    if value is None:
+        return list(default or [])
+    if not isinstance(value, list):
+        return list(default or [])
+    return [str(item) for item in value if str(item).strip()]
+
+
+def _normalise_levels(requirements: dict[str, Any]) -> dict[str, list[str]]:
+    clean: dict[str, list[str]] = {}
+    for level, focus in requirements.items():
+        if level not in LEVEL_RANK:
+            continue
+        clean[level] = _as_string_list(focus)
+    return dict(sorted(clean.items(), key=lambda item: LEVEL_RANK[item[0]]))
+
+
+def _validate_topic(catalog: Catalog, raw: dict[str, Any], source: Path, level: str | None) -> bool:
+    for field_name in REQUIRED_CONCEPT_FIELDS:
+        if not str(raw.get(field_name, "")).strip():
+            _issue(catalog, "error", "missing_field", f"Topic is missing '{field_name}'", source)
+            return False
+
+    topic_id = str(raw["id"])
+    if not TOPIC_ID_PATTERN.match(topic_id):
+        _issue(
+            catalog,
+            "error",
+            "invalid_id",
+            f"Topic id '{topic_id}' must be UPPER_SNAKE_CASE and stable",
+            source,
+        )
+        return False
+
+    category = str(raw["category"])
+    if category not in CATEGORIES:
+        _issue(catalog, "error", "invalid_category", f"Unknown category '{category}' for {topic_id}", source)
+        return False
+
+    difficulty = raw.get("difficulty", 2)
+    if not isinstance(difficulty, int) or not 1 <= difficulty <= 5:
+        _issue(catalog, "error", "invalid_difficulty", f"{topic_id}: difficulty must be 1-5", source)
+        return False
+
+    exercise_types = _as_string_list(raw.get("exercise_types"))
+    if not exercise_types:
+        exercise_types = ["MULTIPLE_CHOICE"]
+        _issue(catalog, "warning", "default_exercise_types", f"{topic_id}: no exercise_types, defaulted", source)
+    for exercise_type in exercise_types:
+        if exercise_type not in EXERCISE_TYPES:
+            _issue(
+                catalog,
+                "error",
+                "invalid_exercise_type",
+                f"{topic_id}: unknown exercise type '{exercise_type}'",
+                source,
+            )
+            return False
+
+    if level is not None and "level_requirements" in raw:
+        for key in raw["level_requirements"]:
+            if key != level:
+                _issue(
+                    catalog,
+                    "warning",
+                    "level_mismatch",
+                    f"{topic_id}: level_requirements key '{key}' ignored in {level} file",
+                    source,
+                )
+    return True
+
+
+def _build_concept(raw: dict[str, Any], source: Path, level: str | None) -> dict[str, Any]:
+    requirements = raw.get("level_requirements")
+    if not requirements:
+        focus = _as_string_list(raw.get("focus")) or _as_string_list(raw.get("subtopics"))
+        requirements = {level: focus} if level else {}
+    requirements = _normalise_levels(dict(requirements))
+    concept = {
+        "id": str(raw["id"]),
+        "name": str(raw["name"]),
+        "description": str(raw["description"]),
+        "category": str(raw["category"]),
+        "difficulty": int(raw.get("difficulty", 2)),
+        "level_requirements": requirements,
+        "levels": list(requirements.keys()),
+        "subtopics": _as_string_list(raw.get("subtopics")),
+        "exercise_types": _as_string_list(raw.get("exercise_types")) or ["MULTIPLE_CHOICE"],
+        "prerequisites": _as_string_list(raw.get("prerequisites")),
+        "tags": _as_string_list(raw.get("tags")),
+        "examples": list(raw.get("examples") or []),
+        "version": str(raw.get("version", "1.0")),
+        "source": str(source),
+    }
+    return concept
+
+
+def _merge_concept(catalog: Catalog, concept: dict[str, Any], source: Path) -> None:
+    topic_id = concept["id"]
+    if topic_id in catalog.concepts:
+        _issue(
+            catalog,
+            "error",
+            "duplicate_id",
+            f"Duplicate topic id '{topic_id}' (also defined in {catalog.sources.get(topic_id)})",
+            source,
+        )
+        return
+    catalog.concepts[topic_id] = concept
+    catalog.sources[topic_id] = str(source)
+
+
+def _load_shared(catalog: Catalog, shared_dir: Path) -> None:
+    if not shared_dir.exists():
+        return
+    for path in sorted(shared_dir.glob("*.json")):
+        payload = _read_json(path)
+        concepts = payload.get("concepts")
+        if not isinstance(concepts, list):
+            _issue(catalog, "error", "invalid_shared_file", f"{path} must contain a 'concepts' list", path)
+            continue
+        for raw in concepts:
+            if not isinstance(raw, dict) or not _validate_topic(catalog, raw, path, None):
+                continue
+            concept = _build_concept(raw, path, None)
+            if not concept["level_requirements"]:
+                _issue(
+                    catalog,
+                    "error",
+                    "missing_levels",
+                    f"{concept['id']}: shared concepts need level_requirements",
+                    path,
+                )
+                continue
+            _merge_concept(catalog, concept, path)
+
+
+def _load_level_topics(catalog: Catalog, level_dir: Path, level: str) -> None:
+    for path in sorted(level_dir.glob("*.json")):
+        if path.name in {"exam_structure.json", "learning_objectives.json"}:
+            continue
+        payload = _read_json(path)
+        topics = payload.get("topics")
+        if not isinstance(topics, list):
+            _issue(catalog, "error", "invalid_level_file", f"{path} must contain a 'topics' list", path)
+            continue
+        declared_level = payload.get("level")
+        if declared_level != level:
+            _issue(
+                catalog,
+                "error",
+                "level_mismatch",
+                f"{path}: declared level '{declared_level}' does not match folder '{level}'",
+                path,
+            )
+            continue
+        for raw in topics:
+            if not isinstance(raw, dict) or not _validate_topic(catalog, raw, path, level):
+                continue
+            topic_id = str(raw["id"])
+            if topic_id in catalog.concepts:
+                # Level file overlays the focus for that level on a shared concept.
+                focus = _as_string_list(raw.get("focus")) or _as_string_list(raw.get("subtopics"))
+                if focus:
+                    concept = catalog.concepts[topic_id]
+                    concept["level_requirements"][level] = focus
+                    concept["level_requirements"] = _normalise_levels(concept["level_requirements"])
+                    concept["levels"] = list(concept["level_requirements"].keys())
+                    _issue(
+                        catalog,
+                        "warning",
+                        "shared_overlay",
+                        f"{topic_id}: level {level} focus applied to shared concept",
+                        path,
+                    )
+                else:
+                    _issue(
+                        catalog,
+                        "error",
+                        "duplicate_id",
+                        f"{topic_id}: already defined in {catalog.sources.get(topic_id)}",
+                        path,
+                    )
+                continue
+            concept = _build_concept(raw, path, level)
+            _merge_concept(catalog, concept, path)
+
+
+def _resolve_relations(catalog: Catalog) -> None:
+    for concept in catalog.concepts.values():
+        resolved: list[str] = []
+        for prerequisite in concept["prerequisites"]:
+            if prerequisite in catalog.concepts:
+                resolved.append(prerequisite)
+            else:
+                _issue(
+                    catalog,
+                    "warning",
+                    "missing_prerequisite",
+                    f"{concept['id']}: prerequisite '{prerequisite}' not found; relation skipped",
+                    concept["source"],
+                )
+        concept["prerequisites"] = resolved
+
+
+def _load_exam_structure(catalog: Catalog, path: Path, level: str) -> None:
+    payload = _read_json(path)
+    if payload.get("level") != level:
+        _issue(catalog, "error", "level_mismatch", f"{path}: level does not match folder", path)
+        return
+    if not payload.get("exam_type_id"):
+        _issue(catalog, "error", "missing_exam_id", f"{path}: exam_type_id is required", path)
+        return
+    sections = payload.get("sections")
+    if not isinstance(sections, list) or not sections:
+        _issue(catalog, "warning", "empty_exam", f"{path}: no sections; exam not imported", path)
+        return
+    part_count = sum(len(section.get("parts", [])) for section in sections)
+    if part_count == 0:
+        _issue(catalog, "warning", "empty_exam", f"{path}: no parts; exam not imported", path)
+        return
+    catalog.exam_structures[level] = payload
+
+
+def _load_objectives(catalog: Catalog, path: Path, level: str) -> None:
+    payload = _read_json(path)
+    if payload.get("level") != level:
+        _issue(catalog, "error", "level_mismatch", f"{path}: level does not match folder", path)
+        return
+    objectives = payload.get("objectives")
+    if not isinstance(objectives, list):
+        _issue(catalog, "error", "invalid_objectives", f"{path}: objectives must be a list", path)
+        return
+    seen: set[str] = set()
+    for objective in objectives:
+        if not isinstance(objective, dict) or not objective.get("id") or not objective.get("statement"):
+            _issue(catalog, "warning", "invalid_objective", f"{path}: objective skipped", path)
+            continue
+        objective_id = str(objective["id"])
+        if objective_id in seen:
+            _issue(catalog, "warning", "duplicate_objective", f"{path}: duplicate {objective_id}", path)
+            continue
+        seen.add(objective_id)
+        for topic_id in _as_string_list(objective.get("topics")):
+            if topic_id not in catalog.concepts:
+                _issue(
+                    catalog,
+                    "warning",
+                    "missing_objective_topic",
+                    f"{objective_id}: topic '{topic_id}' not in catalogue",
+                    path,
+                )
+    catalog.objectives[level] = payload
+
+
+def load_catalog(syllabus_dir: Path) -> Catalog:
+    """Parse every shared and level JSON file into a validated catalogue."""
+
+    if not syllabus_dir.exists():
+        raise CatalogError(f"Syllabus directory not found: {syllabus_dir}")
+
+    catalog = Catalog()
+    _load_shared(catalog, syllabus_dir / "shared")
+
+    for level in LEVEL_CODES:
+        level_dir = syllabus_dir / "levels" / level
+        if not level_dir.exists():
+            continue
+        _load_level_topics(catalog, level_dir, level)
+        exam_path = level_dir / "exam_structure.json"
+        if exam_path.exists():
+            _load_exam_structure(catalog, exam_path, level)
+        objectives_path = level_dir / "learning_objectives.json"
+        if objectives_path.exists():
+            _load_objectives(catalog, objectives_path, level)
+
+    _resolve_relations(catalog)
+    return catalog

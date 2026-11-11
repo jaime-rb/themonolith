@@ -1,0 +1,49 @@
+{
+  "id": "curated-c1-word-formation-001",
+  "title": "Word formation in academic contexts",
+  "level": "C1",
+  "skill": "USE_OF_ENGLISH",
+  "exercise_type": "WORD_FORMATION",
+  "part": 3,
+  "difficulty": 4,
+  "instructions": "Use the word given in capitals to form a word that fits each gap.",
+  "context": "Research and innovation",
+  "topics": ["WORD_FORMATION", "NOMINALISATION", "SCIENCE_AND_RESEARCH"],
+  "items": [
+    {
+      "prompt": "The ___ (DEVELOP) of renewable energy has accelerated.",
+      "answers": ["development"],
+      "explanation": "The noun form of develop is development."
+    },
+    {
+      "prompt": "Her ___ (REFUSE) to compromise surprised everyone.",
+      "answers": ["refusal"],
+      "explanation": "The noun derived from refuse is refusal."
+    },
+    {
+      "prompt": "The results were highly ___ (PREDICT).",
+      "answers": ["unpredictable"],
+      "explanation": "The context requires an adjective with a negative prefix: unpredictable."
+    },
+    {
+      "prompt": "There is growing ___ (AWARE) of the risks involved.",
+      "answers": ["awareness"],
+      "explanation": "The noun form of aware is awareness."
+    },
+    {
+      "prompt": "The company's ___ (PERFORM) exceeded expectations.",
+      "answers": ["performance"],
+      "explanation": "The noun form of perform is performance."
+    },
+    {
+      "prompt": "The proposal was met with considerable ___ (RESIST).",
+      "answers": ["resistance"],
+      "explanation": "The noun form of resist is resistance."
+    },
+    {
+      "prompt": "The instructions were extremely ___ (CONFUSE).",
+      "answers": ["confusing"],
+      "explanation": "The adjective describing something that confuses people is confusing."
+    }
+  ]
+}

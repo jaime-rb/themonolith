@@ -1,0 +1,247 @@
+# Cambridge English Trainer
+
+An adaptive trainer for Cambridge English exams (A2 Key to C2 Proficiency).
+It generates validated exercises, corrects objective answers deterministically,
+explains mistakes and turns the attempt history into a learning plan.
+
+This repository contains the **Sprint 1 vertical slice**: the complete loop
+
+```text
+catalogue → generation → validation → practice → correction → history → mastery → recommendation
+```
+
+works locally with no API key, using a manually reviewed exercise bank behind a
+provider interface.
+
+## Status
+
+- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 24 tests passing.
+- **Frontend:** React + TypeScript + Vite. Production build passing.
+- **Pilot levels:** B1 Preliminary and C1 Advanced.
+- **Content:** 51 catalogue topics, 35 prerequisite relations, 20 learning
+  objectives, 10 curated exercises, full B1 and C1 exam structures.
+- **Single user:** a local learner account is seeded automatically.
+
+Not yet implemented: Writing, Listening, Speaking, mock exams, authentication,
+PostgreSQL and PDF import. Their screens are present and labelled with the
+planned phase.
+
+## Quick start
+
+Requirements: Python 3.11+, Node.js 20+.
+
+```bash
+make setup            # virtualenv + backend/frontend dependencies
+make migrate          # optional; the app also creates the schema on startup
+
+# terminal 1
+make backend          # http://127.0.0.1:8000  (docs at /docs)
+
+# terminal 2
+make frontend         # http://127.0.0.1:5173
+```
+
+On first startup the backend creates `database/cambridge.db`, imports the
+catalogue and seeds the local user. If the JSON catalogue changes, run:
+
+```bash
+make import
+# equivalent to POST /api/catalog/import
+```
+
+To reset all local data:
+
+```bash
+rm database/cambridge.db
+```
+
+The next backend start recreates and seeds the database.
+
+### Configuration
+
+Defaults work without a `.env`. Copy `.env.example` to `.env` to change them.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `CAMBRIDGE_DATABASE_URL` | `sqlite:///<repo>/database/cambridge.db` | Database URL |
+| `CAMBRIDGE_LLM_PROVIDER` | `stub` | Exercise provider |
+| `CAMBRIDGE_LLM_MODEL` | `curated-stub-v1` | Model label stored with exercises |
+| `CAMBRIDGE_LLM_API_KEY` | empty | Backend-only key for future providers |
+| `CAMBRIDGE_AUTO_CREATE_DB` | `true` | Create tables on startup |
+| `CAMBRIDGE_AUTO_SEED` | `true` | Import catalogue when the DB is empty |
+| `CAMBRIDGE_CORS_ORIGINS` | localhost Vite origins | Allowed browser origins |
+
+API keys stay in the backend. They are never sent to the browser or committed.
+
+## What you can do
+
+1. **Browse** the B1/C1 catalogue by level, category, search term and topic.
+2. **Start practice** on a topic. The generator selects the level focus,
+   produces a structured exercise, validates it and stores it before display.
+3. **Answer** multiple-choice, open cloze, word formation or key word
+   transformation items. Drafts are saved in the browser.
+4. **Submit** and receive a deterministic score, the accepted answer and an
+   explanation for every item.
+5. **Review** the error bank, attempt history and mastery per topic.
+6. **Follow recommendations** that prioritise due reviews and weak topics
+   (filtered to content that can actually be generated with the current
+   provider).
+7. **Switch levels** without losing history. Practice level and exam target are
+   independent.
+8. **Re-import** the JSON catalogue from the Settings screen.
+
+## Project layout
+
+```text
+.
+├── backend/
+│   ├── app/
+│   │   ├── api/                 # FastAPI routers and serialisers
+│   │   ├── engines/
+│   │   │   ├── knowledge/       # catalogue loader + importer
+│   │   │   ├── exercise/        # generator, validator, corrector, providers
+│   │   │   ├── learning/        # progress, scheduler, recommender, dashboard
+│   │   │   └── exam/            # exam structure access
+│   │   ├── models/              # SQLAlchemy tables
+│   │   ├── schemas/             # Pydantic request/response models
+│   │   ├── services/            # bootstrap, sessions, attempt submission
+│   │   ├── config.py
+│   │   └── main.py
+│   ├── alembic/                 # migrations
+│   └── tests/
+├── frontend/
+│   └── src/
+│       ├── components/          # layout and shared UI
+│       ├── context/             # level selection
+│       ├── features/            # dashboard, topics, exercises, history, ...
+│       ├── hooks/
+│       ├── pages/
+│       ├── services/api.ts
+│       ├── styles/global.css
+│       └── types.ts
+├── data/
+│   ├── syllabus/
+│   │   ├── levels/{A2,B1,B2,C1,C2}/
+│   │   ├── shared/
+│   │   └── schema/topic.schema.json
+│   └── examples/exercises/      # curated offline bank
+├── database/                    # SQLite file (gitignored)
+├── docs/
+├── scripts/import_catalog.py
+├── .env.example
+└── Makefile
+```
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `make setup` | Create `.venv`, install backend and frontend dependencies |
+| `make migrate` | Apply Alembic migrations |
+| `make migration m="message"` | Autogenerate a new migration |
+| `make backend` | Run FastAPI with reload on port 8000 |
+| `make frontend` | Run Vite on port 5173 |
+| `make test` | Run Pytest |
+| `make typecheck` | TypeScript check |
+| `make build` | Production frontend build |
+| `make import` | Re-import the JSON catalogue |
+
+## API overview
+
+All endpoints are under `/api`.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/health` | Status, provider and row counts |
+| GET | `/levels` | Levels with topic counts |
+| GET | `/topics?level=&category=&q=` | Filtered catalogue |
+| GET | `/topics/{id}` | Topic detail, relations and progress |
+| GET | `/catalog/objectives/{level}` | Learning objectives |
+| GET | `/catalog/coverage/{level}` | Topics with verified offline exercises |
+| GET | `/exams`, `/exams/{level}` | Exam structures |
+| POST | `/catalog/import` | Idempotent catalogue import |
+| POST | `/exercises/generate` | Generate and validate an exercise |
+| GET | `/exercises`, `/exercises/{id}` | Recent or single exercise (no answers) |
+| POST | `/attempts` | Correct answers and record attempts |
+| GET | `/attempts`, `/attempts/{id}` | Attempt history |
+| GET | `/progress/summary?level=` | Dashboard aggregate |
+| GET | `/progress/topics?level=` | Mastery by topic |
+| GET | `/progress/recommendations?level=` | Adaptive suggestions |
+| GET | `/errors?...` | Error bank |
+| POST | `/errors/{id}/resolve` | Mark an error as resolved |
+| POST/GET | `/sessions...` | Study session lifecycle |
+
+Interactive documentation: <http://127.0.0.1:8000/docs>.
+
+## How correctness works
+
+- **Objective answers are always corrected by rules**, never by the LLM:
+  multiple choice, open cloze, word formation and key word transformations are
+  compared against validated answer keys after normalisation (case,
+  whitespace, typographic apostrophes and trailing punctuation are ignored).
+- **Generated exercises are validated before display.** The validator checks
+  answers, options, explanations, level, topics and key-word constraints.
+- **Rejected exercises are stored for traceability** but never served.
+- **Attempts are append-only.** Topic progress and review dates are derived
+  from attempts and can be rebuilt.
+- **Writing and speaking scores will be indicative**, with textual evidence,
+  when those phases are implemented.
+
+Every exercise records provider, model, prompt version, validator version,
+validation issues and source. See `docs/architecture.md`.
+
+## Content and exam fidelity
+
+The JSON catalogue is a pedagogical structure, not an official Cambridge
+syllabus. Level requirements in `shared/` are informed by common CEFR
+descriptors and should be reviewed by a teacher before being treated as
+authoritative.
+
+B1 and C1 exam structures follow the published formats as closely as possible,
+but **verify them against the current official handbooks** before relying on
+timings or item counts. Materials must be original or properly licensed.
+
+The offline bank is intentionally small and manually reviewed. It covers the
+main pilot topics; other topics report that no verified exercise is available
+until a real provider is configured.
+
+## Roadmap
+
+| Phase | Scope |
+| --- | --- |
+| 0 | Content model, data model, JSON schema, interface prototypes |
+| **1 (done)** | Reading & Use of English vertical slice for B1/C1 |
+| 2 | Full A2–C2 catalogue, prerequisites, adaptive sessions |
+| 3 | Writing editor and criteria-based feedback |
+| 4 | Listening audio and Speaking recording/transcription |
+| 5 | Timed mock exams and reports |
+| 6 | Quality, automation, export/import, mobile and multi-user deployment |
+
+Sprint 1 already includes the level-aware catalogue, mastery estimation,
+spaced repetition and adaptive recommendations that were originally scheduled
+for Phase 2, because they are needed to prove the learning loop.
+
+## Tests
+
+```bash
+make test
+make typecheck
+make build
+```
+
+Backend tests cover normalisation, validation rules, the scheduler, the full
+practice cycle, generation fallback and idempotent catalogue import.
+
+## Documentation
+
+- `docs/catalog-format.md` — content files, overlays, validation and bank format
+- `docs/architecture.md` — engines, flows, data model and extension points
+- `docs/sprint-01-acceptance.md` — sprint checklist and verified acceptance
+- `data/syllabus/schema/topic.schema.json` — formal JSON Schema
+
+## Disclaimer
+
+This is an independent training tool. It is not affiliated with, endorsed by or
+licensed by Cambridge University Press & Assessment. Cambridge English exam
+names are used descriptively. Always check the current official exam
+regulations and use licensed material where required.

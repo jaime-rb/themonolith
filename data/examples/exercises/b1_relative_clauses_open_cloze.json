@@ -1,0 +1,44 @@
+{
+  "id": "curated-b1-relative-clauses-001",
+  "title": "Relative pronouns and adverbs",
+  "level": "B1",
+  "skill": "USE_OF_ENGLISH",
+  "exercise_type": "OPEN_CLOZE",
+  "part": 6,
+  "difficulty": 2,
+  "instructions": "Complete each gap with one word.",
+  "context": "My home town",
+  "topics": ["RELATIVE_CLAUSES"],
+  "items": [
+    {
+      "prompt": "The town ___ I grew up has changed a lot.",
+      "answers": ["where"],
+      "explanation": "Where refers to a place: the town where I grew up."
+    },
+    {
+      "prompt": "The old cinema, ___ was built in 1930, is now a library.",
+      "answers": ["which"],
+      "explanation": "Which refers to a thing in a non-defining relative clause, and the comma shows that the clause adds extra information."
+    },
+    {
+      "prompt": "My neighbour, ___ son works at the hospital, is very kind.",
+      "answers": ["whose"],
+      "explanation": "Whose shows possession: the neighbour's son."
+    },
+    {
+      "prompt": "The book ___ I borrowed was excellent.",
+      "answers": ["that", "which"],
+      "explanation": "Both that and which can introduce a defining relative clause referring to a thing."
+    },
+    {
+      "prompt": "This is the reason ___ I called you.",
+      "answers": ["why"],
+      "explanation": "Why introduces a relative clause that explains a reason."
+    },
+    {
+      "prompt": "The people ___ live next door are friendly.",
+      "answers": ["who", "that"],
+      "explanation": "Who or that can refer to people in a defining relative clause."
+    }
+  ]
+}

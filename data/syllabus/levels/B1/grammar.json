@@ -1,0 +1,57 @@
+{
+  "level": "B1",
+  "version": "1.0",
+  "topics": [
+    {
+      "id": "COUNTABLE_AND_UNCOUNTABLE_NOUNS",
+      "name": "Countable and Uncountable Nouns",
+      "description": "Noun countability, plural forms and agreement with quantifiers and verbs.",
+      "category": "GRAMMAR",
+      "difficulty": 2,
+      "focus": ["countable nouns", "uncountable nouns", "nouns with both uses", "agreement"],
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE"],
+      "prerequisites": ["QUANTIFIERS"],
+      "tags": ["grammar", "nouns"],
+      "subtopics": ["countable and uncountable", "plural forms", "partitives"],
+      "examples": [
+        {"sentence": "She gave me some useful advice.", "note": "advice is uncountable"},
+        {"sentence": "We need two pieces of furniture.", "note": "partitive with an uncountable noun"}
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "REFLEXIVE_AND_RECIPROCAL_PRONOUNS",
+      "name": "Reflexive and Reciprocal Pronouns",
+      "description": "Myself, yourself, themselves and each other in reflexive and reciprocal meanings.",
+      "category": "GRAMMAR",
+      "difficulty": 2,
+      "focus": ["reflexive pronouns", "each other", "by myself", "emphasis"],
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE"],
+      "prerequisites": ["PRESENT_TENSES"],
+      "tags": ["grammar", "pronouns"],
+      "subtopics": ["reflexive pronouns", "reciprocal pronouns", "emphasis"],
+      "examples": [
+        {"sentence": "They taught themselves to play.", "note": "reflexive pronoun"},
+        {"sentence": "We helped each other.", "note": "reciprocal pronoun"}
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "ADVERBS_AND_ADVERBIAL_PHRASES",
+      "name": "Adverbs and Adverbial Phrases",
+      "description": "Adverb formation, position and adverbial phrases of manner, time and place.",
+      "category": "GRAMMAR",
+      "difficulty": 2,
+      "focus": ["adverb formation", "adverb position", "adverbial phrases"],
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "WORD_FORMATION"],
+      "prerequisites": ["WORD_ORDER"],
+      "tags": ["grammar", "adverbs"],
+      "subtopics": ["manner adverbs", "frequency adverbs", "time and place adverbials"],
+      "examples": [
+        {"sentence": "She speaks English fluently.", "note": "adverb of manner"},
+        {"sentence": "I have never been there.", "note": "frequency adverb position"}
+      ],
+      "version": "1.0"
+    }
+  ]
+}

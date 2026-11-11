@@ -1,0 +1,57 @@
+# Sprint 1 acceptance
+
+The first sprint was defined as a functional vertical slice, not a complete
+product. This document maps the proposed sprint tasks to the implementation.
+
+## Requested sprint tasks
+
+| # | Task | Status | Where |
+| --- | --- | --- | --- |
+| 1 | Create repository and project structure | Done | `frontend/`, `backend/`, `data/`, `docs/`, `scripts/` |
+| 2 | Configure FastAPI and React | Done | `backend/app/main.py`, `frontend/vite.config.ts` |
+| 3 | Create SQLite and initial migrations | Done | `backend/alembic/versions/*_initial_schema.py` |
+| 4 | Define the final content schema | Done | `data/syllabus/schema/topic.schema.json`, `docs/catalog-format.md` |
+| 5 | Create an initial B1 and C1 grammar catalogue | Done | `data/syllabus/shared/`, `data/syllabus/levels/B1`, `.../C1` |
+| 6 | Import the catalogue into SQLite | Done | `engines/knowledge/importer.py`, `scripts/import_catalog.py`, `POST /api/catalog/import` |
+| 7 | Screen to browse topics | Done | `/practice`, `/grammar-vocabulary`, `/topics/:id` |
+| 8 | First Use of English exercise | Done | 10 curated exercises, generation endpoint, practice screen |
+| 9 | Save an answer and its correction | Done | `POST /api/attempts`, `services/attempts.py` |
+| 10 | Show attempt history | Done | `/history`, `/progress`, dashboard recent activity |
+
+## Acceptance criterion
+
+> Select a topic, complete an exercise, have it corrected and save the result.
+
+Verified manually and with automated tests:
+
+```bash
+cd backend && ../.venv/bin/pytest -q
+# 24 passed
+```
+
+The test `test_full_practice_cycle` generates a B1 exercise, submits wrong
+answers, checks the error bank and history, subscribes the correct answers and
+asserts that mastery increases.
+
+## Additional Sprint 1 deliverables
+
+- Adaptive recommendations filtered to content that can actually be
+  practised.
+- Error bank with retry links and manual resolution.
+- Progress page with mastery, accuracy and next review date.
+- Settings page with runtime health and idempotent catalogue re-import.
+- Offline curated provider so no API key is required to demo the full loop.
+- 51 catalogue topics, 35 prerequisites, 20 learning objectives, B1 and C1 exam
+  structures.
+- Frontend build and typecheck pass.
+
+## Deliberately out of scope
+
+- Writing, Listening, Speaking and mock exams (screens marked with their
+  future phase).
+- Reading parts that require long passages and matching/gapped-text support in
+  the generator.
+- Authentication, multi-user accounts, PostgreSQL, file storage.
+- Real LLM provider adapters (interface and prompt are ready).
+- PDF import.
+- Exam-day scoring conversion and official grade prediction.

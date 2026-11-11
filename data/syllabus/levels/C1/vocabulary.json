@@ -1,0 +1,91 @@
+{
+  "level": "C1",
+  "version": "1.0",
+  "topics": [
+    {
+      "id": "ENVIRONMENT_AND_SOCIETY",
+      "name": "Environment and Society",
+      "description": "Advanced vocabulary for environmental issues, social change and public policy.",
+      "category": "VOCABULARY",
+      "difficulty": 4,
+      "focus": ["climate", "sustainability", "social policy", "public debate"],
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "WORD_FORMATION"],
+      "prerequisites": [],
+      "tags": ["vocabulary", "environment", "society"],
+      "subtopics": ["climate change", "sustainability", "social inequality"],
+      "examples": [
+        {"sentence": "The government introduced subsidies for renewable energy.", "note": "environmental policy"},
+        {"sentence": "Rising inequality has become a pressing social issue.", "note": "social vocabulary"}
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "ECONOMY_AND_BUSINESS",
+      "name": "Economy and Business",
+      "description": "Advanced vocabulary for markets, business strategy, employment and finance.",
+      "category": "VOCABULARY",
+      "difficulty": 4,
+      "focus": ["markets", "business strategy", "employment", "finance"],
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "WORD_FORMATION"],
+      "prerequisites": [],
+      "tags": ["vocabulary", "business", "economy"],
+      "subtopics": ["market trends", "corporate strategy", "labour market"],
+      "examples": [
+        {"sentence": "The company reported a sharp decline in profits.", "note": "business reporting"},
+        {"sentence": "Consumer confidence has improved slightly.", "note": "economic indicator"}
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "SCIENCE_AND_RESEARCH",
+      "name": "Science and Research",
+      "description": "Vocabulary for scientific method, research findings and technological innovation.",
+      "category": "VOCABULARY",
+      "difficulty": 4,
+      "focus": ["research methods", "evidence", "innovation", "scientific reporting"],
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "WORD_FORMATION"],
+      "prerequisites": [],
+      "tags": ["vocabulary", "science", "research"],
+      "subtopics": ["experiments", "evidence and conclusions", "innovation"],
+      "examples": [
+        {"sentence": "The study found a strong correlation between the two variables.", "note": "research vocabulary"},
+        {"sentence": "Further research is needed to confirm the findings.", "note": "academic caution"}
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "MEDIA_AND_POLITICS",
+      "name": "Media and Politics",
+      "description": "Vocabulary for news media, political systems, public opinion and debate.",
+      "category": "VOCABULARY",
+      "difficulty": 4,
+      "focus": ["news media", "political systems", "public opinion", "debate"],
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "WORD_FORMATION"],
+      "prerequisites": [],
+      "tags": ["vocabulary", "media", "politics"],
+      "subtopics": ["journalism", "elections", "public opinion", "policy debate"],
+      "examples": [
+        {"sentence": "The newspaper published a controversial editorial.", "note": "media vocabulary"},
+        {"sentence": "The proposal sparked a heated public debate.", "note": "political debate"}
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "CULTURE_AND_ARTS",
+      "name": "Culture and Arts",
+      "description": "Vocabulary for literature, visual arts, music, heritage and cultural criticism.",
+      "category": "VOCABULARY",
+      "difficulty": 4,
+      "focus": ["literature", "visual arts", "music", "heritage", "criticism"],
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "WORD_FORMATION"],
+      "prerequisites": [],
+      "tags": ["vocabulary", "culture", "arts"],
+      "subtopics": ["literature", "visual arts", "music and performance"],
+      "examples": [
+        {"sentence": "The exhibition received widespread critical acclaim.", "note": "arts criticism"},
+        {"sentence": "The novel explores themes of identity and belonging.", "note": "literary vocabulary"}
+      ],
+      "version": "1.0"
+    }
+  ]
+}

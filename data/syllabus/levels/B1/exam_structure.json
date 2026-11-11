@@ -1,0 +1,178 @@
+{
+  "level": "B1",
+  "exam_type_id": "B1_PRELIMINARY",
+  "name": "B1 Preliminary",
+  "version": "2020",
+  "status": "pilot",
+  "scale": "Cambridge English Scale 140-159",
+  "total_duration_minutes": 135,
+  "notes": [
+    "Structure used for practice and mock exams. Verify against the current official handbook before exam day.",
+    "Writing and Speaking are assessed against the four Cambridge criteria."
+  ],
+  "sections": [
+    {
+      "skill": "READING",
+      "name": "Reading",
+      "duration_minutes": 45,
+      "parts": [
+        {
+          "part": 1,
+          "name": "Short texts",
+          "task_type": "MULTIPLE_CHOICE",
+          "item_count": 5,
+          "exercise_types": ["MULTIPLE_CHOICE"],
+          "instructions": "Read the notices and messages. Choose the correct answer."
+        },
+        {
+          "part": 2,
+          "name": "Matching",
+          "task_type": "MATCHING",
+          "item_count": 5,
+          "exercise_types": ["MATCHING"],
+          "instructions": "Match each description to the correct text."
+        },
+        {
+          "part": 3,
+          "name": "Multiple choice",
+          "task_type": "MULTIPLE_CHOICE",
+          "item_count": 5,
+          "exercise_types": ["MULTIPLE_CHOICE"],
+          "instructions": "Read the text and choose the correct answer."
+        },
+        {
+          "part": 4,
+          "name": "Gapped text",
+          "task_type": "GAPPED_TEXT",
+          "item_count": 5,
+          "exercise_types": ["GAPPED_TEXT"],
+          "instructions": "Five sentences have been removed. Choose the sentence that fits each gap."
+        },
+        {
+          "part": 5,
+          "name": "Multiple choice",
+          "task_type": "MULTIPLE_CHOICE",
+          "item_count": 6,
+          "exercise_types": ["MULTIPLE_CHOICE"],
+          "instructions": "Read the text and choose the correct answer."
+        },
+        {
+          "part": 6,
+          "name": "Open cloze",
+          "task_type": "OPEN_CLOZE",
+          "item_count": 6,
+          "exercise_types": ["OPEN_CLOZE"],
+          "instructions": "Complete the gaps with one word."
+        }
+      ]
+    },
+    {
+      "skill": "WRITING",
+      "name": "Writing",
+      "duration_minutes": 45,
+      "assessment": {
+        "criteria": ["Content", "Communicative Achievement", "Organisation", "Language"]
+      },
+      "parts": [
+        {
+          "part": 1,
+          "name": "Email",
+          "task_type": "WRITING_TASK",
+          "item_count": 1,
+          "word_limit": {"min": 100, "max": 120},
+          "instructions": "Write an email responding to the situation described. Write about 100 words."
+        },
+        {
+          "part": 2,
+          "name": "Article or story",
+          "task_type": "WRITING_TASK",
+          "item_count": 1,
+          "word_limit": {"min": 100, "max": 120},
+          "instructions": "Write an article or a story. Write about 100 words."
+        }
+      ]
+    },
+    {
+      "skill": "LISTENING",
+      "name": "Listening",
+      "duration_minutes": 30,
+      "parts": [
+        {
+          "part": 1,
+          "name": "Short extracts",
+          "task_type": "MULTIPLE_CHOICE",
+          "item_count": 7,
+          "exercise_types": ["MULTIPLE_CHOICE"],
+          "instructions": "Listen and choose the correct picture."
+        },
+        {
+          "part": 2,
+          "name": "Multiple choice",
+          "task_type": "MULTIPLE_CHOICE",
+          "item_count": 6,
+          "exercise_types": ["MULTIPLE_CHOICE"],
+          "instructions": "Listen and choose the correct answer."
+        },
+        {
+          "part": 3,
+          "name": "Gap fill",
+          "task_type": "OPEN_CLOZE",
+          "item_count": 6,
+          "exercise_types": ["OPEN_CLOZE"],
+          "instructions": "Listen and complete the notes with one or two words."
+        },
+        {
+          "part": 4,
+          "name": "Multiple choice",
+          "task_type": "MULTIPLE_CHOICE",
+          "item_count": 6,
+          "exercise_types": ["MULTIPLE_CHOICE"],
+          "instructions": "Listen and choose the correct answer."
+        }
+      ]
+    },
+    {
+      "skill": "SPEAKING",
+      "name": "Speaking",
+      "duration_minutes": 12,
+      "assessment": {
+        "criteria": [
+          "Grammar and Vocabulary",
+          "Discourse Management",
+          "Pronunciation",
+          "Interactive Communication"
+        ]
+      },
+      "parts": [
+        {
+          "part": 1,
+          "name": "Interview",
+          "task_type": "SPEAKING_TASK",
+          "duration_minutes": 3,
+          "instructions": "Answer questions about yourself."
+        },
+        {
+          "part": 2,
+          "name": "Extended turn",
+          "task_type": "SPEAKING_TASK",
+          "duration_minutes": 3,
+          "instructions": "Describe a photograph for about one minute."
+        },
+        {
+          "part": 3,
+          "name": "Collaborative task",
+          "task_type": "SPEAKING_TASK",
+          "duration_minutes": 3,
+          "instructions": "Discuss the task with your partner and reach a decision."
+        },
+        {
+          "part": 4,
+          "name": "Discussion",
+          "task_type": "SPEAKING_TASK",
+          "duration_minutes": 3,
+          "instructions": "Answer general questions related to the topic."
+        }
+      ]
+    }
+  ]
+}
