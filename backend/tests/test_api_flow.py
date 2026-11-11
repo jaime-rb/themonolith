@@ -168,3 +168,23 @@ def test_attempt_validation_errors(client: TestClient):
         },
     )
     assert unknown_item.status_code == 422
+
+
+def test_session_lifecycle(client: TestClient):
+    created = client.post("/api/sessions", json={"mode": "TOPIC", "level": "B1"})
+    assert created.status_code == 200, created.text
+    session = created.json()
+    assert session["finished_at"] is None
+    finished = client.post(f"/api/sessions/{session['id']}/finish")
+    assert finished.status_code == 200
+    assert finished.json()["finished_at"] is not None
+
+
+def test_errors_can_be_resolved(client: TestClient):
+    errors = client.get("/api/errors", params={"level": "B1", "resolved": False}).json()
+    assert errors
+    error_id = errors[0]["id"]
+    resolved = client.post(f"/api/errors/{error_id}/resolve")
+    assert resolved.status_code == 200
+    still_open = client.get("/api/errors", params={"level": "B1", "resolved": False}).json()
+    assert error_id not in {row["id"] for row in still_open}

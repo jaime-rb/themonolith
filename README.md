@@ -15,7 +15,7 @@ provider interface.
 
 ## Status
 
-- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 24 tests passing.
+- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 26 tests passing.
 - **Frontend:** React + TypeScript + Vite. Production build passing.
 - **Pilot levels:** B1 Preliminary and C1 Advanced.
 - **Content:** 51 catalogue topics, 35 prerequisite relations, 20 learning

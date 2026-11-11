@@ -26,7 +26,7 @@ Verified manually and with automated tests:
 
 ```bash
 cd backend && ../.venv/bin/pytest -q
-# 24 passed
+# 26 passed
 ```
 
 The test `test_full_practice_cycle` generates a B1 exercise, submits wrong
@@ -43,6 +43,7 @@ asserts that mastery increases.
 - Offline curated provider so no API key is required to demo the full loop.
 - 51 catalogue topics, 35 prerequisites, 20 learning objectives, B1 and C1 exam
   structures.
+- Session lifecycle and error-resolution tests.
 - Frontend build and typecheck pass.
 
 ## Deliberately out of scope
