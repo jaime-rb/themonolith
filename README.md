@@ -234,6 +234,8 @@ practice cycle, generation fallback and idempotent catalogue import.
 
 ## Documentation
 
+- `docs/plan.md` — consolidated development plan (v1.1): statistics/evolution
+  (§20) and local profiles without password (§21)
 - `docs/catalog-format.md` — content files, overlays, validation and bank format
 - `docs/architecture.md` — engines, flows, data model and extension points
 - `docs/sprint-01-acceptance.md` — sprint checklist and verified acceptance

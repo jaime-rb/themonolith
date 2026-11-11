@@ -181,6 +181,34 @@ and trailing punctuation. Internal punctuation is preserved (`it's` ≠ `its`).
 - No audio is recorded in Sprint 1.
 - Data export and deletion are planned for Phase 6.
 
+## Planned extensions from plan v1.1
+
+These are specified in `docs/plan.md` and are not implemented yet.
+
+### Local profiles without password (plan §21)
+
+- Replace the fixed `LOCAL_USER_ID` with a `get_current_user()` dependency.
+- Add `display_name`, `avatar_color`, `last_active_at` and `archived_at` to
+  `users`; keep no password or email.
+- Emit a signed `HttpOnly` cookie with the active profile.
+- Every learning and statistics query must filter by the resolved `user_id`.
+- Migrate the existing local user to the first profile without losing history.
+
+### Statistics and evolution (plan §20)
+
+- New `engines/analytics/` module that aggregates `attempts` joined with
+  `exercises`, `topics` and `errors`.
+- Dimensions: level, skill, exercise type, part, topic, category, difficulty and
+  time.
+- General metrics: volume, accuracy, sessions, completion rate, active days,
+  coverage and average mastery.
+- Per exercise type: accuracy, difficulty-adjusted accuracy, recent accuracy,
+  change vs previous period and trend with sample size.
+- Time series with day/week/month granularity and no interpolation of gaps.
+- `progress_snapshots` as a rebuildable daily cache, never as source of truth.
+- `GET /api/stats/overview`, `/by-exercise-type`, `/evolution`, `/by-skill`,
+  `/by-topic`, `/errors` and `/compare`.
+
 ## Extending the system
 
 - **New provider:** implement the `LLMProvider` protocol in
