@@ -1,8 +1,15 @@
-"""Users. Sprint 1 runs with a single local user."""
+"""Local profiles.
+
+Profiles identify a learner on this device. They are deliberately **not**
+authentication: there is no password, no email and no recovery flow. Their only
+purpose is to keep each learner's history, progress and statistics isolated.
+"""
 
 from __future__ import annotations
 
-from sqlalchemy import Integer, String
+from datetime import datetime
+
+from sqlalchemy import DateTime, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, TimestampMixin
@@ -14,7 +21,11 @@ class User(Base, TimestampMixin):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     username: Mapped[str] = mapped_column(String(80), unique=True, nullable=False)
     display_name: Mapped[str] = mapped_column(String(120), nullable=False, default="Local learner")
+    avatar_color: Mapped[str] = mapped_column(String(20), nullable=False, default="#0f5f5a")
 
     # Level of practice the learner prefers, independent from the exam target.
     preferred_level: Mapped[str | None] = mapped_column(String(2), nullable=True)
     target_exam: Mapped[str | None] = mapped_column(String(80), nullable=True)
+
+    last_active_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

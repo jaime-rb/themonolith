@@ -1,25 +1,45 @@
+import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
+import { Loading } from "./components/ui";
+import { useProfile } from "./context/ProfileContext";
 import { DashboardPage } from "./features/dashboard/DashboardPage";
 import { ErrorBankPage } from "./features/errors/ErrorBankPage";
 import { PracticePage } from "./features/exercises/PracticePage";
 import { HistoryPage } from "./features/history/HistoryPage";
+import { ProfilePickerPage } from "./features/profiles/ProfilePickerPage";
 import { ProgressPage } from "./features/progress/ProgressPage";
 import { SettingsPage } from "./features/settings/SettingsPage";
 import { TopicDetailPage } from "./features/topics/TopicDetailPage";
 import { TopicsPage } from "./features/topics/TopicsPage";
 import { ComingSoonPage, NotFoundPage } from "./pages/ComingSoonPage";
 
+// Recharts is only needed on the Statistics screen, so it is loaded on demand.
+const StatisticsPage = lazy(() =>
+  import("./features/statistics/StatisticsPage").then((module) => ({
+    default: module.StatisticsPage,
+  })),
+);
+
 export default function App() {
+  const { profile, loading } = useProfile();
+
+  if (loading) return <Loading label="Starting Cambridge English Trainer…" />;
+  if (!profile) return <ProfilePickerPage />;
+
   return (
-    <Routes>
-      <Route element={<Layout />}>
-        <Route index element={<DashboardPage />} />
-        <Route path="practice" element={<TopicsPage />} />
-        <Route path="practice/:topicId" element={<PracticePage />} />
-        <Route path="grammar-vocabulary" element={<TopicsPage variant="catalog" />} />
-        <Route path="topics/:topicId" element={<TopicDetailPage />} />
-        <Route path="history" element={<HistoryPage />} />
+    <Suspense fallback={<Loading label="Loading…" />}>
+      {/* Remounting on profile change guarantees every screen refetches its data. */}
+      <Routes key={profile.id}>
+        <Route element={<Layout />}>
+          <Route index element={<DashboardPage />} />
+          <Route path="practice" element={<TopicsPage />} />
+          <Route path="practice/:topicId" element={<PracticePage />} />
+          <Route path="grammar-vocabulary" element={<TopicsPage variant="catalog" />} />
+          <Route path="topics/:topicId" element={<TopicDetailPage />} />
+          <Route path="history" element={<HistoryPage />} />
+          <Route path="statistics" element={<StatisticsPage />} />
+          <Route path="profiles" element={<ProfilePickerPage manage />} />
         <Route
           path="writing"
           element={
@@ -65,6 +85,7 @@ export default function App() {
         <Route path="settings" element={<SettingsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
-    </Routes>
+      </Routes>
+    </Suspense>
   );
 }

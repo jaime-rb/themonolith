@@ -26,7 +26,7 @@ Verified manually and with automated tests:
 
 ```bash
 cd backend && ../.venv/bin/pytest -q
-# 26 passed
+# 47 passed (26 from sprint 1 + 21 for profiles and statistics)
 ```
 
 The test `test_full_practice_cycle` generates a B1 exercise, submits wrong
@@ -46,12 +46,19 @@ asserts that mastery increases.
 - Session lifecycle and error-resolution tests.
 - Frontend build and typecheck pass.
 
+## Follow-up delivered in phase 1.5
+
+- Local profiles without password, with signed cookie and strict data
+  isolation (`docs/profiles.md`).
+- Statistics and evolution screen with general metrics, per exercise type,
+  comparison with the previous period, retention and error analytics
+  (`docs/statistics.md`).
+- Migration `5028c9e177d4` adds the profile fields and the statistics index.
+
 ## Deliberately out of scope
 
 - Writing, Listening, Speaking and mock exams (screens marked with their
   future phase).
-- Reading parts that require long passages and matching/gapped-text support in
-  the generator.
 - Authentication, multi-user accounts, PostgreSQL, file storage.
 - Real LLM provider adapters (interface and prompt are ready).
 - PDF import.

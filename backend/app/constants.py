@@ -55,7 +55,9 @@ PRACTICE_MODES: tuple[str, ...] = (
     "GENERAL_STUDY",
 )
 
-LOCAL_USER_ID = 1
+# Kept for the bootstrap seed and the migration that backfills the first
+# profile. Learner data is resolved from the signed profile cookie, never from
+# these constants.
 LOCAL_USERNAME = "local"
 
 CORRECTION_CRITERIA_VERSION = "v1"

@@ -228,6 +228,173 @@ export interface Health {
   counts: { topics: number; exercises: number; attempts: number };
 }
 
+export interface Profile {
+  id: number;
+  username: string;
+  display_name: string;
+  avatar_color: string;
+  preferred_level: string | null;
+  target_exam: string | null;
+  last_active_at: string | null;
+  archived_at: string | null;
+  attempts: number;
+}
+
+export interface StatsPeriod {
+  from: string;
+  to: string;
+  granularity: string;
+}
+
+export interface StatsOverview {
+  period: StatsPeriod;
+  filters: {
+    level: string | null;
+    exercise_type: string | null;
+    skill: string | null;
+    difficulty: number | null;
+  };
+  attempts: number;
+  correct: number;
+  incorrect: number;
+  accuracy: number;
+  simple_accuracy: number;
+  score: number;
+  max_score: number;
+  exercises: number;
+  expected_accuracy: number;
+  adjusted_accuracy: number;
+  avg_difficulty: number;
+  accuracy_last_7d: number | null;
+  attempts_last_7d: number;
+  accuracy_last_30d: number | null;
+  attempts_last_30d: number;
+  confidence: "ok" | "low";
+  study_sessions: number;
+  sessions_finished: number;
+  completion_rate: number;
+  active_days: number;
+  streak: number;
+  errors_open: number;
+  errors_resolved: number;
+  topics_practised: number;
+  topics_available: number;
+  coverage: number;
+  average_mastery: number;
+}
+
+export interface TrendInfo {
+  direction: "improving" | "declining" | "stable" | "insufficient_data";
+  delta: number;
+  first_half_accuracy: number;
+  second_half_accuracy: number;
+  first_half_attempts: number;
+  second_half_attempts: number;
+}
+
+export interface ChangeInfo {
+  absolute: number | null;
+  relative: number | null;
+  confidence: "ok" | "low";
+}
+
+export interface ExerciseTypeStats {
+  exercise_type: string;
+  attempts: number;
+  correct: number;
+  incorrect: number;
+  accuracy: number;
+  simple_accuracy: number;
+  score: number;
+  max_score: number;
+  exercises: number;
+  expected_accuracy: number;
+  adjusted_accuracy: number;
+  avg_difficulty: number;
+  accuracy_last_7d: number | null;
+  attempts_last_7d: number;
+  accuracy_last_30d: number | null;
+  attempts_last_30d: number;
+  confidence: "ok" | "low";
+  previous_accuracy: number | null;
+  change: ChangeInfo;
+  trend: TrendInfo;
+}
+
+export interface SkillStats {
+  skill: string;
+  attempts: number;
+  correct: number;
+  accuracy: number;
+  simple_accuracy: number;
+  exercises: number;
+  adjusted_accuracy: number;
+  confidence: "ok" | "low";
+}
+
+export interface TopicStats {
+  topic_id: string;
+  name: string;
+  category: string;
+  difficulty: number;
+  attempts: number;
+  correct: number;
+  accuracy: number;
+}
+
+export interface EvolutionPoint {
+  bucket: string;
+  attempts: number;
+  correct: number;
+  accuracy: number;
+  moving_average: number | null;
+}
+
+export interface Evolution {
+  period: StatsPeriod;
+  granularity: string;
+  metrics: string[];
+  points: EvolutionPoint[];
+  total_attempts: number;
+}
+
+export interface ErrorStats {
+  period: StatsPeriod;
+  total: number;
+  open: number;
+  resolved: number;
+  resolution_rate: number;
+  by_category: Array<{ category: string; total: number; open: number; resolved: number }>;
+  top_topics: Array<{ topic_id: string; name: string; errors: number }>;
+}
+
+export interface RetentionStats {
+  period: StatsPeriod;
+  first_attempts: number;
+  first_accuracy: number;
+  review_attempts: number;
+  review_accuracy: number;
+  reviews_due: number;
+  total_lapses: number;
+}
+
+export interface CompareStats {
+  period: StatsPeriod;
+  previous_period: StatsPeriod;
+  current: { attempts: number; accuracy: number; active_days: number; errors_open: number };
+  previous: { attempts: number; accuracy: number; active_days: number; errors_open: number };
+  accuracy_change: ChangeInfo;
+  volume_change: number;
+  by_exercise_type: Array<{
+    exercise_type: string;
+    current_accuracy: number;
+    current_attempts: number;
+    previous_accuracy: number | null;
+    previous_attempts: number;
+    change: ChangeInfo;
+  }>;
+}
+
 export interface Objectives {
   level: string;
   version: string;

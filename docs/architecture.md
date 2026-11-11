@@ -145,7 +145,7 @@ sequenceDiagram
 | `exam_types` | Exam versions and full part structures |
 | `topics` | Normalised catalogue with level requirements |
 | `topic_relations` | Prerequisites |
-| `users` | Sprint 1 has one local user |
+| `users` | Local profiles, preferences and archive state |
 | `study_sessions` | Practice session lifecycle |
 | `exercises` | Generated or curated exercises and generation metadata |
 | `exercise_items` | Individual questions |
@@ -181,33 +181,52 @@ and trailing punctuation. Internal punctuation is preserved (`it's` ≠ `its`).
 - No audio is recorded in Sprint 1.
 - Data export and deletion are planned for Phase 6.
 
+## Profiles and request scoping
+
+Every learning endpoint depends on `get_current_profile()` (`app/api/deps.py`),
+which resolves the signed `cambridge_profile` cookie. There is no hardcoded
+user id. See `docs/profiles.md` for the cookie format, lifecycle and migration.
+
+```mermaid
+sequenceDiagram
+    participant UI
+    participant API
+    participant Cookie as Signed cookie
+    participant DB
+    UI->>API: POST /api/profiles/123/select
+    API->>DB: load profile
+    API-->>UI: Set-Cookie HttpOnly (HMAC)
+    UI->>API: GET /api/stats/overview
+    API->>Cookie: verify signature + expiry
+    API->>DB: query WHERE user_id = profile.id
+    API-->>UI: statistics for that profile only
+```
+
+## Analytics Engine
+
+`backend/app/engines/analytics/` aggregates attempts without mutating them:
+
+- `periods.py` parses ranges and chooses day/week/month buckets.
+- `service.py` builds overview, per exercise type, per skill, per topic,
+  evolution, error and retention aggregates.
+- Definitions and formulae are in `docs/statistics.md`.
+
+Guarantees:
+
+- Empty buckets are zero, never interpolated.
+- Comparisons declare their sample size and return `null` changes below 10
+  attempts.
+- The profile always comes from the cookie.
+
 ## Planned extensions from plan v1.1
 
-These are specified in `docs/plan.md` and are not implemented yet.
+Implemented: local profiles without password (plan §21) and statistics
+(plan §20). Still open from that plan:
 
-### Local profiles without password (plan §21)
-
-- Replace the fixed `LOCAL_USER_ID` with a `get_current_user()` dependency.
-- Add `display_name`, `avatar_color`, `last_active_at` and `archived_at` to
-  `users`; keep no password or email.
-- Emit a signed `HttpOnly` cookie with the active profile.
-- Every learning and statistics query must filter by the resolved `user_id`.
-- Migrate the existing local user to the first profile without losing history.
-
-### Statistics and evolution (plan §20)
-
-- New `engines/analytics/` module that aggregates `attempts` joined with
-  `exercises`, `topics` and `errors`.
-- Dimensions: level, skill, exercise type, part, topic, category, difficulty and
-  time.
-- General metrics: volume, accuracy, sessions, completion rate, active days,
-  coverage and average mastery.
-- Per exercise type: accuracy, difficulty-adjusted accuracy, recent accuracy,
-  change vs previous period and trend with sample size.
-- Time series with day/week/month granularity and no interpolation of gaps.
-- `progress_snapshots` as a rebuildable daily cache, never as source of truth.
-- `GET /api/stats/overview`, `/by-exercise-type`, `/evolution`, `/by-skill`,
-  `/by-topic`, `/errors` and `/compare`.
+- `time_spent_ms` per item and real session duration.
+- `progress_snapshots` cache, only if ranges grow.
+- Writing/Speaking statistics once those phases exist.
+- CSV/JSON export of statistics.
 
 ## Extending the system
 

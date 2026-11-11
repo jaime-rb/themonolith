@@ -16,6 +16,7 @@ from sqlalchemy import (
     DateTime,
     Float,
     ForeignKey,
+    Index,
     Integer,
     String,
     Text,
@@ -41,6 +42,7 @@ class StudySession(Base):
 
 class Attempt(Base):
     __tablename__ = "attempts"
+    __table_args__ = (Index("ix_attempts_user_created", "user_id", "created_at"),)
 
     id: Mapped[str] = mapped_column(String(40), primary_key=True)
     session_id: Mapped[str | None] = mapped_column(

@@ -57,7 +57,12 @@ def seed_levels(db: Session) -> None:
 def seed_local_user(db: Session) -> User:
     user = db.scalar(select(User).where(User.username == LOCAL_USERNAME))
     if user is None:
-        user = User(username=LOCAL_USERNAME, display_name="Local learner", preferred_level="B1")
+        user = User(
+            username=LOCAL_USERNAME,
+            display_name="Local learner",
+            avatar_color="#0f5f5a",
+            preferred_level="B1",
+        )
         db.add(user)
         db.flush()
     return user

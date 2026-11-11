@@ -740,30 +740,38 @@ evolución por tipo de ejercicio.
 
 Tareas de perfiles:
 
-- [ ] Añadir `display_name`, `avatar_color`, `last_active_at` y `archived_at`.
-- [ ] Migrar el usuario local existente al primer perfil.
-- [ ] Crear endpoints de listado, creación, selección, edición y borrado.
-- [ ] Emitir cookie firmada con el perfil activo.
-- [ ] Sustituir el `user_id` fijo del backend por la sesión.
-- [ ] Añadir pantalla de selección y creación de perfil.
-- [ ] Añadir selector rápido en la cabecera.
-- [ ] Verificar aislamiento con pruebas de dos perfiles.
+- [x] Añadir `display_name`, `avatar_color`, `last_active_at` y `archived_at`.
+- [x] Migrar el usuario local existente al primer perfil.
+- [x] Crear endpoints de listado, creación, selección, edición y borrado.
+- [x] Emitir cookie firmada con el perfil activo.
+- [x] Sustituir el `user_id` fijo del backend por la sesión.
+- [x] Añadir pantalla de selección y creación de perfil.
+- [x] Añadir selector rápido en la cabecera.
+- [x] Verificar aislamiento con pruebas de dos perfiles.
 
 Tareas de estadísticas:
 
-- [ ] Crear el Analytics Engine y sus consultas de agregación.
-- [ ] Añadir `GET /api/stats/overview`.
-- [ ] Añadir `GET /api/stats/by-exercise-type`.
-- [ ] Añadir `GET /api/stats/evolution`.
-- [ ] Crear la pantalla Statistics con filtros de nivel y periodo.
-- [ ] Añadir gráficas de precisión y volumen por tipo.
-- [ ] Añadir comparación con el periodo anterior.
-- [ ] Añadir pruebas de cálculo y de aislamiento por perfil.
+- [x] Crear el Analytics Engine y sus consultas de agregación.
+- [x] Añadir `GET /api/stats/overview`.
+- [x] Añadir `GET /api/stats/by-exercise-type`.
+- [x] Añadir `GET /api/stats/evolution`.
+- [x] Crear la pantalla Statistics con filtros de nivel y periodo.
+- [x] Añadir gráficas de precisión y volumen por tipo.
+- [x] Añadir comparación con el periodo anterior.
+- [x] Añadir pruebas de cálculo y de aislamiento por perfil.
+
+Extras entregados: `/stats/by-skill`, `/stats/by-topic`, `/stats/errors`,
+`/stats/retention` y `/stats/compare`. Fórmulas en `docs/statistics.md`.
+Pendiente de esta fase: `time_spent_ms` por ítem y `progress_snapshots` como
+caché (no necesaria al volumen local actual).
 
 **Criterio de finalización:** dos perfiles pueden alternarse sin compartir datos y
 la pantalla Statistics muestra, para el perfil activo, precisión y volumen
 generales y por tipo de ejercicio, con una serie temporal y comparación con el
 periodo anterior.
+
+**Estado:** completado salvo `time_spent_ms` y la caché de snapshots. Véanse
+`docs/profiles.md` y `docs/statistics.md`.
 
 ### Fase 2. Catálogo multinivel y entrenamiento adaptativo
 
@@ -977,6 +985,9 @@ Antes de comenzar el desarrollo habrá que cerrar estas cuestiones:
 
 - [ ] ¿Aplicación exclusivamente local o preparada para varios usuarios?
 - [x] ¿Se utilizará React o una interfaz HTML/JavaScript más sencilla? → React.
+- [x] ¿Los perfiles serán solo locales o también en servidor? → locales, sin contraseña.
+- [x] ¿Se permitirá archivar perfiles además de borrarlos? → sí.
+- [x] ¿Qué granularidad de evolución se ofrece por defecto: día, semana o mes? → automática.
 - [ ] ¿Qué proveedor LLM se utilizará inicialmente?
 - [ ] ¿Qué materiales oficiales o licenciados estarán disponibles?
 - [ ] ¿Qué niveles se implementarán primero?
@@ -1033,6 +1044,9 @@ tema, realizar un ejercicio, corregirlo y guardar el resultado.
 
 **Resultado esperado:** dos perfiles independientes y una lectura clara de la
 evolución general y por tipo de ejercicio.
+
+**Estado:** completado. 47 pruebas en el backend, incluida la de aislamiento
+entre perfiles y la de cambio de perfil.
 
 ------------------------------------------------------------------------
 

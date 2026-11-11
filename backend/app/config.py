@@ -36,6 +36,14 @@ class Settings(BaseSettings):
 
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
+    # --- Local profiles -----------------------------------------------------
+    # The cookie only identifies a profile on this device; it is not a security
+    # boundary. The secret is generated once per installation if not provided.
+    session_cookie_name: str = "cambridge_profile"
+    session_secret: str | None = None
+    session_max_age_days: int = 180
+    session_cookie_secure: bool = False
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]

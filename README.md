@@ -15,12 +15,15 @@ provider interface.
 
 ## Status
 
-- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 26 tests passing.
+- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 47 tests passing.
 - **Frontend:** React + TypeScript + Vite. Production build passing.
 - **Pilot levels:** B1 Preliminary and C1 Advanced.
 - **Content:** 51 catalogue topics, 35 prerequisite relations, 20 learning
   objectives, 10 curated exercises, full B1 and C1 exam structures.
-- **Single user:** a local learner account is seeded automatically.
+- **Profiles:** several local learners on one device, no password, strict data
+  isolation.
+- **Statistics:** general and per exercise type, evolution and comparison with
+  the previous period.
 
 Not yet implemented: Writing, Listening, Speaking, mock exams, authentication,
 PostgreSQL and PDF import. Their screens are present and labelled with the
@@ -69,26 +72,35 @@ Defaults work without a `.env`. Copy `.env.example` to `.env` to change them.
 | `CAMBRIDGE_LLM_API_KEY` | empty | Backend-only key for future providers |
 | `CAMBRIDGE_AUTO_CREATE_DB` | `true` | Create tables on startup |
 | `CAMBRIDGE_AUTO_SEED` | `true` | Import catalogue when the DB is empty |
+| `CAMBRIDGE_SESSION_COOKIE_NAME` | `cambridge_profile` | Name of the profile cookie |
+| `CAMBRIDGE_SESSION_SECRET` | generated | HMAC secret; auto-created in `database/session.secret` |
+| `CAMBRIDGE_SESSION_MAX_AGE_DAYS` | `180` | Cookie lifetime |
+| `CAMBRIDGE_SESSION_COOKIE_SECURE` | `false` | Set `true` behind HTTPS |
 | `CAMBRIDGE_CORS_ORIGINS` | localhost Vite origins | Allowed browser origins |
 
 API keys stay in the backend. They are never sent to the browser or committed.
 
 ## What you can do
 
-1. **Browse** the B1/C1 catalogue by level, category, search term and topic.
-2. **Start practice** on a topic. The generator selects the level focus,
+1. **Choose a profile** on first load. Profiles keep each learner's data
+   separate and require only a name; there is no password.
+2. **Browse** the B1/C1 catalogue by level, category, search term and topic.
+3. **Start practice** on a topic. The generator selects the level focus,
    produces a structured exercise, validates it and stores it before display.
-3. **Answer** multiple-choice, open cloze, word formation or key word
+4. **Answer** multiple-choice, open cloze, word formation or key word
    transformation items. Drafts are saved in the browser.
-4. **Submit** and receive a deterministic score, the accepted answer and an
+5. **Submit** and receive a deterministic score, the accepted answer and an
    explanation for every item.
-5. **Review** the error bank, attempt history and mastery per topic.
-6. **Follow recommendations** that prioritise due reviews and weak topics
+6. **Review** the error bank, attempt history and mastery per topic.
+7. **Follow recommendations** that prioritise due reviews and weak topics
    (filtered to content that can actually be generated with the current
    provider).
-7. **Switch levels** without losing history. Practice level and exam target are
-   independent.
-8. **Re-import** the JSON catalogue from the Settings screen.
+8. **Read your statistics**: totals, accuracy by exercise type, difficulty-
+   adjusted performance, evolution with a moving average and comparison with
+   the previous period.
+9. **Switch levels and profiles** without losing history. Practice level and
+   exam target are independent.
+10. **Re-import** the JSON catalogue from the Settings screen.
 
 ## Project layout
 
@@ -96,24 +108,25 @@ API keys stay in the backend. They are never sent to the browser or committed.
 .
 ├── backend/
 │   ├── app/
-│   │   ├── api/                 # FastAPI routers and serialisers
+│   │   ├── api/                 # FastAPI routers, deps and serialisers
 │   │   ├── engines/
 │   │   │   ├── knowledge/       # catalogue loader + importer
 │   │   │   ├── exercise/        # generator, validator, corrector, providers
 │   │   │   ├── learning/        # progress, scheduler, recommender, dashboard
+│   │   │   ├── analytics/       # statistics and evolution aggregates
 │   │   │   └── exam/            # exam structure access
 │   │   ├── models/              # SQLAlchemy tables
 │   │   ├── schemas/             # Pydantic request/response models
-│   │   ├── services/            # bootstrap, sessions, attempt submission
+│   │   ├── services/            # bootstrap, profiles, cookie, attempts
 │   │   ├── config.py
 │   │   └── main.py
 │   ├── alembic/                 # migrations
 │   └── tests/
 ├── frontend/
 │   └── src/
-│       ├── components/          # layout and shared UI
-│       ├── context/             # level selection
-│       ├── features/            # dashboard, topics, exercises, history, ...
+│       ├── components/          # layout, profile menu and shared UI
+│       ├── context/             # profile and level selection
+│       ├── features/            # dashboard, topics, exercises, profiles, stats…
 │       ├── hooks/
 │       ├── pages/
 │       ├── services/api.ts
@@ -153,6 +166,17 @@ All endpoints are under `/api`.
 | Method | Path | Purpose |
 | --- | --- | --- |
 | GET | `/health` | Status, provider and row counts |
+| GET | `/profiles`, `/profiles/me` | Local profiles and active profile |
+| POST | `/profiles`, `/profiles/{id}/select` | Create or activate a profile (sets cookie) |
+| PATCH | `/profiles/{id}` | Rename, recolour, change level, archive |
+| DELETE | `/profiles/{id}` | Delete profile and its data |
+| POST | `/profiles/clear` | Clear the active profile |
+| GET | `/stats/overview` | Totals and KPIs for the period |
+| GET | `/stats/by-exercise-type` | Accuracy, adjusted accuracy, change and trend |
+| GET | `/stats/by-skill`, `/stats/by-topic` | Breakdowns |
+| GET | `/stats/evolution` | Bucketed series with moving average |
+| GET | `/stats/errors`, `/stats/retention` | Error and retention analytics |
+| GET | `/stats/compare` | Current vs previous period |
 | GET | `/levels` | Levels with topic counts |
 | GET | `/topics?level=&category=&q=` | Filtered catalogue |
 | GET | `/topics/{id}` | Topic detail, relations and progress |
@@ -211,6 +235,7 @@ until a real provider is configured.
 | --- | --- |
 | 0 | Content model, data model, JSON schema, interface prototypes |
 | **1 (done)** | Reading & Use of English vertical slice for B1/C1 |
+| **1.5 (done)** | Local profiles without password, statistics and evolution |
 | 2 | Full A2–C2 catalogue, prerequisites, adaptive sessions |
 | 3 | Writing editor and criteria-based feedback |
 | 4 | Listening audio and Speaking recording/transcription |
@@ -230,16 +255,25 @@ make build
 ```
 
 Backend tests cover normalisation, validation rules, the scheduler, the full
-practice cycle, generation fallback and idempotent catalogue import.
+practice cycle, generation fallback, idempotent catalogue import, profile
+isolation, cookie tampering, deletion cascade and the statistics calculations.
 
 ## Documentation
 
 - `docs/plan.md` — consolidated development plan (v1.1): statistics/evolution
   (§20) and local profiles without password (§21)
+- `docs/statistics.md` — metric definitions, formulae and known limitations
+- `docs/profiles.md` — local profiles, signed cookie and isolation rules
 - `docs/catalog-format.md` — content files, overlays, validation and bank format
 - `docs/architecture.md` — engines, flows, data model and extension points
 - `docs/sprint-01-acceptance.md` — sprint checklist and verified acceptance
 - `data/syllabus/schema/topic.schema.json` — formal JSON Schema
+
+## Privacy note
+
+Profiles are a local convenience, not security. Anyone with access to this
+computer can open any profile from the picker. Do not use this build to store
+sensitive data. Multi-user deployment requires real authentication.
 
 ## Disclaimer
 

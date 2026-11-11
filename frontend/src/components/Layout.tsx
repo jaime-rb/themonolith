@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from "react-router-dom";
 import { LevelSelect } from "./LevelSelect";
+import { ProfileMenu } from "./ProfileMenu";
 
 const navigation = [
   { to: "/", label: "Dashboard", end: true },
@@ -11,6 +12,7 @@ const navigation = [
   { to: "/mock-exams", label: "Mock Exams", soon: "Phase 5" },
   { to: "/errors", label: "Error Bank" },
   { to: "/progress", label: "Progress" },
+  { to: "/statistics", label: "Statistics" },
   { to: "/settings", label: "Settings" },
 ];
 
@@ -27,7 +29,10 @@ export function Layout() {
             <small>Adaptive exam practice</small>
           </span>
         </NavLink>
-        <LevelSelect />
+        <div className="topbar__controls">
+          <LevelSelect />
+          <ProfileMenu />
+        </div>
       </header>
 
       <div className="app-body">
@@ -47,7 +52,8 @@ export function Layout() {
             ))}
           </ul>
           <p className="sidebar__note">
-            Local MVP · B1 and C1 pilot content. Progress is stored on this device.
+            Local MVP · B1 and C1 pilot content. Progress is stored on this device and separated by
+            profile.
           </p>
         </nav>
 

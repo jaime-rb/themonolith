@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api import user_id
+from app.api.deps import get_current_profile
 from app.api.serializers import serialize_progress
 from app.config import get_settings
 from app.constants import CATEGORIES, LEVEL_CODES
@@ -25,15 +25,14 @@ def _available_topic_ids(level: str) -> set[str] | None:
     return set(bank_coverage(settings.examples_dir, level).keys())
 
 
-def _default_level(db: Session, level: str | None) -> str:
+def _default_level(profile: User, level: str | None) -> str:
     if level:
         level = level.upper()
         if level not in LEVEL_CODES:
             raise HTTPException(status_code=400, detail=f"Unknown level '{level}'")
         return level
-    user = db.get(User, user_id())
-    if user and user.preferred_level in LEVEL_CODES:
-        return str(user.preferred_level)
+    if profile.preferred_level in LEVEL_CODES:
+        return str(profile.preferred_level)
     return "B1"
 
 
@@ -47,12 +46,14 @@ def _mastery_label(mastery: float) -> str:
 
 @router.get("/progress/summary")
 def progress_summary(
-    level: str | None = Query(default=None), db: Session = Depends(get_db)
+    level: str | None = Query(default=None),
+    profile: User = Depends(get_current_profile),
+    db: Session = Depends(get_db),
 ) -> dict[str, object]:
-    resolved_level = _default_level(db, level)
+    resolved_level = _default_level(profile, level)
     return build_dashboard(
         db,
-        user_id(),
+        profile.id,
         resolved_level,
         available_topic_ids=_available_topic_ids(resolved_level),
     )
@@ -60,12 +61,14 @@ def progress_summary(
 
 @router.get("/progress/topics")
 def topic_progress(
-    level: str | None = Query(default=None), db: Session = Depends(get_db)
+    level: str | None = Query(default=None),
+    profile: User = Depends(get_current_profile),
+    db: Session = Depends(get_db),
 ) -> list[dict[str, object]]:
-    resolved_level = _default_level(db, level)
+    resolved_level = _default_level(profile, level)
     topics = {topic.id: topic for topic in db.scalars(select(Topic)).all()}
     rows = db.scalars(
-        select(TopicProgress).where(TopicProgress.user_id == user_id())
+        select(TopicProgress).where(TopicProgress.user_id == profile.id)
     ).all()
     rows = [row for row in rows if row.topic_id in topics and resolved_level in (topics[row.topic_id].levels or [])]
     results = []
@@ -87,14 +90,15 @@ def topic_progress(
 def recommendations(
     level: str | None = Query(default=None),
     limit: int = Query(default=3, ge=1, le=10),
+    profile: User = Depends(get_current_profile),
     db: Session = Depends(get_db),
 ) -> list[dict[str, object]]:
-    resolved_level = _default_level(db, level)
+    resolved_level = _default_level(profile, level)
     return [
         item.as_dict()
         for item in recommend_topics(
             db,
-            user_id(),
+            profile.id,
             resolved_level,
             limit=limit,
             available_topic_ids=_available_topic_ids(resolved_level),
@@ -108,6 +112,7 @@ def error_bank(
     category: str | None = Query(default=None),
     resolved: bool | None = Query(default=None),
     limit: int = Query(default=100, ge=1, le=500),
+    profile: User = Depends(get_current_profile),
     db: Session = Depends(get_db),
 ) -> list[dict[str, object]]:
     if level:
@@ -117,12 +122,16 @@ def error_bank(
     if category and category not in CATEGORIES:
         raise HTTPException(status_code=400, detail=f"Unknown category '{category}'")
     return list_errors(
-        db, user_id(), level=level, category=category, resolved=resolved, limit=limit
+        db, profile.id, level=level, category=category, resolved=resolved, limit=limit
     )
 
 
 @router.post("/errors/{error_id}/resolve")
-def resolve(error_id: int, db: Session = Depends(get_db)) -> dict[str, object]:
-    if not resolve_error(db, user_id(), error_id):
+def resolve(
+    error_id: int,
+    profile: User = Depends(get_current_profile),
+    db: Session = Depends(get_db),
+) -> dict[str, object]:
+    if not resolve_error(db, profile.id, error_id):
         raise HTTPException(status_code=404, detail="Error not found")
     return {"id": error_id, "resolved": True}

@@ -9,6 +9,7 @@ import {
 } from "react";
 import { api } from "../services/api";
 import type { Level } from "../types";
+import { useProfile } from "./ProfileContext";
 
 const STORAGE_KEY = "cambridge:level";
 
@@ -27,9 +28,19 @@ export function LevelProvider({ children }: { children: ReactNode }) {
     const stored = window.localStorage.getItem(STORAGE_KEY);
     return stored && /^(A2|B1|B2|C1|C2)$/.test(stored) ? stored : "B1";
   });
+  const { profile } = useProfile();
   const [levels, setLevels] = useState<Level[]>([]);
   const [levelsLoading, setLevelsLoading] = useState(true);
   const [levelsError, setLevelsError] = useState<string | null>(null);
+
+  // Each profile keeps its own preferred level. Switching profiles applies it
+  // unless the learner picks another level in this session.
+  useEffect(() => {
+    if (profile?.preferred_level && /^(A2|B1|B2|C1|C2)$/.test(profile.preferred_level)) {
+      setLevelState(profile.preferred_level);
+      window.localStorage.setItem(STORAGE_KEY, profile.preferred_level);
+    }
+  }, [profile?.id, profile?.preferred_level]);
 
   useEffect(() => {
     let alive = true;

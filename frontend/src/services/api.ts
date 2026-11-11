@@ -1,18 +1,27 @@
 import type {
   AttemptSummary,
+  CompareStats,
   Coverage,
   Dashboard,
   ErrorRecord,
+  ErrorStats,
+  Evolution,
   ExamStructure,
   Exercise,
+  ExerciseTypeStats,
   Health,
   Level,
   Objectives,
+  Profile,
   Recommendation,
+  RetentionStats,
+  SkillStats,
+  StatsOverview,
   StudySession,
   SubmissionResult,
   TopicDetail,
   TopicProgressRow,
+  TopicStats,
   TopicSummary,
 } from "../types";
 
@@ -28,6 +37,17 @@ export class ApiError extends Error {
   }
 }
 
+export interface StatsQueryParams {
+  from?: string;
+  to?: string;
+  granularity?: string;
+  level?: string;
+  exercise_type?: string;
+  skill?: string;
+  difficulty?: number;
+  [key: string]: string | number | boolean | undefined;
+}
+
 function query(params: Record<string, string | number | boolean | undefined | null>): string {
   const search = new URLSearchParams();
   Object.entries(params).forEach(([key, value]) => {
@@ -41,6 +61,7 @@ function query(params: Record<string, string | number | boolean | undefined | nu
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`/api${path}`, {
+    credentials: "include",
     headers: { "Content-Type": "application/json" },
     ...init,
   });
@@ -54,6 +75,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     }
   }
   if (!response.ok) {
+    if (response.status === 401) {
+      window.dispatchEvent(new CustomEvent("cambridge:unauthorized"));
+    }
     const detail = (body as { detail?: unknown } | null)?.detail;
     let message = `Request failed (${response.status})`;
     if (typeof detail === "string") {
@@ -68,6 +92,69 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   health: () => request<Health>("/health"),
+
+  // --- Profiles -----------------------------------------------------------
+  profiles: (includeArchived = false) =>
+    request<Profile[]>(`/profiles${query({ include_archived: includeArchived })}`),
+
+  palette: () => request<{ colors: string[] }>("/profiles/palette"),
+
+  me: () => request<{ profile: Profile | null }>("/profiles/me"),
+
+  createProfile: (payload: {
+    display_name: string;
+    avatar_color?: string;
+    preferred_level?: string;
+  }) =>
+    request<Profile>("/profiles", { method: "POST", body: JSON.stringify(payload) }),
+
+  updateProfile: (
+    profileId: number,
+    payload: {
+      display_name?: string;
+      avatar_color?: string;
+      preferred_level?: string;
+      target_exam?: string | null;
+      archived?: boolean;
+    },
+  ) =>
+    request<Profile>(`/profiles/${profileId}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+
+  selectProfile: (profileId: number) =>
+    request<Profile>(`/profiles/${profileId}/select`, { method: "POST" }),
+
+  clearProfile: () => request<null>("/profiles/clear", { method: "POST" }),
+
+  deleteProfile: (profileId: number) =>
+    request<null>(`/profiles/${profileId}`, { method: "DELETE" }),
+
+  // --- Statistics ---------------------------------------------------------
+  statsOverview: (params: StatsQueryParams = {}) =>
+    request<StatsOverview>(`/stats/overview${query(params)}`),
+
+  statsByExerciseType: (params: StatsQueryParams = {}) =>
+    request<ExerciseTypeStats[]>(`/stats/by-exercise-type${query(params)}`),
+
+  statsBySkill: (params: StatsQueryParams = {}) =>
+    request<SkillStats[]>(`/stats/by-skill${query(params)}`),
+
+  statsByTopic: (params: StatsQueryParams = {}) =>
+    request<TopicStats[]>(`/stats/by-topic${query(params)}`),
+
+  statsEvolution: (params: StatsQueryParams = {}) =>
+    request<Evolution>(`/stats/evolution${query(params)}`),
+
+  statsErrors: (params: StatsQueryParams = {}) =>
+    request<ErrorStats>(`/stats/errors${query(params)}`),
+
+  statsRetention: (params: StatsQueryParams = {}) =>
+    request<RetentionStats>(`/stats/retention${query(params)}`),
+
+  statsCompare: (params: StatsQueryParams = {}) =>
+    request<CompareStats>(`/stats/compare${query(params)}`),
 
   levels: () => request<Level[]>("/levels"),
 

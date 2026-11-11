@@ -1,11 +1,14 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Badge, ErrorPanel, Loading, PageHeader } from "../../components/ui";
 import { useLevel } from "../../context/LevelContext";
+import { useProfile } from "../../context/ProfileContext";
 import { useAsync } from "../../hooks/useAsync";
 import { api } from "../../services/api";
 
 export function SettingsPage() {
   const { level, levels } = useLevel();
+  const { profile, profiles, clearSelection } = useProfile();
   const healthState = useAsync(() => api.health(), []);
   const [importing, setImporting] = useState(false);
   const [report, setReport] = useState<Record<string, unknown> | null>(null);
@@ -28,8 +31,48 @@ export function SettingsPage() {
     <div className="stack">
       <PageHeader
         title="Settings & runtime"
-        subtitle="This sprint runs as a single local learner. API keys and LLM calls stay in the backend."
+        subtitle="Local profiles keep each learner's history separate. There is no password; API keys and LLM calls stay in the backend."
+        actions={
+          <Link to="/profiles" className="button button--secondary">
+            Manage profiles
+          </Link>
+        }
       />
+
+      <section className="panel">
+        <div className="panel__header">
+          <div>
+            <h2>Profiles</h2>
+            <p>
+              A profile identifies a learner on this device. It is not authentication: anyone with
+              access to this computer can open any profile.
+            </p>
+          </div>
+          <Badge tone="neutral">{profiles.length} profiles</Badge>
+        </div>
+        <dl className="facts">
+          <div>
+            <dt>Active profile</dt>
+            <dd>{profile ? profile.display_name : "None"}</dd>
+          </div>
+          <div>
+            <dt>Preferred level</dt>
+            <dd>{profile?.preferred_level ?? level}</dd>
+          </div>
+        </dl>
+        <div className="button-row">
+          <Link to="/profiles" className="button button--small">
+            Switch, rename or delete
+          </Link>
+          <button
+            type="button"
+            className="button button--small button--secondary"
+            onClick={() => void clearSelection()}
+          >
+            Sign out of this device
+          </button>
+        </div>
+      </section>
 
       <div className="columns">
         <section className="panel">

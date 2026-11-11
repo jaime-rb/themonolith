@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api import user_id
+from app.api.deps import get_optional_profile
 from app.config import get_settings
 from app.constants import CATEGORIES, EXERCISE_TYPES, LEVEL_CODES
 from app.db import get_db
@@ -15,7 +15,7 @@ from app.engines.knowledge.catalog_loader import CatalogError
 from app.engines.knowledge.importer import import_catalog
 from app.engines.exercise.llm.stub import bank_coverage
 from app.engines.learning.progress import as_utc
-from app.models import ExamType, Exercise, Level, Topic, TopicProgress, TopicRelation
+from app.models import ExamType, Exercise, Level, Topic, TopicProgress, TopicRelation, User
 from app.schemas.catalog import ImportReportOut, LevelOut, TopicDetail, TopicSummary
 
 router = APIRouter(tags=["catalogue"])
@@ -75,12 +75,18 @@ def list_topics(
 
 
 @router.get("/topics/{topic_id}", response_model=TopicDetail)
-def get_topic(topic_id: str, db: Session = Depends(get_db)) -> dict[str, object]:
+def get_topic(
+    topic_id: str,
+    profile: User | None = Depends(get_optional_profile),
+    db: Session = Depends(get_db),
+) -> dict[str, object]:
     topic = db.get(Topic, topic_id)
     if topic is None or not topic.active:
         raise HTTPException(status_code=404, detail="Topic not found")
 
-    progress = db.get(TopicProgress, (user_id(), topic_id))
+    progress = (
+        db.get(TopicProgress, (profile.id, topic_id)) if profile is not None else None
+    )
     exercises = db.scalars(select(Exercise).where(Exercise.status == "VALIDATED")).all()
     exercise_count = sum(1 for exercise in exercises if topic_id in (exercise.topic_ids or []))
 

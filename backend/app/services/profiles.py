@@ -1,0 +1,203 @@
+"""Profile lifecycle: create, list, rename, archive, delete, activate.
+
+All learning data hangs off ``users.id``. Deleting a profile removes its data in
+cascade; archiving keeps the data but hides the profile from the picker.
+"""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+from datetime import datetime, timezone
+
+from sqlalchemy import delete, func, select
+from sqlalchemy.orm import Session
+
+from app.constants import LEVEL_CODES
+from app.models import Attempt, ErrorRecord, ReviewSchedule, StudySession, TopicProgress, User
+
+AVATAR_COLORS = (
+    "#0f5f5a",
+    "#2b5e8a",
+    "#8a4b2b",
+    "#6b3f8a",
+    "#2f7a4c",
+    "#a33b52",
+    "#8a6b1f",
+)
+
+MIN_NAME = 2
+MAX_NAME = 40
+
+
+class ProfileError(Exception):
+    """Base class for profile errors."""
+
+
+class ProfileNotFound(ProfileError):
+    pass
+
+
+class ProfileNameInvalid(ProfileError):
+    pass
+
+
+class LastProfileError(ProfileError):
+    pass
+
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _slugify(name: str) -> str:
+    normalized = unicodedata.normalize("NFKD", name)
+    ascii_only = normalized.encode("ascii", "ignore").decode("ascii")
+    slug = re.sub(r"[^a-z0-9]+", "-", ascii_only.lower()).strip("-")
+    return slug or "learner"
+
+
+def _unique_username(db: Session, name: str) -> str:
+    base = _slugify(name)
+    candidate = base
+    counter = 2
+    while db.scalar(select(User.id).where(User.username == candidate)) is not None:
+        candidate = f"{base}-{counter}"
+        counter += 1
+    return candidate
+
+
+def _validate_name(name: str) -> str:
+    cleaned = (name or "").strip()
+    if not MIN_NAME <= len(cleaned) <= MAX_NAME:
+        raise ProfileNameInvalid(
+            f"The profile name must be between {MIN_NAME} and {MAX_NAME} characters."
+        )
+    return cleaned
+
+
+def _first_profile_id(db: Session) -> int | None:
+    return db.scalar(select(func.min(User.id)))
+
+
+def list_profiles(db: Session, *, include_archived: bool = False) -> list[User]:
+    stmt = select(User).order_by(User.created_at)
+    if not include_archived:
+        stmt = stmt.where(User.archived_at.is_(None))
+    return list(db.scalars(stmt).all())
+
+
+def get_profile(db: Session, user_id: int, *, include_archived: bool = False) -> User:
+    user = db.get(User, user_id)
+    if user is None or (user.archived_at is not None and not include_archived):
+        raise ProfileNotFound("Profile not found")
+    return user
+
+
+def create_profile(
+    db: Session,
+    *,
+    display_name: str,
+    avatar_color: str | None = None,
+    preferred_level: str | None = None,
+) -> User:
+    name = _validate_name(display_name)
+    color = avatar_color if avatar_color in AVATAR_COLORS else AVATAR_COLORS[0]
+    level = (preferred_level or "B1").upper()
+    if level not in LEVEL_CODES:
+        level = "B1"
+
+    user = User(
+        username=_unique_username(db, name),
+        display_name=name,
+        avatar_color=color,
+        preferred_level=level,
+        last_active_at=_now(),
+    )
+    db.add(user)
+    db.commit()
+    return user
+
+
+def rename_profile(
+    db: Session,
+    user_id: int,
+    *,
+    display_name: str | None = None,
+    avatar_color: str | None = None,
+    preferred_level: str | None = None,
+    target_exam: str | None = None,
+) -> User:
+    user = get_profile(db, user_id, include_archived=True)
+    if display_name is not None:
+        user.display_name = _validate_name(display_name)
+    if avatar_color is not None:
+        if avatar_color not in AVATAR_COLORS:
+            raise ProfileNameInvalid("Unknown avatar colour.")
+        user.avatar_color = avatar_color
+    if preferred_level is not None:
+        level = preferred_level.upper()
+        if level not in LEVEL_CODES:
+            raise ProfileNameInvalid(f"Unknown level '{preferred_level}'.")
+        user.preferred_level = level
+    if target_exam is not None:
+        user.target_exam = target_exam or None
+    db.commit()
+    return user
+
+
+def mark_active(db: Session, user: User) -> User:
+    user.last_active_at = _now()
+    db.commit()
+    return user
+
+
+def archive_profile(db: Session, user_id: int, *, archived: bool = True) -> User:
+    user = get_profile(db, user_id, include_archived=True)
+    if archived:
+        remaining = db.scalar(
+            select(func.count(User.id)).where(
+                User.archived_at.is_(None), User.id != user_id
+            )
+        )
+        if not remaining:
+            raise LastProfileError("The last active profile cannot be archived.")
+        user.archived_at = _now()
+    else:
+        user.archived_at = None
+    db.commit()
+    return user
+
+
+def delete_profile(db: Session, user_id: int) -> None:
+    user = get_profile(db, user_id, include_archived=True)
+    total = db.scalar(select(func.count(User.id))) or 0
+    if total <= 1:
+        raise LastProfileError("The last profile cannot be deleted. Create another profile first.")
+
+    # Explicit deletes keep the behaviour identical on SQLite, where foreign
+    # keys are not always enforced, and make the cascade auditable.
+    db.execute(delete(ErrorRecord).where(ErrorRecord.user_id == user_id))
+    db.execute(delete(Attempt).where(Attempt.user_id == user_id))
+    db.execute(delete(TopicProgress).where(TopicProgress.user_id == user_id))
+    db.execute(delete(ReviewSchedule).where(ReviewSchedule.user_id == user_id))
+    db.execute(delete(StudySession).where(StudySession.user_id == user_id))
+    db.delete(user)
+    db.commit()
+
+
+def fallback_profile_id(db: Session) -> int | None:
+    """Used after deleting the active profile: the oldest remaining one."""
+
+    return db.scalar(
+        select(User.id).where(User.archived_at.is_(None)).order_by(User.id).limit(1)
+    )
+
+
+def ensure_seed_profile(db: Session) -> User:
+    """Create a default profile when none exists (fresh install or migration)."""
+
+    existing = db.scalar(select(User).order_by(User.id).limit(1))
+    if existing is not None:
+        return existing
+    return create_profile(db, display_name="Local learner")

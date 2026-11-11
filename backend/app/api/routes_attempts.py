@@ -4,11 +4,11 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api import user_id
+from app.api.deps import get_current_profile
 from app.api.serializers import serialize_attempt
 from app.constants import LEVEL_CODES
 from app.db import get_db
-from app.models import AnswerKey, Attempt, Exercise, ExerciseItem
+from app.models import AnswerKey, Attempt, Exercise, ExerciseItem, User
 from app.schemas.attempt import SubmitAttemptRequest
 from app.services.attempts import AttemptError, ExerciseNotFound, submit_attempts
 
@@ -17,7 +17,9 @@ router = APIRouter(prefix="/attempts", tags=["attempts"])
 
 @router.post("")
 def submit(
-    payload: SubmitAttemptRequest, db: Session = Depends(get_db)
+    payload: SubmitAttemptRequest,
+    profile: User = Depends(get_current_profile),
+    db: Session = Depends(get_db),
 ) -> dict[str, object]:
     answers: dict[str, str] = {}
     for item in payload.answers:
@@ -28,7 +30,7 @@ def submit(
     try:
         return submit_attempts(
             db,
-            user_id=user_id(),
+            user_id=profile.id,
             exercise_id=payload.exercise_id,
             answers=answers,
             session_id=payload.session_id,
@@ -44,6 +46,7 @@ def list_attempts(
     level: str | None = Query(default=None),
     topic_id: str | None = Query(default=None),
     limit: int = Query(default=50, ge=1, le=500),
+    profile: User = Depends(get_current_profile),
     db: Session = Depends(get_db),
 ) -> list[dict[str, object]]:
     if level:
@@ -55,7 +58,7 @@ def list_attempts(
         select(Attempt, Exercise, ExerciseItem)
         .join(Exercise, Attempt.exercise_id == Exercise.id)
         .join(ExerciseItem, Attempt.item_id == ExerciseItem.id)
-        .where(Attempt.user_id == user_id())
+        .where(Attempt.user_id == profile.id)
         .order_by(Attempt.created_at.desc())
         .limit(500)
     )
@@ -69,12 +72,16 @@ def list_attempts(
 
 
 @router.get("/{attempt_id}")
-def get_attempt(attempt_id: str, db: Session = Depends(get_db)) -> dict[str, object]:
+def get_attempt(
+    attempt_id: str,
+    profile: User = Depends(get_current_profile),
+    db: Session = Depends(get_db),
+) -> dict[str, object]:
     row = db.execute(
         select(Attempt, Exercise, ExerciseItem)
         .join(Exercise, Attempt.exercise_id == Exercise.id)
         .join(ExerciseItem, Attempt.item_id == ExerciseItem.id)
-        .where(Attempt.id == attempt_id, Attempt.user_id == user_id())
+        .where(Attempt.id == attempt_id, Attempt.user_id == profile.id)
     ).first()
     if row is None:
         raise HTTPException(status_code=404, detail="Attempt not found")

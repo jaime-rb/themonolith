@@ -5,14 +5,18 @@ from app.api import (
     routes_catalog,
     routes_exercises,
     routes_health,
+    routes_profiles,
     routes_progress,
     routes_sessions,
+    routes_stats,
 )
 
 api_router = APIRouter()
 api_router.include_router(routes_health.router)
+api_router.include_router(routes_profiles.router)
 api_router.include_router(routes_catalog.router)
 api_router.include_router(routes_exercises.router)
 api_router.include_router(routes_attempts.router)
 api_router.include_router(routes_progress.router)
 api_router.include_router(routes_sessions.router)
+api_router.include_router(routes_stats.router)
