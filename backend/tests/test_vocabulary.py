@@ -943,6 +943,72 @@ def test_import_replace_keeps_a_meaning_that_was_already_written(tmp_path):
         db.commit()
 
 
+def test_new_words_are_drawn_at_random_not_from_the_start_of_the_alphabet(
+    client, isolated_client
+):
+    """A session must not always open with the same ten words.
+
+    The first version ordered candidates by `word_key` and took the first ten of
+    each level, so every session began with the same punctuation, digits and
+    "a..." words and the learner could predict the whole card list.
+    """
+
+    prefix = f"shuf-{uuid.uuid4().hex[:6]}"
+    created: list[int] = []
+    with SessionLocal() as db:
+        for index in range(40):
+            entry = VocabularyEntry(
+                word_key=f"{prefix}-{index:02d}",
+                display=f"{prefix}-{index:02d}",
+                part_of_speech="noun",
+                guideword="",
+                cefr_level="A1",
+                source="test",
+                active=True,
+            )
+            db.add(entry)
+            db.flush()
+            created.append(entry.id)
+        db.commit()
+
+    try:
+        first = _session(isolated_client, "A1")["cards"]
+        mine = [card["word_key"] for card in first if card["word_key"].startswith(prefix)]
+
+        assert len(mine) == service.NEW_PER_SESSION
+        alphabetical = sorted(f"{prefix}-{index:02d}" for index in range(40))
+        assert mine != alphabetical[: service.NEW_PER_SESSION], (
+            "the ten alphabetically first words is exactly the bug"
+        )
+        assert mine != sorted(mine), "the cards themselves should not be in order"
+
+        # A second session draws from the same pool but not the same words.
+        second = _session(isolated_client, "A1")["cards"]
+        again = [card["word_key"] for card in second if card["word_key"].startswith(prefix)]
+        assert set(again) != set(mine), "consecutive sessions should differ"
+    finally:
+        with SessionLocal() as db:
+            for entry_id in created:
+                db.query(VocabularyState).filter(
+                    VocabularyState.entry_id == entry_id
+                ).delete()
+                db.query(VocabularyEntry).filter(
+                    VocabularyEntry.id == entry_id
+                ).delete()
+            db.commit()
+
+
+def test_a_mixed_selection_still_covers_every_level_it_draws_from(client, words, isolated_client):
+    """Shuffling must not cost the balance between selected levels."""
+
+    body = _session(isolated_client, "B2", "C1")
+    levels = {card["level"] for card in body["cards"]}
+
+    assert body["cards"], "the fixture has words at these levels"
+    assert levels <= {"B2", "C1"}
+    assert levels == {"B2", "C1"}, "random order must not collapse the mix to one level"
+
+
 def test_import_accepts_a_tab_separated_file(tmp_path):
     path = tmp_path / "words.tsv"
     path.write_text("word\tlevel\nmixolydian\tC2\n", encoding="utf-8")

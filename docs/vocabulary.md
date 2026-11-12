@@ -137,10 +137,20 @@ survive it:
 
 ### What a session shows
 
-1. Words whose `due_at` has passed, oldest first.
-2. Then new words at the selected levels, drawn **round-robin** so a session over
-   B1 and C1 alternates instead of serving every word of one level first. Capped
-   at 10 new words per session.
+1. Words whose `due_at` has passed, oldest first. That order is the schedule and
+   is the one thing a session does not randomise.
+2. Then new words at the selected levels, **drawn at random**: a pool of
+   candidates is sampled with `ORDER BY random()` per level and the chosen cards
+   are shuffled once more before being served.
+
+The random draw is not decoration. Ordering the candidates by `word_key` and
+taking the first ten meant every session opened with the same words — all the
+punctuation and digits first, then `a...` — and the learner could predict the
+card list before seeing it.
+
+Balance between levels is kept separately from randomness: the pool is sampled
+per level and drawn round-robin, so selecting B1, B2 and C1 guarantees all three
+appear even though the order is shuffled. Capped at 10 new words per session.
 
 ### Choosing levels
 

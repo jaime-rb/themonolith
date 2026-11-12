@@ -10,6 +10,7 @@ forget it, or want it back soon without having failed it.
 
 from __future__ import annotations
 
+import random
 import threading
 import time
 from contextlib import contextmanager
@@ -34,6 +35,10 @@ MAX_EASE = 2.8
 LEVEL_ORDER = ["A1", "A2", "B1", "B2", "C1", "C2"]
 MAX_DEFINITION_CHARS = 400
 MAX_EXAMPLE_CHARS = 400
+# How many candidates to draw from the database before choosing the session.
+# Drawing more than we need is what makes the choice random instead of "the
+# first ten rows", which is always the same ten words in alphabetical order.
+CANDIDATE_POOL_FACTOR = 8
 
 DEFINITION_SYSTEM = (
     "You write short, precise dictionary entries for learners of British "
@@ -177,11 +182,11 @@ def _one_card_per_word(
 def due_words(
     db: Session, user: User, *, levels: list[str], limit: int = MAX_SESSION
 ) -> dict[str, Any]:
-    """Words due now, plus a few new ones, in a predictable order.
+    """Words due now, plus a few new ones.
 
-    Order: overdue first (oldest due date), then brand-new words by level and
-    word. Mixing the two is what keeps a session from being either all review or
-    all novelty.
+    Overdue words come first, oldest first, because that is the schedule; the new
+    words that fill the rest of the session are drawn at random, so the same
+    words do not appear in the same alphabetical order every time.
     """
 
     limit = max(1, min(limit, MAX_SESSION))
@@ -247,19 +252,25 @@ def _pick_new_words(
     levels: list[str],
     seen_ids: set[int],
     wanted: int,
+    rng: random.Random | None = None,
 ) -> list[VocabularyEntry]:
-    """Spread the new words across the selection.
+    """Pick new words at random from the selection.
 
-    With B1, B2 and C1 selected a session has to show all three, not ten words
-    from the hardest level because it happens to sort first. Candidates are drawn
-    round-robin by level, so a ten-card session over three levels is roughly three
-    of each and the leftovers wait for the next one.
+    Two things matter here and they are separate. *Which* words come up is
+    random, so a learner does not spend every session at the start of the
+    alphabet: the first version ordered by `word_key` and took the first ten,
+    which meant the same ten words (all punctuation and digits first) every
+    single session. *How many* come from each level is balanced, so selecting B1,
+    B2 and C1 shows all three rather than whatever level happens to sort first.
     """
 
     if wanted <= 0:
         return []
 
+    shuffle = rng.shuffle if rng is not None else random.shuffle
     ordered = sorted(levels, key=LEVEL_ORDER.index)
+    pool_size = max(wanted * CANDIDATE_POOL_FACTOR, wanted)
+
     per_level: dict[str, list[VocabularyEntry]] = {}
     for level in ordered:
         stmt = select(VocabularyEntry).where(
@@ -268,9 +279,13 @@ def _pick_new_words(
         )
         if seen_ids:
             stmt = stmt.where(VocabularyEntry.id.notin_(seen_ids))
-        per_level[level] = list(
-            db.scalars(stmt.order_by(VocabularyEntry.word_key).limit(wanted)).all()
+        # `random()` in the database is what makes the sample differ per session;
+        # shuffling afterwards only removes any ordering the engine returns.
+        rows = list(
+            db.scalars(stmt.order_by(func.random()).limit(pool_size)).all()
         )
+        shuffle(rows)
+        per_level[level] = rows
 
     picked: list[VocabularyEntry] = []
     position = 0
@@ -282,6 +297,10 @@ def _pick_new_words(
             if position < len(rows) and len(picked) < wanted:
                 picked.append(rows[position])
         position += 1
+
+    # Balanced by level, but not in a repeating B1, B2, C1, B1... pattern: the
+    # mix is in the words chosen, not in the order they are served.
+    shuffle(picked)
     return picked
 
 
