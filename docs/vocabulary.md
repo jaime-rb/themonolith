@@ -113,8 +113,8 @@ place.
 
 A review session still shows **one card per surface form**: the card hides the
 meaning, so an A2 and a B2 `at least` side by side look like a duplicate. The
-sense closest to the learner's level is the one drawn, and the others stay in
-the pool for later.
+sense at the easiest selected level is the one drawn, and the others stay in the
+pool for later.
 
 `--deactivate-missing` only touches rows whose `source` matches the current
 import. Otherwise importing a second list would silently retire the first.
@@ -124,11 +124,22 @@ import. Otherwise importing a second list would silently retire the first.
 ### What a session shows
 
 1. Words whose `due_at` has passed, oldest first.
-2. Then new words at or below the chosen level, capped at 10 per session.
+2. Then new words at the selected levels, drawn **round-robin** so a session over
+   B1 and C1 alternates instead of serving every word of one level first. Capped
+   at 10 new words per session.
 
-The level ceiling matters: a B1 learner reviewing C2 vocabulary is not learning,
-they are drowning. `GET /api/vocabulary/session?level=` uses the level chosen in
-the header, which is saved on the profile.
+### Choosing levels
+
+The levels are picked in the review screen and are **independent of the practice
+level in the header**: selecting B1, B2 and C1 reviews those three in one
+session. The default is the configured level alone, and changing the header level
+resets the selection to it.
+
+The selection is taken literally. `B1,B2,C1` skips A2 and C2; `B1` does not drag
+A1 along. That is deliberate: a learner who asks to review B2 should not have to
+sort through A1 words to find them, and the old "at or below" rule quietly did
+exactly that. The selection is not saved on the profile, so every visit starts
+from the configured level.
 
 ### Three-way grading
 
@@ -155,14 +166,18 @@ never tested.
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| GET | `/api/vocabulary/session?level=&limit=` | Due words plus new ones |
+| GET | `/api/vocabulary/session?levels=&limit=` | Due words plus new ones |
 | POST | `/api/vocabulary/review` | `{entry_id, result}` with `known`, `forgot` or `unsure` |
 | POST | `/api/vocabulary/{id}/dismiss` | Mark known without a review |
-| POST | `/api/vocabulary/{id}/define` | Write the meaning of a word that has none (the review calls it for you) |
+| POST | `/api/vocabulary/{id}/define` | Write the meaning of a word that has none (what "I don't know it" calls) |
 | DELETE | `/api/vocabulary/{id}/state` | Reset a word to `new` |
 | GET | `/api/vocabulary/words?level=&status=&topic=&q=` | Browse and search |
-| GET | `/api/vocabulary/stats?level=` | Counts, due total, coverage, accuracy |
+| GET | `/api/vocabulary/stats?levels=` | Counts, due total, coverage, accuracy |
 | GET | `/api/vocabulary/topics` | Topic facets with counts |
+
+`levels` is a comma-separated list (`B1,B2,C1`) and repeats are ignored. A single
+`level=` is still accepted for old callers and behaves as a one-item selection.
+Serving a session never calls a model and never writes a row.
 
 All endpoints resolve the profile from the signed cookie. Progress is per profile
 and never shared.
@@ -176,30 +191,28 @@ and never shared.
 
 `active = false` hides an entry without deleting the learner's history for it.
 
-## Definitions written by the model
+## Meanings written by the model
 
-Import lists often carry only the headword, and a card whose meaning is empty
-teaches nothing. Nothing is asked of the learner here: a word without a meaning
-gets one written for it, and the card simply shows it when revealed.
+Import lists often carry only the headword, so most cards arrive without a
+meaning. It is written **only when the learner says they do not know the word**:
+that is the one moment a model call is worth paying for, and a learner who knows
+a word does not need its definition read back to them.
 
-Two things happen, so the text is usually already there by the time it is
-needed:
+- Pressing **I don't know it** reveals the card. If the meaning is already stored
+  it appears at once and costs nothing; if not, the card says it is being written
+  and fills itself in when the answer arrives.
+- The text is stored on the row, so the same word costs one call **once ever**,
+  for every profile sharing this database.
+- Saying "I already know it" never calls the model at all.
 
-1. **When the session is served**, the endpoint returns the cards and then, in a
-   background thread, writes the meanings for every card that has none. The
-   reply is not delayed by any of it.
-2. **When a card appears**, the page asks for that one word directly. That covers
-   the first card (the prefetch has barely started) and the case where the
-   prefetch was interrupted.
-
-Both paths share an in-process registry of words being written, so a word is
-never paid for twice: whoever gets there second waits for the stored answer
-instead of calling the model again.
-
-The text is stored on the row, at the entry's own CEFR level, and tagged
+The text is written at the entry's own CEFR level and tagged
 `definition_source = ai:<provider>/<model>`, which the card displays. A meaning
 written by a model is not a dictionary entry and can be wrong, so it is never
 presented as one. An imported definition is never overwritten.
+
+Two tabs asking for the same word at once share an in-process registry, so the
+second one waits for the stored answer (or is told the meaning is still being
+written) instead of paying for the same definition twice.
 
 If the provider cannot answer (`CAMBRIDGE_LLM_PROVIDER=stub`, or an API error),
 the card says the meaning could not be written and the learner judges for
@@ -209,8 +222,9 @@ themselves; the review itself still works.
 
 - **The EVP list has no definitions.** All 14,586 imported rows arrive with the
   headword, level, part of speech, guideword and topic only; the scraper does not
-  open the per-sense *Details* panel. Either write definitions on demand, or
-  import a licensed list that includes them.
+  open the per-sense *Details* panel. The meaning is written on demand instead,
+  one model call per word actually reviewed, or you can import a licensed list
+  that includes them.
 - **Levels are the publisher's.** An EVP level is a judgement about the sense, not
   about the word in every context, and the starter list instead inherits the
   level of the topic a term came from.

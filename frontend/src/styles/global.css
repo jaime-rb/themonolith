@@ -769,6 +769,26 @@ textarea {
   cursor: default;
 }
 
+/* A selected level in the word review. */
+.chip--on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  font-weight: 650;
+}
+
+.chip--on:hover {
+  background: var(--accent-soft);
+}
+
+.vocab-levels__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .bar-list li {
   padding: 10px 0;
 }

@@ -556,7 +556,8 @@ export interface VocabularyWord {
 }
 
 export interface VocabularySession {
-  level: string;
+  /** The levels the session was built from, exactly as requested. */
+  levels: string[];
   cards: VocabularyWord[];
   due_count: number;
   new_count: number;
@@ -564,7 +565,7 @@ export interface VocabularySession {
 }
 
 export interface VocabularyStats {
-  level: string | null;
+  levels: string[] | null;
   total_words: number;
   new: number;
   learning: number;

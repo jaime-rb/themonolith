@@ -75,8 +75,9 @@ def words():
         db.commit()
 
 
-def _session(client, level="C1"):
-    return client.get("/api/vocabulary/session", params={"level": level}).json()
+def _session(client, *levels):
+    params = {"levels": ",".join(levels)} if levels else {}
+    return client.get("/api/vocabulary/session", params=params).json()
 
 
 def test_session_shows_one_card_per_phrase_across_levels(client):
@@ -125,12 +126,89 @@ def test_session_shows_one_card_per_phrase_across_levels(client):
 def test_session_returns_cards_without_revealing_progress(client, words):
     body = _session(client, "C1")
 
-    assert body["level"] == "C1"
+    assert body["levels"] == ["C1"]
     assert body["cards"], "there should be cards at C1"
     card = body["cards"][0]
     assert {"id", "word", "level", "status", "reviews"} <= set(card)
     assert card["status"] == "new"
     assert card["reviews"] == 0
+
+
+def test_session_reviews_exactly_the_selected_levels(client, words):
+    """The selection is literal: B1,B2,C1 skips A2 and C2."""
+
+    body = _session(client, "B1", "B2", "C1")
+
+    assert body["levels"] == ["B1", "B2", "C1"]
+    assert body["cards"], "the fixture has words at those levels"
+    assert {card["level"] for card in body["cards"]} <= {"B1", "B2", "C1"}
+
+
+def test_session_mixes_the_selected_levels(client, words):
+    """A mixed selection has to show the mix, not only its hardest level."""
+
+    body = client.get(
+        "/api/vocabulary/session", params={"levels": "B2,C1", "limit": 6}
+    ).json()
+
+    levels = {card["level"] for card in body["cards"]}
+    assert levels == {"B2", "C1"}, f"both levels should appear, got {levels}"
+
+
+def test_session_defaults_to_the_profile_level_alone(client, words):
+    """No selection means the configured level, not that level and everything below."""
+
+    body = _session(client)
+
+    assert len(body["levels"]) == 1
+    assert body["levels"] == [client.get("/api/profiles/me").json()["profile"]["preferred_level"]]
+    assert {card["level"] for card in body["cards"]} <= set(body["levels"])
+
+
+def test_session_rejects_a_mixed_selection_with_an_unknown_level(client):
+    response = client.get("/api/vocabulary/session", params={"levels": "B1,Z9"})
+
+    assert response.status_code == 400
+    assert response.json()["detail"]["code"] == "unknown_level"
+
+
+def test_level_selection_keeps_the_easiest_sense_of_a_phrase(client):
+    """With several levels chosen, one card appears, at the lowest of them."""
+
+    word = f"multi-{uuid.uuid4().hex[:8]}"
+    with SessionLocal() as db:
+        ids = []
+        for level in ("A2", "C1", "C2"):
+            entry = VocabularyEntry(
+                word_key=word,
+                display=word,
+                part_of_speech="phrase",
+                guideword="",
+                cefr_level=level,
+                source="test",
+                active=True,
+            )
+            db.add(entry)
+            db.flush()
+            ids.append(entry.id)
+        db.commit()
+
+    try:
+        body = _session(client, "C1", "C2")
+        cards = [card for card in body["cards"] if card["word_key"] == word]
+
+        assert len(cards) == 1, "one card, not one per level"
+        assert cards[0]["level"] == "C1", "the easiest level of the selection"
+    finally:
+        with SessionLocal() as db:
+            for entry_id in ids:
+                db.query(VocabularyState).filter(
+                    VocabularyState.entry_id == entry_id
+                ).delete()
+                db.query(VocabularyEntry).filter(
+                    VocabularyEntry.id == entry_id
+                ).delete()
+            db.commit()
 
 
 def test_session_respects_the_level_ceiling(client, words):
@@ -249,15 +327,18 @@ def test_reset_removes_the_progress(client, words):
 
 
 def test_stats_count_statuses_and_due_words(client, words, isolated_client):
-    session = _session(isolated_client, "C1")
+    session = _session(isolated_client, "B1", "B2", "C1")
     known_id = session["cards"][0]["id"]
     isolated_client.post(
         "/api/vocabulary/review", json={"entry_id": known_id, "result": "known"}
     )
 
-    stats = isolated_client.get("/api/vocabulary/stats", params={"level": "C1"}).json()
+    stats = isolated_client.get(
+        "/api/vocabulary/stats", params={"levels": "B1,B2,C1"}
+    ).json()
 
-    # The fixture has four entries at or below C1; the C2 one is excluded.
+    # The fixture has four entries at those levels; the C2 one is excluded.
+    assert stats["levels"] == ["B1", "B2", "C1"]
     assert stats["total_words"] >= 4
     assert stats["learning"] >= 1
     assert stats["due_now"] == 0, "a reviewed word is due in the future"
@@ -619,96 +700,75 @@ def test_define_rejects_an_empty_answer(client):
         _drop_entry(entry_id)
 
 
-def test_session_schedules_a_prefetch_only_for_cards_without_a_meaning(client, monkeypatch):
-    """The meanings are asked for after the reply, so the card is on screen first."""
+def test_session_never_calls_the_model(client, words, monkeypatch):
+    """A session must cost nothing: the model only runs when the learner asks."""
 
-    seen: list[list[int]] = []
+    calls: list[str] = []
 
-    def fake_due_words(db, user, *, level, limit):
-        return {
-            "level": level,
-            "cards": [
-                {"id": 11, "definition": None},
-                {"id": 12, "definition": "Already here."},
-                {"id": 13, "definition": None},
-            ],
-            "due_count": 0,
-            "new_count": 3,
-            "total_available": 3,
-        }
+    class _Recorder:
+        name = "recorder"
+        model = "v1"
 
-    monkeypatch.setattr(service, "due_words", fake_due_words)
-    monkeypatch.setattr(
-        service, "prefetch_definitions", lambda ids: seen.append(list(ids)) or 0
-    )
+        def complete_json(self, prompt, *, system=None):
+            calls.append(prompt)
+            return {"definition": "x", "example": "y"}
 
-    body = client.get("/api/vocabulary/session", params={"level": "C1"}).json()
+    monkeypatch.setattr(service, "get_provider", lambda settings: _Recorder())
 
-    assert body["level"] == "C1"
-    assert seen == [[11, 13]], "the card that already has a meaning is left alone"
+    body = _session(client, "C1")
+
+    assert body["cards"]
+    assert calls == [], "serving a session must not spend a model call"
 
 
-def test_prefetch_writes_the_meanings_and_never_overwrites_an_existing_one(monkeypatch):
-    bare = _bare_entry()
-    written = _bare_entry()
+def test_describe_word_does_not_overwrite_an_imported_meaning(client):
+    entry_id = _bare_entry()
     with SessionLocal() as db:
-        entry = db.get(VocabularyEntry, written)
+        entry = db.get(VocabularyEntry, entry_id)
         entry.definition = "A meaning from the source file."
         db.commit()
 
     provider = _FakeProvider({"definition": "A meaning from the model.", "example": "Ex."})
-    monkeypatch.setattr(service, "get_provider", lambda settings: provider)
     try:
-        assert service.prefetch_definitions([bare, written]) == 1
-        assert service.prefetch_definitions([bare, written]) == 0, "nothing left to write"
-
         with SessionLocal() as db:
-            assert db.get(VocabularyEntry, bare).definition == "A meaning from the model."
-            assert db.get(VocabularyEntry, bare).definition_source == "ai:fake/fake-v1"
-            assert (
-                db.get(VocabularyEntry, written).definition == "A meaning from the source file."
-            ), "an imported definition is not replaced"
+            user = db.get(User, _profile_id(client))
+            body = service.describe_word(
+                db, user, entry_id=entry_id, settings=get_settings(), provider=provider
+            )
+
+        assert provider.calls == 0, "an imported definition is never regenerated"
+        assert body["definition"] == "A meaning from the source file."
     finally:
-        _drop_entry(bare)
-        _drop_entry(written)
+        _drop_entry(entry_id)
 
 
-def test_prefetch_keeps_quiet_when_the_provider_cannot_answer(monkeypatch):
-    """A prefetch is an optimisation: it must never break a session or raise."""
+def test_describe_word_leaves_the_writing_to_a_request_that_already_started(
+    client, monkeypatch
+):
+    """Two tabs asking at once must pay for one definition, not two."""
 
-    bare = _bare_entry()
-
-    class _ExerciseOnly:
-        name = "exercise-only"
-        model = "v1"
-
-    monkeypatch.setattr(service, "get_provider", lambda settings: _ExerciseOnly())
-    try:
-        assert service.prefetch_definitions([bare]) == 0
-    finally:
-        _drop_entry(bare)
-
-
-def test_prefetch_leaves_alone_a_word_that_is_already_being_written(monkeypatch):
-    """The card asks for its own meaning the moment it appears.
-
-    Without the shared registry the prefetch would start on the same word one
-    moment later and the learner would be charged twice for one definition.
-    """
-
-    bare = _bare_entry()
+    entry_id = _bare_entry()
     provider = _FakeProvider({"definition": "A meaning.", "example": "Ex."})
-    monkeypatch.setattr(service, "get_provider", lambda settings: provider)
+    # Pretend the other request is still writing and never finishes.
+    monkeypatch.setattr(service, "_wait_for_definition", lambda db, entry: False)
     try:
-        with service._definition_lock(bare) as owned:
-            assert owned, "the test claims the word first"
-            assert service.prefetch_definitions([bare]) == 0
-
-        assert provider.calls == 0
         with SessionLocal() as db:
-            assert db.get(VocabularyEntry, bare).definition is None
+            user = db.get(User, _profile_id(client))
+            with service._definition_lock(entry_id) as owned:
+                assert owned, "the test claims the word first"
+                with pytest.raises(service.VocabularyError) as error:
+                    service.describe_word(
+                        db,
+                        user,
+                        entry_id=entry_id,
+                        settings=get_settings(),
+                        provider=provider,
+                    )
+
+        assert error.value.code == "definition_pending"
+        assert provider.calls == 0
     finally:
-        _drop_entry(bare)
+        _drop_entry(entry_id)
 
 
 def test_import_accepts_a_tab_separated_file(tmp_path):
@@ -720,12 +780,15 @@ def test_import_accepts_a_tab_separated_file(tmp_path):
 
 
 def test_session_never_exceeds_the_limit(client):
-    body = client.get("/api/vocabulary/session", params={"level": "C2", "limit": 3}).json()
+    body = client.get(
+        "/api/vocabulary/session", params={"levels": "C2", "limit": 3}
+    ).json()
     assert len(body["cards"]) <= 3
 
 
 def test_new_words_per_session_are_capped(client, isolated_client):
     body = isolated_client.get(
-        "/api/vocabulary/session", params={"level": "C2", "limit": service.MAX_SESSION}
+        "/api/vocabulary/session",
+        params={"levels": "C2", "limit": service.MAX_SESSION},
     ).json()
     assert body["new_count"] <= service.NEW_PER_SESSION

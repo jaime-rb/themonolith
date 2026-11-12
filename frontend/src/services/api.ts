@@ -321,8 +321,10 @@ export const api = {
 
   // --- Vocabulary ---------------------------------------------------------
 
-  vocabularySession: (level: string, limit?: number) =>
-    request<VocabularySession>(`/vocabulary/session${query({ level, limit })}`),
+  vocabularySession: (levels: string[], limit?: number) =>
+    request<VocabularySession>(
+      `/vocabulary/session${query({ levels: levels.join(","), limit })}`,
+    ),
 
   reviewWord: (entryId: number, result: "known" | "forgot" | "unsure") =>
     request<VocabularyWord>("/vocabulary/review", {
@@ -343,8 +345,8 @@ export const api = {
     params: { level?: string; status?: string; topic?: string; q?: string; limit?: number; offset?: number } = {},
   ) => request<{ words: VocabularyWord[]; count: number; total: number }>(`/vocabulary/words${query(params)}`),
 
-  vocabularyStats: (level: string) =>
-    request<VocabularyStats>(`/vocabulary/stats${query({ level })}`),
+  vocabularyStats: (levels: string[]) =>
+    request<VocabularyStats>(`/vocabulary/stats${query({ levels: levels.join(",") })}`),
 
   vocabularyTopics: () =>
     request<Array<{ topic: string; count: number }>>("/vocabulary/topics"),

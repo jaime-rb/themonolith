@@ -6,7 +6,7 @@ never ships a word list of its own. Progress is per profile like everything else
 
 from __future__ import annotations
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -22,6 +22,7 @@ _STATUS_FOR = {
     "not_found": 404,
     "unknown_level": 400,
     "invalid_result": 400,
+    "definition_pending": 409,
     "provider_unsupported": 503,
     "provider_error": 502,
 }
@@ -41,29 +42,28 @@ class ReviewRequest(BaseModel):
 
 @router.get("/session")
 def session(
-    background: BackgroundTasks,
-    level: str | None = Query(default=None),
+    levels: str | None = Query(
+        default=None, description="Comma separated CEFR levels, e.g. B1,B2,C1"
+    ),
+    level: str | None = Query(default=None, description="Deprecated: use levels"),
     limit: int = Query(default=service.MAX_SESSION, ge=1, le=service.MAX_SESSION),
     profile: User = Depends(get_current_profile),
     db: Session = Depends(get_db),
 ) -> dict[str, object]:
-    """Words due now plus a few new ones.
+    """Words due now plus a few new ones from the levels the learner picked.
 
-    The meanings are written after the reply goes out, so the card is already on
-    screen while a model works on it. The endpoint stays fast even when a dozen
-    definitions have to be written from scratch.
+    The selection is independent of the practice level in the header, and it is
+    taken literally: B1,B2,C1 reviews those three and nothing else. With no
+    selection the profile's own level is used, alone.
     """
 
-    resolved = (level or profile.preferred_level or "B1").upper()
     try:
-        body = service.due_words(db, profile, level=resolved, limit=limit)
+        selected = service.parse_levels(
+            levels or level, default=profile.preferred_level or "B1"
+        )
+        return service.due_words(db, profile, levels=selected, limit=limit)
     except service.VocabularyError as exc:
         raise _fail(exc) from exc
-
-    missing = [card["id"] for card in body["cards"] if not card["definition"]]  # type: ignore[index]
-    if missing:
-        background.add_task(service.prefetch_definitions, missing)
-    return body
 
 
 @router.post("/review")
@@ -86,10 +86,11 @@ def define(
     profile: User = Depends(get_current_profile),
     db: Session = Depends(get_db),
 ) -> dict[str, object]:
-    """Write a definition for a word the imported list left blank.
+    """Write the meaning of a word the imported list left blank.
 
-    The result is stored on the entry, so it is paid for once and shared by every
-    profile using this database.
+    Called when the learner says they do not know the word, which is the only
+    moment a model call is worth paying for. The result is stored on the entry,
+    so the same word is never paid for twice by any profile using this database.
     """
 
     try:
@@ -153,12 +154,16 @@ def words(
 
 @router.get("/stats")
 def stats(
-    level: str | None = Query(default=None),
+    levels: str | None = Query(default=None),
+    level: str | None = Query(default=None, description="Deprecated: use levels"),
     profile: User = Depends(get_current_profile),
     db: Session = Depends(get_db),
 ) -> dict[str, object]:
+    """Counts over a level selection, or over the whole list when none is given."""
+
     try:
-        return service.stats(db, profile, level=level.upper() if level else None)
+        selected = service.parse_levels(levels or level) if (levels or level) else None
+        return service.stats(db, profile, levels=selected)
     except service.VocabularyError as exc:
         raise _fail(exc) from exc
 

@@ -19,8 +19,7 @@ from typing import Any, Iterable, Iterator
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.config import Settings, get_settings
-from app.db import SessionLocal
+from app.config import Settings
 from app.engines.exercise.llm import get_provider
 from app.engines.exercise.llm.base import ExerciseGenerationUnavailable
 from app.engines.learning.scheduler import next_review
@@ -41,9 +40,8 @@ DEFINITION_SYSTEM = (
     "English. Answer with JSON only."
 )
 
-# Words whose meaning is being written right now. The card asks for its own
-# definition as soon as it appears and the prefetch works through the whole
-# session behind it, so without this the first card would be paid for twice.
+# Words whose meaning is being written right now. Two tabs, or a double click on
+# a slow request, would otherwise each pay for the same definition.
 _INFLIGHT: set[int] = set()
 _INFLIGHT_LOCK = threading.Lock()
 
@@ -118,24 +116,54 @@ def _states_for(db: Session, user_id: int, entry_ids: Iterable[int]) -> dict[int
     return {row.entry_id: row for row in rows}
 
 
-def levels_for_level(db: Session, level: str) -> list[str]:
-    """Words at or below a level, which is what a learner can usefully review."""
+def parse_levels(
+    raw: str | Iterable[str] | None, *, default: str | None = None
+) -> list[str]:
+    """Validate a selection of levels, keeping the order the caller gave.
 
-    if level not in LEVEL_ORDER:
-        raise VocabularyError(f"Unknown level '{level}'", code="unknown_level")
-    return LEVEL_ORDER[: LEVEL_ORDER.index(level) + 1]
+    A session may mix levels, because a learner often wants to push one level up
+    without abandoning the one below. The selection is taken literally: asking
+    for B2 does not drag A1 along, and asking for B1 and C1 skips B2.
+    """
+
+    if raw is None:
+        candidates = [default] if default else []
+    elif isinstance(raw, str):
+        candidates = raw.split(",")
+    else:
+        candidates = [str(part) for part in raw]
+
+    levels: list[str] = []
+    for candidate in candidates:
+        level = candidate.strip().upper()
+        if not level:
+            continue
+        if level not in LEVEL_ORDER:
+            raise VocabularyError(
+                f"Unknown level '{candidate.strip()}'. Use {', '.join(LEVEL_ORDER)}.",
+                code="unknown_level",
+            )
+        if level not in levels:
+            levels.append(level)
+
+    if not levels:
+        raise VocabularyError("Choose at least one level.", code="unknown_level")
+    return levels
 
 
-def _one_card_per_word(cards: list[dict[str, Any]], level: str) -> list[dict[str, Any]]:
-    """Keep a single card per surface form, closest to the learner's level.
+def _one_card_per_word(
+    cards: list[dict[str, Any]], levels: list[str]
+) -> list[dict[str, Any]]:
+    """Keep a single card per surface form, at the easiest selected level.
 
     The word lists hold ``at least`` as an A2, a B1 and a B2 sense, and the review
     shows the word with the meaning hidden, so two identical cards in one session
-    read as a duplicate rather than as two senses. The other levels stay in the
-    pool and come up once the chosen one has been graded, so nothing is lost.
+    read as a duplicate rather than as two senses. The easiest sense of the
+    selection wins; the harder ones stay in the pool and come up once that card
+    has been graded, so nothing is lost.
     """
 
-    target = LEVEL_ORDER.index(level)
+    target = min(LEVEL_ORDER.index(level) for level in levels)
     chosen: dict[str, dict[str, Any]] = {}
     for card in cards:
         current = chosen.get(card["word_key"])
@@ -147,7 +175,7 @@ def _one_card_per_word(cards: list[dict[str, Any]], level: str) -> list[dict[str
 
 
 def due_words(
-    db: Session, user: User, *, level: str, limit: int = MAX_SESSION
+    db: Session, user: User, *, levels: list[str], limit: int = MAX_SESSION
 ) -> dict[str, Any]:
     """Words due now, plus a few new ones, in a predictable order.
 
@@ -156,7 +184,6 @@ def due_words(
     all novelty.
     """
 
-    levels = levels_for_level(db, level)
     limit = max(1, min(limit, MAX_SESSION))
 
     states = db.scalars(
@@ -199,34 +226,66 @@ def due_words(
 
     remaining = limit - len(cards)
     if remaining > 0:
-        new_query = (
-            select(VocabularyEntry)
-            .where(
-                VocabularyEntry.active.is_(True),
-                VocabularyEntry.cefr_level.in_(levels),
-            )
-            .order_by(VocabularyEntry.cefr_level.desc(), VocabularyEntry.word_key)
-            .limit(remaining + NEW_PER_SESSION * 4)
+        cards.extend(
+            serialise_entry(entry)
+            for entry in _pick_new_words(db, levels, seen_ids, min(remaining, NEW_PER_SESSION))
         )
-        new_entries = [
-            entry
-            for entry in db.scalars(new_query).all()
-            if entry.id not in seen_ids
-        ][: min(remaining, NEW_PER_SESSION)]
-        cards.extend(serialise_entry(entry) for entry in new_entries)
 
-    cards = _one_card_per_word(cards, level)
+    cards = _one_card_per_word(cards, levels)
 
     return {
-        "level": level,
+        "levels": levels,
         "cards": cards,
         "due_count": sum(1 for card in cards if card["status"] == "learning"),
         "new_count": sum(1 for card in cards if card["status"] == "new"),
-        "total_available": count_available(db, level, levels),
+        "total_available": count_available(db, levels),
     }
 
 
-def count_available(db: Session, level: str, levels: list[str]) -> int:
+def _pick_new_words(
+    db: Session,
+    levels: list[str],
+    seen_ids: set[int],
+    wanted: int,
+) -> list[VocabularyEntry]:
+    """Spread the new words across the selection.
+
+    With B1, B2 and C1 selected a session has to show all three, not ten words
+    from the hardest level because it happens to sort first. Candidates are drawn
+    round-robin by level, so a ten-card session over three levels is roughly three
+    of each and the leftovers wait for the next one.
+    """
+
+    if wanted <= 0:
+        return []
+
+    ordered = sorted(levels, key=LEVEL_ORDER.index)
+    per_level: dict[str, list[VocabularyEntry]] = {}
+    for level in ordered:
+        stmt = select(VocabularyEntry).where(
+            VocabularyEntry.active.is_(True),
+            VocabularyEntry.cefr_level == level,
+        )
+        if seen_ids:
+            stmt = stmt.where(VocabularyEntry.id.notin_(seen_ids))
+        per_level[level] = list(
+            db.scalars(stmt.order_by(VocabularyEntry.word_key).limit(wanted)).all()
+        )
+
+    picked: list[VocabularyEntry] = []
+    position = 0
+    while len(picked) < wanted and any(
+        position < len(rows) for rows in per_level.values()
+    ):
+        for level in ordered:
+            rows = per_level[level]
+            if position < len(rows) and len(picked) < wanted:
+                picked.append(rows[position])
+        position += 1
+    return picked
+
+
+def count_available(db: Session, levels: list[str]) -> int:
     return int(
         db.scalar(
             select(func.count(VocabularyEntry.id)).where(
@@ -368,10 +427,14 @@ def describe_word(
     llm = provider or get_provider(settings)
     with _definition_lock(entry.id) as owned:
         if not owned:
-            # Someone else is writing this one (usually the session prefetch),
-            # so wait for the stored answer instead of paying for it twice.
+            # Another tab is writing this one, so wait for the stored answer
+            # instead of paying for the same definition twice.
             if _wait_for_definition(db, entry):
                 return serialise_entry(entry, _get_state(db, user.id, entry.id))
+            raise VocabularyError(
+                "The meaning of this word is still being written. Try again in a moment.",
+                code="definition_pending",
+            )
         _write_definition(db, entry, llm)
     return serialise_entry(entry, _get_state(db, user.id, entry.id))
 
@@ -437,44 +500,6 @@ def _write_definition(db: Session, entry: VocabularyEntry, llm) -> None:
     )
     db.commit()
     db.refresh(entry)
-
-
-def prefetch_definitions(entry_ids: Iterable[int]) -> int:
-    """Write the meanings a session is about to need, after the reply is sent.
-
-    Called in a thread once the cards have gone out. The learner spends a few
-    seconds thinking about the word, which is normally enough for a short
-    definition to arrive, so revealing a card rarely waits. Failures are
-    swallowed on purpose: this is an optimisation, and the card asks for the
-    same definition when it is revealed if this did not manage to write it.
-    """
-
-    ids = list(dict.fromkeys(entry_ids))[:MAX_SESSION]
-    if not ids:
-        return 0
-
-    try:
-        llm = get_provider(get_settings())
-    except Exception:  # a misconfigured provider must not break the session
-        return 0
-    if getattr(llm, "complete_json", None) is None:
-        return 0
-
-    written = 0
-    with SessionLocal() as db:
-        for entry_id in ids:
-            with _definition_lock(entry_id) as owned:
-                if not owned:
-                    continue
-                entry = db.get(VocabularyEntry, entry_id)
-                if entry is None or not entry.active or entry.definition:
-                    continue
-                try:
-                    _write_definition(db, entry, llm)
-                    written += 1
-                except Exception:
-                    db.rollback()
-    return written
 
 
 def _definition_prompt(entry: VocabularyEntry) -> str:
@@ -544,8 +569,8 @@ def list_words(
     }
 
 
-def stats(db: Session, user: User, *, level: str | None = None) -> dict[str, Any]:
-    levels = levels_for_level(db, level) if level else None
+def stats(db: Session, user: User, *, levels: list[str] | None = None) -> dict[str, Any]:
+    """Progress over a selection of levels, or over everything when none is given."""
 
     total_stmt = select(func.count(VocabularyEntry.id)).where(
         VocabularyEntry.active.is_(True)
@@ -566,40 +591,39 @@ def stats(db: Session, user: User, *, level: str | None = None) -> dict[str, Any
     for status, count in db.execute(state_stmt).all():
         counts[str(status)] = int(count)
 
-    due_now = int(
-        db.scalar(
-            select(func.count(VocabularyState.id))
-            .join(VocabularyEntry, VocabularyEntry.id == VocabularyState.entry_id)
-            .where(
-                VocabularyState.user_id == user.id,
-                VocabularyState.status == "learning",
-                VocabularyState.due_at.is_not(None),
-                VocabularyState.due_at <= _now(),
-            )
+    due_stmt = (
+        select(func.count(VocabularyState.id))
+        .join(VocabularyEntry, VocabularyEntry.id == VocabularyState.entry_id)
+        .where(
+            VocabularyState.user_id == user.id,
+            VocabularyState.status == "learning",
+            VocabularyState.due_at.is_not(None),
+            VocabularyState.due_at <= _now(),
         )
-        or 0
     )
+    if levels:
+        due_stmt = due_stmt.where(VocabularyEntry.cefr_level.in_(levels))
+    due_now = int(db.scalar(due_stmt) or 0)
 
-    reviews = int(
-        db.scalar(
-            select(func.coalesce(func.sum(VocabularyState.reviews), 0)).where(
-                VocabularyState.user_id == user.id
-            )
-        )
-        or 0
+    reviews_stmt = (
+        select(func.coalesce(func.sum(VocabularyState.reviews), 0))
+        .join(VocabularyEntry, VocabularyEntry.id == VocabularyState.entry_id)
+        .where(VocabularyState.user_id == user.id)
     )
-    correct = int(
-        db.scalar(
-            select(func.coalesce(func.sum(VocabularyState.correct), 0)).where(
-                VocabularyState.user_id == user.id
-            )
-        )
-        or 0
+    correct_stmt = (
+        select(func.coalesce(func.sum(VocabularyState.correct), 0))
+        .join(VocabularyEntry, VocabularyEntry.id == VocabularyState.entry_id)
+        .where(VocabularyState.user_id == user.id)
     )
+    if levels:
+        reviews_stmt = reviews_stmt.where(VocabularyEntry.cefr_level.in_(levels))
+        correct_stmt = correct_stmt.where(VocabularyEntry.cefr_level.in_(levels))
+    reviews = int(db.scalar(reviews_stmt) or 0)
+    correct = int(db.scalar(correct_stmt) or 0)
 
     seen = counts["learning"] + counts["known"]
     return {
-        "level": level,
+        "levels": levels,
         "total_words": total,
         "new": max(0, total - seen),
         "learning": counts["learning"],

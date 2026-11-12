@@ -17,6 +17,9 @@ const STATUS_LABEL: Record<VocabularyWord["status"], string> = {
   known: "Known",
 };
 
+/** In CEFR order, so a selection reads as a range however it was clicked. */
+const ALL_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
+
 /**
  * Vocabulary review.
  *
@@ -25,14 +28,32 @@ const STATUS_LABEL: Record<VocabularyWord["status"], string> = {
  * and "forgot" drive the shared scheduler, while "unsure" schedules a short
  * interval without counting a lapse.
  *
- * Meanings are written by the configured model when the imported list has none.
- * The request starts as soon as the word appears, not when the learner reveals
- * it, so thinking time is spent writing instead of waiting; the backend also
- * prefetches the rest of the session once the cards are served.
+ * The levels reviewed here are the learner's choice and are independent of the
+ * practice level in the header: a session can mix B1, B2 and C1. The default is
+ * the configured level alone, and it is what you get back after changing it.
+ *
+ * The meaning of a word is written by the configured model only when the learner
+ * says they do not know it, and it is stored on the word, so saying so twice
+ * about the same word costs nothing the second time.
  */
 export function VocabularyPage() {
   const { level } = useLevel();
-  const statsState = useAsync(() => api.vocabularyStats(level), [level]);
+  const [levels, setLevels] = useState<string[]>(() => [level]);
+  // A header level change resets the selection; returning `current` unchanged
+  // keeps the effect from scheduling a duplicate load on mount.
+  useEffect(() => {
+    setLevels((current) =>
+      current.length === 1 && current[0] === level ? current : [level],
+    );
+  }, [level]);
+
+  const selectionKey = levels.join(",");
+  const selectedLevels = useMemo(() => selectionKey.split(","), [selectionKey]);
+
+  const statsState = useAsync(
+    () => api.vocabularyStats(selectedLevels),
+    [selectionKey],
+  );
   const [cards, setCards] = useState<VocabularyWord[]>([]);
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
@@ -42,7 +63,8 @@ export function VocabularyPage() {
   const [error, setError] = useState<string | null>(null);
   const [finished, setFinished] = useState(false);
   const [sessionKey, setSessionKey] = useState(0);
-  // Requests already sent, so a re-render cannot ask twice for the same meaning.
+  // Meanings already asked for in this session, so a second reveal of the same
+  // word does not spend a second model call.
   const requested = useRef<Set<number>>(new Set());
 
   const load = useCallback(async () => {
@@ -53,7 +75,7 @@ export function VocabularyPage() {
     setRevealed(false);
     requested.current.clear();
     try {
-      const session = await api.vocabularySession(level);
+      const session = await api.vocabularySession(selectedLevels);
       setCards(session.cards);
       if (session.cards.length === 0) setFinished(true);
     } catch (caught) {
@@ -61,7 +83,7 @@ export function VocabularyPage() {
     } finally {
       setLoading(false);
     }
-  }, [level]);
+  }, [selectedLevels]);
 
   useEffect(() => {
     void load();
@@ -100,21 +122,25 @@ export function VocabularyPage() {
   }
 
   /**
-   * Make sure the current card has a meaning to show.
+   * The learner does not know the word, so show the meaning.
    *
-   * Called as soon as the word appears. It is not awaited by anything: when the
-   * answer arrives the card fills itself in, and if it never does the panel says
-   * so instead of leaving an empty space.
+   * This is the only moment a model is called: a word whose meaning is already
+   * stored is shown for free, and one written here is stored for the next time.
    */
-  const ensureDefinition = useCallback(async (card: VocabularyWord) => {
+  async function reveal() {
+    const card = current;
+    if (!card) return;
+    setRevealed(true);
+    setError(null);
     if (card.definition || requested.current.has(card.id)) return;
+
     requested.current.add(card.id);
-    setPending((ids) => (ids.includes(card.id) ? ids : [...ids, card.id]));
+    setPending((ids) => [...ids, card.id]);
     try {
       const updated = await api.defineWord(card.id);
       setCards((rows) => rows.map((row) => (row.id === updated.id ? updated : row)));
     } catch (caught) {
-      // Let a later visit retry rather than hiding the card behind a failed request.
+      // A failed request should be retryable, so do not remember it as done.
       requested.current.delete(card.id);
       setError(
         caught instanceof Error ? caught.message : "Could not get the meaning of this word",
@@ -122,11 +148,17 @@ export function VocabularyPage() {
     } finally {
       setPending((ids) => ids.filter((id) => id !== card.id));
     }
-  }, []);
+  }
 
-  useEffect(() => {
-    if (current) void ensureDefinition(current);
-  }, [current, ensureDefinition]);
+  function toggleLevel(option: string) {
+    setLevels((current) => {
+      if (current.includes(option)) {
+        // One level always stays selected: an empty session would look broken.
+        return current.length === 1 ? current : current.filter((value) => value !== option);
+      }
+      return ALL_LEVELS.filter((value) => current.includes(value) || value === option);
+    });
+  }
 
   function advance() {
     setRevealed(false);
@@ -165,6 +197,33 @@ export function VocabularyPage() {
       />
 
       {error && <ErrorPanel message={error} />}
+
+      <section className="panel vocab-levels" aria-label="Levels to review">
+        <div className="vocab-levels__head">
+          <span className="vocab-stats__label">Levels to review</span>
+          <span className="muted">
+            {levels.length === 1
+              ? `Only ${levels[0]}. Add another level to mix them in the same session.`
+              : `${levels.length} levels mixed in this session.`}
+          </span>
+        </div>
+        <div className="chip-row">
+          {ALL_LEVELS.map((option) => {
+            const active = levels.includes(option);
+            return (
+              <button
+                key={option}
+                type="button"
+                className={active ? "chip chip--on" : "chip"}
+                aria-pressed={active}
+                onClick={() => toggleLevel(option)}
+              >
+                {option}
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
       {stats && (
         <section className="vocab-stats">
@@ -217,7 +276,7 @@ export function VocabularyPage() {
           <p className="muted">
             {cards.length
               ? "Reviewed words will come back when their interval elapses."
-              : "No words are due at this level. Try a higher level or import more words."}
+              : "No words are due at these levels. Add a level or import more words."}
           </p>
           <button
             type="button"
@@ -262,8 +321,7 @@ export function VocabularyPage() {
                     ? "Writing the meaning…"
                     : "The meaning could not be written. Use your own knowledge for this one."}
                 </p>
-              )}
-              {current.example && (
+              )}              {current.example && (
                 <blockquote className="vocab-card__example">{current.example}</blockquote>
               )}
               <div className="vocab-card__actions">
@@ -302,8 +360,8 @@ export function VocabularyPage() {
               <p className="muted">Do you know what this means?</p>
               <h2 className="vocab-card__word">{current.word}</h2>
               <div className="vocab-card__actions">
-                <button type="button" className="button" onClick={() => setRevealed(true)}>
-                  Show meaning
+                <button type="button" className="button" onClick={() => void reveal()}>
+                  I don&apos;t know it
                 </button>
                 <button
                   type="button"
@@ -315,8 +373,7 @@ export function VocabularyPage() {
                 </button>
               </div>
               <p className="muted">
-                Say the meaning to yourself before revealing it: that is what makes the review
-                count.
+                Saying you don&apos;t know it shows the meaning and saves it for next time.
               </p>
             </>
           )}
