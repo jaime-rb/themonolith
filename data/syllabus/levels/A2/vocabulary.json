@@ -1,0 +1,125 @@
+{
+  "level": "A2",
+  "version": "1.0",
+  "topics": [
+    {
+      "id": "FAMILY_AND_FRIENDS_A2",
+      "name": "Family and Friends",
+      "description": "Vocabulary for family members, relationships and describing people.",
+      "category": "VOCABULARY",
+      "difficulty": 1,
+      "focus": ["family members", "relationships", "describing people", "ages"],
+      "exercise_types": ["MULTIPLE_CHOICE", "MATCHING", "OPEN_CLOZE"],
+      "prerequisites": [],
+      "tags": ["vocabulary", "family", "people"],
+      "subtopics": ["family members", "friends", "appearance", "character"],
+      "examples": [
+        {"sentence": "My cousin lives with her parents.", "note": "family vocabulary"},
+        {"sentence": "He is very friendly and talkative.", "note": "character adjectives"}
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "DAILY_ROUTINE",
+      "name": "Daily Routine",
+      "description": "Vocabulary for routines, times of day and everyday activities.",
+      "category": "VOCABULARY",
+      "difficulty": 1,
+      "focus": ["daily activities", "times", "days of the week", "frequency"],
+      "exercise_types": ["MULTIPLE_CHOICE", "MATCHING", "OPEN_CLOZE"],
+      "prerequisites": [],
+      "tags": ["vocabulary", "routines", "time"],
+      "subtopics": ["morning routine", "evening routine", "weekend activities"],
+      "examples": [
+        {"sentence": "I have breakfast at half past seven.", "note": "telling the time"},
+        {"sentence": "She goes to bed late at weekends.", "note": "routine verb"}
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "FOOD_AND_DRINK",
+      "name": "Food and Drink",
+      "description": "Everyday food vocabulary, meals and ordering in a café or restaurant.",
+      "category": "VOCABULARY",
+      "difficulty": 1,
+      "focus": ["food", "drinks", "meals", "ordering food"],
+      "exercise_types": ["MULTIPLE_CHOICE", "MATCHING", "OPEN_CLOZE"],
+      "prerequisites": [],
+      "tags": ["vocabulary", "food", "restaurant"],
+      "subtopics": ["meals", "food groups", "in a café"],
+      "examples": [
+        {"sentence": "I'd like a glass of water, please.", "note": "ordering"},
+        {"sentence": "We usually have dinner at eight.", "note": "meal vocabulary"}
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "HOME_AND_FURNITURE",
+      "name": "Home and Furniture",
+      "description": "Rooms, furniture and household objects, plus describing a home.",
+      "category": "VOCABULARY",
+      "difficulty": 1,
+      "focus": ["rooms", "furniture", "household objects", "describing a home"],
+      "exercise_types": ["MULTIPLE_CHOICE", "MATCHING", "OPEN_CLOZE"],
+      "prerequisites": [],
+      "tags": ["vocabulary", "home", "objects"],
+      "subtopics": ["rooms", "furniture", "kitchen objects"],
+      "examples": [
+        {"sentence": "There is a sofa in the living room.", "note": "furniture in a room"},
+        {"sentence": "The flat has two bedrooms.", "note": "describing a home"}
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "FREE_TIME_AND_HOBBIES",
+      "name": "Free Time and Hobbies",
+      "description": "Leisure activities, sports and hobbies with common verb + noun combinations.",
+      "category": "VOCABULARY",
+      "difficulty": 1,
+      "focus": ["hobbies", "sports", "going out", "opinions about activities"],
+      "exercise_types": ["MULTIPLE_CHOICE", "MATCHING", "OPEN_CLOZE"],
+      "prerequisites": [],
+      "tags": ["vocabulary", "hobbies", "leisure"],
+      "subtopics": ["sports", "hobbies", "entertainment"],
+      "examples": [
+        {"sentence": "I play tennis on Saturdays.", "note": "sport with play"},
+        {"sentence": "We go swimming in summer.", "note": "go + -ing"}
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "CLOTHES_AND_SHOPPING_A2",
+      "name": "Clothes and Shopping",
+      "description": "Clothes, colours, sizes and basic shopping language.",
+      "category": "VOCABULARY",
+      "difficulty": 1,
+      "focus": ["clothes", "colours", "sizes", "prices", "trying on"],
+      "exercise_types": ["MULTIPLE_CHOICE", "MATCHING", "OPEN_CLOZE"],
+      "prerequisites": [],
+      "tags": ["vocabulary", "clothes", "shopping"],
+      "subtopics": ["clothes", "sizes and colours", "in a shop"],
+      "examples": [
+        {"sentence": "Can I try these shoes on?", "note": "trying on clothes"},
+        {"sentence": "It costs fifteen pounds.", "note": "prices"}
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "WEATHER_AND_SEASONS",
+      "name": "Weather and Seasons",
+      "description": "Weather conditions, seasons and simple weather forecasts.",
+      "category": "VOCABULARY",
+      "difficulty": 1,
+      "focus": ["weather", "seasons", "temperature", "forecasts"],
+      "exercise_types": ["MULTIPLE_CHOICE", "MATCHING", "OPEN_CLOZE"],
+      "prerequisites": [],
+      "tags": ["vocabulary", "weather", "seasons"],
+      "subtopics": ["weather conditions", "seasons", "forecasts"],
+      "examples": [
+        {"sentence": "It's raining, so take an umbrella.", "note": "weather"},
+        {"sentence": "Summer is the hottest season here.", "note": "seasons"}
+      ],
+      "version": "1.0"
+    }
+  ]
+}

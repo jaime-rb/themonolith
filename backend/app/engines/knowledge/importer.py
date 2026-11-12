@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from app.constants import LEVEL_META, LOCAL_USERNAME
 from app.engines.knowledge.catalog_loader import CatalogError, load_catalog
-from app.models import ExamType, Level, Topic, TopicRelation, User
+from app.models import ExamType, LearningObjective, Level, Topic, TopicRelation, User
 
 
 @dataclass
@@ -139,7 +139,38 @@ def import_catalog(db: Session, syllabus_dir: Path) -> ImportReport:
         exam.structure = payload
         report.exam_types += 1
 
-    report.objectives = sum(len(payload.get("objectives", [])) for payload in catalog.objectives.values())
+    report.objectives = _import_objectives(db, catalog)
+
     seed_local_user(db)
     db.commit()
     return report
+
+
+def _import_objectives(db: Session, catalog) -> int:
+    """Upsert objectives and deactivate the ones removed from the files."""
+
+    existing = {obj.id: obj for obj in db.scalars(select(LearningObjective)).all()}
+    incoming: set[str] = set()
+
+    for level, payload in catalog.objectives.items():
+        version = str(payload.get("version", "1.0"))
+        for raw in payload.get("objectives", []):
+            objective_id = str(raw["id"])
+            objective = existing.get(objective_id)
+            if objective is None:
+                objective = LearningObjective(id=objective_id)
+                db.add(objective)
+            objective.level_code = level
+            objective.statement = str(raw.get("statement", ""))
+            objective.skill = str(raw.get("skill", "USE_OF_ENGLISH"))
+            objective.topic_ids = [str(topic_id) for topic_id in raw.get("topics", [])]
+            objective.success_criteria = str(raw.get("success_criteria", ""))
+            objective.version = version
+            objective.active = True
+            incoming.add(objective_id)
+
+    for objective_id, objective in existing.items():
+        if objective_id not in incoming and objective.active:
+            objective.active = False
+
+    return len(incoming)

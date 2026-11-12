@@ -11,7 +11,7 @@ from app.engines.exercise.llm.base import (
     GenerationRequest,
     LLMProvider,
 )
-from app.engines.exercise.llm.stub import StubLLMProvider, bank_coverage, load_bank
+from app.engines.exercise.llm.stub import StubLLMProvider, bank_coverage, bank_index, load_bank
 
 __all__ = [
     "ExerciseGenerationUnavailable",
@@ -20,6 +20,7 @@ __all__ = [
     "LLMProvider",
     "StubLLMProvider",
     "bank_coverage",
+    "bank_index",
     "load_bank",
     "get_provider",
 ]

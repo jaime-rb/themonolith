@@ -24,6 +24,7 @@ interface ProfileContextValue {
       display_name?: string;
       avatar_color?: string;
       preferred_level?: string;
+      target_exam?: string | null;
       archived?: boolean;
     },
   ) => Promise<void>;

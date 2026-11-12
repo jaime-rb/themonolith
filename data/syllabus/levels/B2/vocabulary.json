@@ -1,0 +1,108 @@
+{
+  "level": "B2",
+  "version": "1.0",
+  "topics": [
+    {
+      "id": "EDUCATION_AND_TRAINING",
+      "name": "Education and Training",
+      "description": "Vocabulary for schools, universities, exams, qualifications and lifelong learning.",
+      "category": "VOCABULARY",
+      "difficulty": 3,
+      "focus": ["education systems", "exams and qualifications", "learning styles", "training"],
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "WORD_FORMATION"],
+      "prerequisites": [],
+      "tags": ["vocabulary", "education", "training"],
+      "subtopics": ["school system", "higher education", "vocational training"],
+      "examples": [
+        {"sentence": "She is doing a postgraduate degree in economics.", "note": "higher education"},
+        {"sentence": "The course combines theory with hands-on training.", "note": "training vocabulary"}
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "ENVIRONMENT_B2",
+      "name": "Environment (B2)",
+      "description": "Vocabulary for environmental problems, conservation and sustainable choices.",
+      "category": "VOCABULARY",
+      "difficulty": 3,
+      "focus": ["pollution", "conservation", "climate", "everyday sustainability"],
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "WORD_FORMATION"],
+      "prerequisites": [],
+      "tags": ["vocabulary", "environment"],
+      "subtopics": ["pollution", "conservation", "recycling"],
+      "examples": [
+        {"sentence": "Air pollution is a serious problem in many cities.", "note": "pollution"},
+        {"sentence": "The council introduced a recycling scheme.", "note": "local sustainability"}
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "HEALTH_AND_MEDICINE_B2",
+      "name": "Health and Medicine",
+      "description": "Vocabulary for symptoms, treatment, prevention and public health.",
+      "category": "VOCABULARY",
+      "difficulty": 3,
+      "focus": ["symptoms", "treatment", "prevention", "health services"],
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "WORD_FORMATION"],
+      "prerequisites": [],
+      "tags": ["vocabulary", "health", "medicine"],
+      "subtopics": ["symptoms and diagnosis", "treatment", "public health"],
+      "examples": [
+        {"sentence": "The symptoms include a persistent cough and fever.", "note": "medical vocabulary"},
+        {"sentence": "Vaccination is an effective form of prevention.", "note": "prevention"}
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "MEDIA_AND_TECHNOLOGY_B2",
+      "name": "Media and Technology",
+      "description": "Vocabulary for news, social media, digital services and online behaviour.",
+      "category": "VOCABULARY",
+      "difficulty": 3,
+      "focus": ["news media", "social media", "digital services", "privacy"],
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "WORD_FORMATION"],
+      "prerequisites": [],
+      "tags": ["vocabulary", "media", "technology"],
+      "subtopics": ["news and journalism", "social media", "online privacy"],
+      "examples": [
+        {"sentence": "The story went viral within hours.", "note": "social media"},
+        {"sentence": "Users should protect their personal data online.", "note": "digital privacy"}
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "WORK_AND_CAREERS_B2",
+      "name": "Work and Careers",
+      "description": "Vocabulary for employment, job applications, workplace conditions and career change.",
+      "category": "VOCABULARY",
+      "difficulty": 3,
+      "focus": ["job search", "workplace", "conditions", "career change"],
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "WORD_FORMATION"],
+      "prerequisites": [],
+      "tags": ["vocabulary", "work", "career"],
+      "subtopics": ["applying for a job", "workplace conditions", "career development"],
+      "examples": [
+        {"sentence": "He was offered a permanent contract.", "note": "employment terms"},
+        {"sentence": "She decided to change careers at forty.", "note": "career change"}
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "CITIES_AND_TRANSPORT",
+      "name": "Cities and Transport",
+      "description": "Vocabulary for urban life, public transport, traffic and city services.",
+      "category": "VOCABULARY",
+      "difficulty": 3,
+      "focus": ["public transport", "traffic", "urban services", "city life"],
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "WORD_FORMATION"],
+      "prerequisites": [],
+      "tags": ["vocabulary", "cities", "transport"],
+      "subtopics": ["public transport", "traffic and congestion", "city services"],
+      "examples": [
+        {"sentence": "The underground is the fastest way to cross the city.", "note": "public transport"},
+        {"sentence": "Traffic congestion worsens during rush hour.", "note": "traffic"}
+      ],
+      "version": "1.0"
+    }
+  ]
+}

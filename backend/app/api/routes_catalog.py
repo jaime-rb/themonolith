@@ -17,6 +17,7 @@ from app.engines.exercise.llm.stub import bank_coverage
 from app.engines.learning.progress import as_utc
 from app.models import ExamType, Exercise, Level, Topic, TopicProgress, TopicRelation, User
 from app.schemas.catalog import ImportReportOut, LevelOut, TopicDetail, TopicSummary
+from app.services.objectives import list_objectives
 
 router = APIRouter(tags=["catalogue"])
 
@@ -143,14 +144,44 @@ def get_topic(
 
 
 @router.get("/catalog/objectives/{level}")
-def get_objectives(level: str) -> dict[str, object]:
+def get_objectives(level: str, db: Session = Depends(get_db)) -> dict[str, object]:
     level = level.upper()
     if level not in LEVEL_CODES:
         raise HTTPException(status_code=400, detail=f"Unknown level '{level}'")
+
+    objectives = list_objectives(db, level)
+    if objectives:
+        return {
+            "level": level,
+            "version": objectives[0].version,
+            "source": "database",
+            "objectives": [
+                {
+                    "id": objective.id,
+                    "statement": objective.statement,
+                    "skill": objective.skill,
+                    "topics": list(objective.topic_ids or []),
+                    "success_criteria": objective.success_criteria,
+                }
+                for objective in objectives
+            ],
+        }
+
     path: Path = get_settings().syllabus_dir / "levels" / level / "learning_objectives.json"
     if not path.exists():
         raise HTTPException(status_code=404, detail=f"No learning objectives for {level}")
-    return json.loads(path.read_text(encoding="utf-8"))
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    payload["source"] = "file"
+    return payload
+
+
+@router.get("/exams/options")
+def exam_options(db: Session = Depends(get_db)) -> list[dict[str, str]]:
+    exams = db.scalars(select(ExamType).order_by(ExamType.level_code)).all()
+    return [
+        {"id": exam.id, "level": exam.level_code, "name": exam.name, "version": exam.version}
+        for exam in exams
+    ]
 
 
 @router.get("/catalog/coverage/{level}")

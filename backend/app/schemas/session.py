@@ -12,6 +12,11 @@ class CreateSessionRequest(BaseModel):
     meta: dict[str, Any] = Field(default_factory=dict)
 
 
+class AdaptiveSessionRequest(BaseModel):
+    level: str | None = None
+    size: int = Field(default=5, ge=2, le=10)
+
+
 class SessionOut(BaseModel):
     id: str
     mode: str

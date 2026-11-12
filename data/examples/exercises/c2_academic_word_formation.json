@@ -1,0 +1,49 @@
+{
+  "id": "curated-c2-academic-word-formation-001",
+  "title": "Word formation in academic discourse",
+  "level": "C2",
+  "skill": "USE_OF_ENGLISH",
+  "exercise_type": "WORD_FORMATION",
+  "part": 3,
+  "difficulty": 5,
+  "instructions": "Use the word given in capitals to form a word that fits each gap.",
+  "context": "Academic writing",
+  "topics": ["WORD_FORMATION", "ACADEMIC_DISCOURSE_C2"],
+  "items": [
+    {
+      "prompt": "The ___ (CONCLUDE) of the study was widely disputed.",
+      "answers": ["conclusion"],
+      "explanation": "The noun form of conclude is conclusion."
+    },
+    {
+      "prompt": "The evidence was considered ___ (SUFFICE) to support the claim.",
+      "answers": ["insufficient"],
+      "explanation": "The context requires a negative adjective: insufficient."
+    },
+    {
+      "prompt": "Her argument rests on an ___ (ASSUME) that is never justified.",
+      "answers": ["assumption"],
+      "explanation": "The noun derived from assume is assumption."
+    },
+    {
+      "prompt": "The results were reported ___ (OBJECT), without interpretation.",
+      "answers": ["objectively"],
+      "explanation": "The adverb form modifies the verb reported: objectively."
+    },
+    {
+      "prompt": "There is considerable ___ (AMBIGUOUS) in the wording of the clause.",
+      "answers": ["ambiguity"],
+      "explanation": "The noun form of ambiguous is ambiguity."
+    },
+    {
+      "prompt": "The author's ___ (INTERPRET) differs sharply from the standard reading.",
+      "answers": ["interpretation"],
+      "explanation": "The noun form of interpret is interpretation."
+    },
+    {
+      "prompt": "Such a claim is ___ (DEFEND) without further data.",
+      "answers": ["indefensible"],
+      "explanation": "The context needs the negative adjective indefensible."
+    }
+  ]
+}

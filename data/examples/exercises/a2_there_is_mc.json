@@ -1,0 +1,44 @@
+{
+  "id": "curated-a2-there-is-001",
+  "title": "There is and there are",
+  "level": "A2",
+  "skill": "USE_OF_ENGLISH",
+  "exercise_type": "MULTIPLE_CHOICE",
+  "part": 5,
+  "difficulty": 1,
+  "instructions": "Choose the correct option to complete each sentence.",
+  "context": null,
+  "topics": ["THERE_IS_THERE_ARE"],
+  "items": [
+    {
+      "prompt": "___ a supermarket near my house.",
+      "options": ["There is", "There are", "There have", "It is"],
+      "answer": "There is",
+      "explanation": "Supermarket is singular, so we use There is."
+    },
+    {
+      "prompt": "___ two bedrooms in the flat.",
+      "options": ["There is", "There are", "It has", "There have"],
+      "answer": "There are",
+      "explanation": "Two bedrooms is plural, so we use There are."
+    },
+    {
+      "prompt": "___ any milk in the fridge?",
+      "options": ["Is there", "Are there", "There is", "Has there"],
+      "answer": "Is there",
+      "explanation": "Milk is uncountable and singular, so the question is Is there any milk?"
+    },
+    {
+      "prompt": "There ___ any shops in this street.",
+      "options": ["aren't", "isn't", "not", "haven't"],
+      "answer": "aren't",
+      "explanation": "Shops is plural, so the negative is There aren't any shops."
+    },
+    {
+      "prompt": "There ___ a park and two cafés near here.",
+      "options": ["is", "are", "be", "have"],
+      "answer": "is",
+      "explanation": "With a list, the verb agrees with the first noun: a park is singular, so There is."
+    }
+  ]
+}

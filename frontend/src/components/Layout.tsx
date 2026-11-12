@@ -1,9 +1,11 @@
 import { NavLink, Outlet } from "react-router-dom";
+import { GoalSelect } from "./GoalSelect";
 import { LevelSelect } from "./LevelSelect";
 import { ProfileMenu } from "./ProfileMenu";
 
 const navigation = [
   { to: "/", label: "Dashboard", end: true },
+  { to: "/session", label: "Adaptive session" },
   { to: "/practice", label: "Practice" },
   { to: "/grammar-vocabulary", label: "Grammar & Vocabulary" },
   { to: "/writing", label: "Writing", soon: "Phase 3" },
@@ -31,6 +33,7 @@ export function Layout() {
         </NavLink>
         <div className="topbar__controls">
           <LevelSelect />
+          <GoalSelect />
           <ProfileMenu />
         </div>
       </header>

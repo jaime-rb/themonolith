@@ -1,0 +1,50 @@
+{
+  "id": "curated-c2-fronting-001",
+  "title": "Fronting and emphasis",
+  "level": "C2",
+  "skill": "USE_OF_ENGLISH",
+  "exercise_type": "MULTIPLE_CHOICE",
+  "part": 1,
+  "difficulty": 5,
+  "instructions": "Choose the option that completes each sentence with the intended emphasis.",
+  "context": null,
+  "topics": ["FRONTING_AND_EMPHASIS"],
+  "items": [
+    {
+      "prompt": "Down the hill ___ the last of the runners.",
+      "options": ["came", "did come", "coming", "come"],
+      "answer": "came",
+      "explanation": "After a fronted adverbial of place with a full noun subject, the verb comes before the subject: Down the hill came the runners."
+    },
+    {
+      "prompt": "Such ___ the impact of the report that the policy was withdrawn.",
+      "options": ["was", "were", "had", "did"],
+      "answer": "was",
+      "explanation": "Such + be + noun phrase is a formal focus structure: Such was the impact that..."
+    },
+    {
+      "prompt": "Rarely ___ a more convincing argument.",
+      "options": ["have I heard", "I have heard", "did I heard", "I heard"],
+      "answer": "have I heard",
+      "explanation": "A negative adverbial at the start of a clause triggers inversion."
+    },
+    {
+      "prompt": "It was not until the final chapter ___ the mystery was solved.",
+      "options": ["that", "which", "when", "where"],
+      "answer": "that",
+      "explanation": "This is an it-cleft: It was not until ... that ..."
+    },
+    {
+      "prompt": "What the committee objected to ___ the tone of the proposal.",
+      "options": ["was", "were", "had", "being"],
+      "answer": "was",
+      "explanation": "In a wh-cleft the verb agrees with the focused noun phrase: the tone ... was."
+    },
+    {
+      "prompt": "So convincing ___ his argument that nobody raised an objection.",
+      "options": ["was", "it was", "has been", "were"],
+      "answer": "was",
+      "explanation": "So + adjective at the start of a clause triggers inversion: So convincing was his argument that..."
+    }
+  ]
+}

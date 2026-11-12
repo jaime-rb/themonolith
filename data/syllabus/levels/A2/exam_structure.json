@@ -1,0 +1,161 @@
+{
+  "level": "A2",
+  "exam_type_id": "A2_KEY",
+  "name": "A2 Key",
+  "version": "2020",
+  "status": "pilot",
+  "scale": "Cambridge English Scale 120-139",
+  "total_duration_minutes": 105,
+  "notes": [
+    "Structure used for practice and mock exams. Verify against the current official handbook before exam day.",
+    "Reading and Writing are taken as one paper with seven parts.",
+    "Writing is assessed on Content, Organisation and Language."
+  ],
+  "sections": [
+    {
+      "skill": "READING",
+      "name": "Reading and Writing",
+      "duration_minutes": 60,
+      "parts": [
+        {
+          "part": 1,
+          "name": "Short texts",
+          "task_type": "MULTIPLE_CHOICE",
+          "item_count": 6,
+          "exercise_types": ["MULTIPLE_CHOICE"],
+          "instructions": "Read the signs and messages. Choose the correct answer."
+        },
+        {
+          "part": 2,
+          "name": "Matching",
+          "task_type": "MATCHING",
+          "item_count": 7,
+          "exercise_types": ["MATCHING"],
+          "instructions": "Match each description to the correct text."
+        },
+        {
+          "part": 3,
+          "name": "Multiple choice",
+          "task_type": "MULTIPLE_CHOICE",
+          "item_count": 5,
+          "exercise_types": ["MULTIPLE_CHOICE"],
+          "instructions": "Read the text and choose the correct answer."
+        },
+        {
+          "part": 4,
+          "name": "Multiple choice",
+          "task_type": "MULTIPLE_CHOICE",
+          "item_count": 7,
+          "exercise_types": ["MULTIPLE_CHOICE"],
+          "instructions": "Read the text and choose the correct answer."
+        },
+        {
+          "part": 5,
+          "name": "Open cloze",
+          "task_type": "OPEN_CLOZE",
+          "item_count": 6,
+          "exercise_types": ["OPEN_CLOZE"],
+          "instructions": "Complete the gaps with one word."
+        }
+      ]
+    },
+    {
+      "skill": "WRITING",
+      "name": "Writing",
+      "duration_minutes": 0,
+      "assessment": {
+        "criteria": ["Content", "Organisation", "Language"]
+      },
+      "notes": ["Part of the Reading and Writing paper; timing is shared."],
+      "parts": [
+        {
+          "part": 6,
+          "name": "Email or note",
+          "task_type": "WRITING_TASK",
+          "item_count": 1,
+          "word_limit": {"min": 25, "max": 35},
+          "instructions": "Write a short email or note of about 25 words."
+        },
+        {
+          "part": 7,
+          "name": "Story",
+          "task_type": "WRITING_TASK",
+          "item_count": 1,
+          "word_limit": {"min": 35, "max": 45},
+          "instructions": "Look at the three pictures and write a story of about 35 words."
+        }
+      ]
+    },
+    {
+      "skill": "LISTENING",
+      "name": "Listening",
+      "duration_minutes": 30,
+      "parts": [
+        {
+          "part": 1,
+          "name": "Short dialogues",
+          "task_type": "MULTIPLE_CHOICE",
+          "item_count": 5,
+          "exercise_types": ["MULTIPLE_CHOICE"],
+          "instructions": "Listen and choose the correct picture."
+        },
+        {
+          "part": 2,
+          "name": "Gap fill",
+          "task_type": "OPEN_CLOZE",
+          "item_count": 5,
+          "exercise_types": ["OPEN_CLOZE"],
+          "instructions": "Listen and write the missing information."
+        },
+        {
+          "part": 3,
+          "name": "Multiple choice",
+          "task_type": "MULTIPLE_CHOICE",
+          "item_count": 5,
+          "exercise_types": ["MULTIPLE_CHOICE"],
+          "instructions": "Listen and choose the correct answer."
+        },
+        {
+          "part": 4,
+          "name": "Multiple choice",
+          "task_type": "MULTIPLE_CHOICE",
+          "item_count": 5,
+          "exercise_types": ["MULTIPLE_CHOICE"],
+          "instructions": "Listen and choose the correct answer."
+        },
+        {
+          "part": 5,
+          "name": "Matching",
+          "task_type": "MATCHING",
+          "item_count": 5,
+          "exercise_types": ["MATCHING"],
+          "instructions": "Match each person to the correct activity."
+        }
+      ]
+    },
+    {
+      "skill": "SPEAKING",
+      "name": "Speaking",
+      "duration_minutes": 10,
+      "assessment": {
+        "criteria": ["Grammar and Vocabulary", "Pronunciation", "Interactive Communication"]
+      },
+      "parts": [
+        {
+          "part": 1,
+          "name": "Interview",
+          "task_type": "SPEAKING_TASK",
+          "duration_minutes": 5,
+          "instructions": "Answer questions about yourself and your daily life."
+        },
+        {
+          "part": 2,
+          "name": "Collaborative task",
+          "task_type": "SPEAKING_TASK",
+          "duration_minutes": 5,
+          "instructions": "Talk with your partner about the pictures and express preferences."
+        }
+      ]
+    }
+  ]
+}

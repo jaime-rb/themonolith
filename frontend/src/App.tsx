@@ -9,6 +9,7 @@ import { PracticePage } from "./features/exercises/PracticePage";
 import { HistoryPage } from "./features/history/HistoryPage";
 import { ProfilePickerPage } from "./features/profiles/ProfilePickerPage";
 import { ProgressPage } from "./features/progress/ProgressPage";
+import { AdaptiveSessionPage } from "./features/sessions/AdaptiveSessionPage";
 import { SettingsPage } from "./features/settings/SettingsPage";
 import { TopicDetailPage } from "./features/topics/TopicDetailPage";
 import { TopicsPage } from "./features/topics/TopicsPage";
@@ -33,6 +34,7 @@ export default function App() {
       <Routes key={profile.id}>
         <Route element={<Layout />}>
           <Route index element={<DashboardPage />} />
+          <Route path="session" element={<AdaptiveSessionPage />} />
           <Route path="practice" element={<TopicsPage />} />
           <Route path="practice/:topicId" element={<PracticePage />} />
           <Route path="grammar-vocabulary" element={<TopicsPage variant="catalog" />} />

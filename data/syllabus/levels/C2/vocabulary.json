@@ -1,0 +1,108 @@
+{
+  "level": "C2",
+  "version": "1.0",
+  "topics": [
+    {
+      "id": "PHILOSOPHY_AND_ETHICS",
+      "name": "Philosophy and Ethics",
+      "description": "Vocabulary for abstract reasoning, moral dilemmas and philosophical positions.",
+      "category": "VOCABULARY",
+      "difficulty": 5,
+      "focus": ["moral concepts", "argumentation", "philosophical positions", "abstract nouns"],
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "WORD_FORMATION"],
+      "prerequisites": [],
+      "tags": ["vocabulary", "philosophy", "ethics"],
+      "subtopics": ["moral concepts", "reasoning", "schools of thought"],
+      "examples": [
+        {"sentence": "The argument rests on a questionable premise.", "note": "argumentation"},
+        {"sentence": "Utilitarianism weighs outcomes rather than intentions.", "note": "philosophical position"}
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "LAW_AND_JUSTICE",
+      "name": "Law and Justice",
+      "description": "Vocabulary for legal systems, rights, courts and judicial decisions.",
+      "category": "VOCABULARY",
+      "difficulty": 5,
+      "focus": ["legal systems", "rights", "courts", "judicial reasoning"],
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "WORD_FORMATION"],
+      "prerequisites": [],
+      "tags": ["vocabulary", "law", "justice"],
+      "subtopics": ["legal systems", "rights and duties", "courts and rulings"],
+      "examples": [
+        {"sentence": "The court overturned the previous ruling.", "note": "judicial decision"},
+        {"sentence": "The legislation was challenged on constitutional grounds.", "note": "legal challenge"}
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "POLITICS_AND_GOVERNANCE_C2",
+      "name": "Politics and Governance",
+      "description": "Advanced vocabulary for institutions, policy-making, diplomacy and political analysis.",
+      "category": "VOCABULARY",
+      "difficulty": 5,
+      "focus": ["institutions", "policy-making", "diplomacy", "political analysis"],
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "WORD_FORMATION"],
+      "prerequisites": [],
+      "tags": ["vocabulary", "politics", "governance"],
+      "subtopics": ["institutions", "policy process", "international relations"],
+      "examples": [
+        {"sentence": "The reforms were implemented without broad consultation.", "note": "policy process"},
+        {"sentence": "Diplomatic channels remained open despite the dispute.", "note": "diplomacy"}
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "LITERATURE_AND_CRITICISM",
+      "name": "Literature and Criticism",
+      "description": "Vocabulary for literary analysis, narrative technique and critical evaluation.",
+      "category": "VOCABULARY",
+      "difficulty": 5,
+      "focus": ["literary devices", "narrative technique", "criticism", "interpretation"],
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "WORD_FORMATION"],
+      "prerequisites": [],
+      "tags": ["vocabulary", "literature", "criticism"],
+      "subtopics": ["narrative technique", "literary devices", "critical evaluation"],
+      "examples": [
+        {"sentence": "The narrator's unreliability undermines the account.", "note": "narrative technique"},
+        {"sentence": "The imagery reinforces the novel's central ambiguity.", "note": "critical analysis"}
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "ECONOMICS_AND_GLOBALISATION",
+      "name": "Economics and Globalisation",
+      "description": "Advanced vocabulary for macroeconomic policy, trade and global interdependence.",
+      "category": "VOCABULARY",
+      "difficulty": 5,
+      "focus": ["macroeconomics", "trade", "globalisation", "economic policy"],
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "WORD_FORMATION"],
+      "prerequisites": [],
+      "tags": ["vocabulary", "economics", "globalisation"],
+      "subtopics": ["macroeconomic policy", "trade", "global supply chains"],
+      "examples": [
+        {"sentence": "Inflation eroded household purchasing power.", "note": "macroeconomics"},
+        {"sentence": "Supply chains became increasingly interdependent.", "note": "globalisation"}
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "ACADEMIC_DISCOURSE_C2",
+      "name": "Academic Discourse",
+      "description": "Vocabulary for argumentation, evidence, qualification and critique in academic prose.",
+      "category": "VOCABULARY",
+      "difficulty": 5,
+      "focus": ["argumentation", "evidence", "qualification", "critique"],
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "WORD_FORMATION"],
+      "prerequisites": [],
+      "tags": ["vocabulary", "academic", "discourse"],
+      "subtopics": ["claim and evidence", "qualification", "counter-argument"],
+      "examples": [
+        {"sentence": "The evidence is suggestive rather than conclusive.", "note": "hedged evaluation"},
+        {"sentence": "The author concedes that the sample was limited.", "note": "concession in argument"}
+      ],
+      "version": "1.0"
+    }
+  ]
+}

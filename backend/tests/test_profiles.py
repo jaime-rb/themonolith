@@ -153,9 +153,15 @@ def test_delete_profile_removes_its_data(
 
 
 def test_archive_hides_profile_from_picker(client: TestClient):
+    original = client.get("/api/profiles/me").json()["profile"]
     profile = create_profile(client, "Archivable")
+    assert client.get("/api/profiles/me").json()["profile"]["id"] == profile["id"]
+
+    # Archiving the active profile clears the cookie: the learner must pick again.
     archived = client.patch(f"/api/profiles/{profile['id']}", json={"archived": True})
     assert archived.status_code == 200
+    assert client.get("/api/profiles/me").json()["profile"] is None
+
     visible = {item["id"] for item in client.get("/api/profiles").json()}
     assert profile["id"] not in visible
     everything = {
@@ -166,6 +172,9 @@ def test_archive_hides_profile_from_picker(client: TestClient):
     restored = client.patch(f"/api/profiles/{profile['id']}", json={"archived": False})
     assert restored.status_code == 200
     assert restored.json()["archived_at"] is None
+
+    # Leave the shared client on the profile the other tests expect.
+    assert client.post(f"/api/profiles/{original['id']}/select").status_code == 200
 
 
 def test_tampered_cookie_is_rejected(fresh_client: TestClient):

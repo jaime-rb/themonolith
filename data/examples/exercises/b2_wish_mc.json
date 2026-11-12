@@ -1,0 +1,50 @@
+{
+  "id": "curated-b2-wish-001",
+  "title": "Wishes and regrets",
+  "level": "B2",
+  "skill": "USE_OF_ENGLISH",
+  "exercise_type": "MULTIPLE_CHOICE",
+  "part": 1,
+  "difficulty": 3,
+  "instructions": "Choose the option that completes each sentence correctly.",
+  "context": null,
+  "topics": ["WISH_AND_IF_ONLY"],
+  "items": [
+    {
+      "prompt": "I wish I ___ more time to prepare.",
+      "options": ["had", "have", "will have", "would have"],
+      "answer": "had",
+      "explanation": "A present wish about an unreal situation uses wish + past simple: I wish I had."
+    },
+    {
+      "prompt": "If only I ___ that email before sending it.",
+      "options": ["had checked", "checked", "have checked", "would check"],
+      "answer": "had checked",
+      "explanation": "A regret about the past uses if only + past perfect."
+    },
+    {
+      "prompt": "She wishes she ___ so rude at the meeting.",
+      "options": ["hadn't been", "wasn't", "isn't", "wouldn't be"],
+      "answer": "hadn't been",
+      "explanation": "The regret refers to a past event, so the past perfect is required."
+    },
+    {
+      "prompt": "I wish he ___ making that noise.",
+      "options": ["would stop", "stops", "stopped", "will stop"],
+      "answer": "would stop",
+      "explanation": "To express annoyance about someone's behaviour we use wish + would + infinitive."
+    },
+    {
+      "prompt": "I'd rather you ___ tell anyone about this.",
+      "options": ["didn't", "don't", "won't", "haven't"],
+      "answer": "didn't",
+      "explanation": "Would rather + subject takes the past simple for a present preference."
+    },
+    {
+      "prompt": "If only it ___ raining, we could go out.",
+      "options": ["would stop", "stops", "stopped", "has stopped"],
+      "answer": "would stop",
+      "explanation": "If only + would expresses a wish for a situation to change."
+    }
+  ]
+}

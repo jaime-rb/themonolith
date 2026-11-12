@@ -1,5 +1,108 @@
 {
   "level": "B2",
   "version": "1.0",
-  "topics": []
+  "topics": [
+    {
+      "id": "WISH_AND_IF_ONLY",
+      "name": "Wish and If Only",
+      "description": "Wishes, regrets and hypothetical preferences with wish, if only and would rather.",
+      "category": "GRAMMAR",
+      "difficulty": 3,
+      "focus": ["wish + past simple", "wish + past perfect", "if only", "would rather"],
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "KEY_WORD_TRANSFORMATION"],
+      "prerequisites": ["CONDITIONALS", "PAST_TENSES"],
+      "tags": ["grammar", "hypothetical", "regrets"],
+      "subtopics": ["present wishes", "past regrets", "would rather"],
+      "examples": [
+        {"sentence": "I wish I had more free time.", "note": "present wish"},
+        {"sentence": "If only I hadn't said that.", "note": "past regret"}
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "CAUSATIVE_HAVE_GET",
+      "name": "Causative Have and Get",
+      "description": "Structures with have and get something done, plus get someone to do something.",
+      "category": "GRAMMAR",
+      "difficulty": 3,
+      "focus": ["have something done", "get something done", "get someone to do", "past and future forms"],
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "KEY_WORD_TRANSFORMATION"],
+      "prerequisites": ["PASSIVE_VOICE", "GERUNDS_AND_INFINITIVES"],
+      "tags": ["grammar", "causative", "passive"],
+      "subtopics": ["have something done", "get something done", "get someone to do"],
+      "examples": [
+        {"sentence": "We had the roof repaired last month.", "note": "have something done"},
+        {"sentence": "She got her brother to help.", "note": "get someone to do"}
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "NOUN_CLAUSES_AND_REPORTING",
+      "name": "Noun Clauses and Reporting",
+      "description": "That-clauses and wh-clauses as subjects and objects, and reporting structures with it.",
+      "category": "GRAMMAR",
+      "difficulty": 3,
+      "focus": ["that-clauses", "wh-clauses", "reporting verbs", "it + adjective + clause"],
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "KEY_WORD_TRANSFORMATION"],
+      "prerequisites": ["REPORTED_SPEECH", "WORD_ORDER"],
+      "tags": ["grammar", "clauses", "reporting"],
+      "subtopics": ["that-clauses", "wh-clauses", "reporting verbs"],
+      "examples": [
+        {"sentence": "It is clear that the plan will fail.", "note": "it + adjective + that-clause"},
+        {"sentence": "I don't know whether she will come.", "note": "wh-clause as object"}
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "PARTICIPLE_CLAUSES_B2",
+      "name": "Basic Participle Clauses",
+      "description": "Present and past participle clauses expressing reason, time and result in narratives and reports.",
+      "category": "GRAMMAR",
+      "difficulty": 3,
+      "focus": ["-ing clauses", "past participle clauses", "reduced relatives", "common errors"],
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "KEY_WORD_TRANSFORMATION"],
+      "prerequisites": ["RELATIVE_CLAUSES", "CONJUNCTIONS_AND_LINKERS"],
+      "tags": ["grammar", "clauses", "participles"],
+      "subtopics": ["reason clauses", "time clauses", "reduced relatives"],
+      "examples": [
+        {"sentence": "Walking home, I noticed a strange car.", "note": "-ing clause of time"},
+        {"sentence": "Written in 1920, the novel is still relevant.", "note": "past participle clause"}
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "ADVANCED_MODAL_DEDUCTION_B2",
+      "name": "Modal Deduction",
+      "description": "Deduction and speculation about the present and the past with must, might, could and can't.",
+      "category": "GRAMMAR",
+      "difficulty": 3,
+      "focus": ["must be", "might be", "can't be", "modal + have + participle"],
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "KEY_WORD_TRANSFORMATION"],
+      "prerequisites": ["MODAL_VERBS"],
+      "tags": ["grammar", "modals", "deduction"],
+      "subtopics": ["present deduction", "past deduction", "probability"],
+      "examples": [
+        {"sentence": "She must be exhausted after that journey.", "note": "strong present deduction"},
+        {"sentence": "He can't have finished already.", "note": "negative past deduction"}
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "PASSIVE_REPORTING_B2",
+      "name": "Reporting Passives",
+      "description": "Impersonal reporting structures such as it is said that and the film is believed to be.",
+      "category": "GRAMMAR",
+      "difficulty": 3,
+      "focus": ["it is said that", "subject + passive + to-infinitive", "perfect infinitives", "news register"],
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "KEY_WORD_TRANSFORMATION"],
+      "prerequisites": ["PASSIVE_VOICE", "NOUN_CLAUSES_AND_REPORTING"],
+      "tags": ["grammar", "passive", "register"],
+      "subtopics": ["it is said that", "is believed to be", "is thought to have"],
+      "examples": [
+        {"sentence": "It is said that the company is losing money.", "note": "it + passive + that-clause"},
+        {"sentence": "The company is said to be losing money.", "note": "subject + passive + to-infinitive"}
+      ],
+      "version": "1.0"
+    }
+  ]
 }

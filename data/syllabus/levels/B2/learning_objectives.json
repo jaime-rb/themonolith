@@ -1,0 +1,76 @@
+{
+  "level": "B2",
+  "version": "1.0",
+  "objectives": [
+    {
+      "id": "B2-LO-01",
+      "statement": "Use third and mixed conditionals, plus wish and if only, to discuss unreal situations.",
+      "skill": "USE_OF_ENGLISH",
+      "topics": ["CONDITIONALS", "WISH_AND_IF_ONLY"],
+      "success_criteria": "Selects the correct verb forms in hypothetical present and past statements."
+    },
+    {
+      "id": "B2-LO-02",
+      "statement": "Use causative structures to describe services and delegated actions.",
+      "skill": "USE_OF_ENGLISH",
+      "topics": ["CAUSATIVE_HAVE_GET"],
+      "success_criteria": "Forms have/get something done and get someone to do correctly."
+    },
+    {
+      "id": "B2-LO-03",
+      "statement": "Report information with impersonal passive structures typical of news.",
+      "skill": "USE_OF_ENGLISH",
+      "topics": ["PASSIVE_REPORTING_B2", "NOUN_CLAUSES_AND_REPORTING"],
+      "success_criteria": "Transforms active reporting into it is said that and subject + passive + infinitive."
+    },
+    {
+      "id": "B2-LO-04",
+      "statement": "Form derived words accurately in B2 First word formation tasks.",
+      "skill": "USE_OF_ENGLISH",
+      "topics": ["WORD_FORMATION"],
+      "success_criteria": "Applies common prefixes and suffixes to match the required word class."
+    },
+    {
+      "id": "B2-LO-05",
+      "statement": "Choose accurate collocations and dependent prepositions in formal and semi-formal texts.",
+      "skill": "USE_OF_ENGLISH",
+      "topics": ["COLLOCATIONS", "DEPENDENT_PREPOSITIONS"],
+      "success_criteria": "Selects the conventional word partnership in multiple-choice cloze items."
+    },
+    {
+      "id": "B2-LO-06",
+      "statement": "Link ideas with contrast, concession, reason and result in extended writing.",
+      "skill": "WRITING",
+      "topics": ["CONJUNCTIONS_AND_LINKERS", "DISCOURSE_MARKERS"],
+      "success_criteria": "Uses linkers that match the logical relationship and the register."
+    },
+    {
+      "id": "B2-LO-07",
+      "statement": "Express deduction and speculation about present and past events.",
+      "skill": "USE_OF_ENGLISH",
+      "topics": ["ADVANCED_MODAL_DEDUCTION_B2", "MODAL_VERBS"],
+      "success_criteria": "Distinguishes must, might, could and can't in present and perfect forms."
+    },
+    {
+      "id": "B2-LO-08",
+      "statement": "Write a B2 First essay with a clear position and supporting arguments.",
+      "skill": "WRITING",
+      "topics": ["DISCOURSE_MARKERS", "EDUCATION_AND_TRAINING", "WORK_AND_CAREERS_B2"],
+      "success_criteria": "Organises ideas into paragraphs with a clear introduction and conclusion."
+    },
+    {
+      "id": "B2-LO-09",
+      "statement": "Understand the main ideas and detail in B2 texts about work, cities and the environment.",
+      "skill": "READING",
+      "topics": ["WORK_AND_CAREERS_B2", "CITIES_AND_TRANSPORT", "ENVIRONMENT_B2"],
+      "success_criteria": "Identifies writer purpose and distinguishes main ideas from examples."
+    },
+    {
+      "id": "B2-LO-10",
+      "statement": "Use precise vocabulary for health, media and technology in context.",
+      "skill": "READING",
+      "topics": ["HEALTH_AND_MEDICINE_B2", "MEDIA_AND_TECHNOLOGY_B2"],
+      "success_criteria": "Chooses topic vocabulary that fits meaning and collocation."
+    }
+  ]
+}

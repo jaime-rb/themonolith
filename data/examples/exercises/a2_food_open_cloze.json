@@ -1,0 +1,39 @@
+{
+  "id": "curated-a2-food-001",
+  "title": "Food and drink vocabulary",
+  "level": "A2",
+  "skill": "READING",
+  "exercise_type": "OPEN_CLOZE",
+  "part": 5,
+  "difficulty": 1,
+  "instructions": "Complete each gap with one word.",
+  "context": "At the café",
+  "topics": ["FOOD_AND_DRINK"],
+  "items": [
+    {
+      "prompt": "I'd like a ___ of water, please.",
+      "answers": ["glass", "bottle"],
+      "explanation": "We say a glass of water or a bottle of water."
+    },
+    {
+      "prompt": "We have breakfast, lunch and ___.",
+      "answers": ["dinner"],
+      "explanation": "The three main meals are breakfast, lunch and dinner."
+    },
+    {
+      "prompt": "Can I have a ___ of bread, please?",
+      "answers": ["piece", "slice"],
+      "explanation": "A piece of bread or a slice of bread are both correct partitives."
+    },
+    {
+      "prompt": "I don't eat meat. I'm a ___.",
+      "answers": ["vegetarian"],
+      "explanation": "A person who does not eat meat is a vegetarian."
+    },
+    {
+      "prompt": "The food was delicious, so we asked for the ___.",
+      "answers": ["bill", "check"],
+      "explanation": "In a restaurant you ask for the bill (or the check in American English)."
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "curated-b2-reporting-passive-001",
+  "title": "Reporting passives in the news",
+  "level": "B2",
+  "skill": "USE_OF_ENGLISH",
+  "exercise_type": "OPEN_CLOZE",
+  "part": 2,
+  "difficulty": 3,
+  "instructions": "Think of the word which best fits each gap. Use only one word.",
+  "context": "News reporting",
+  "topics": ["PASSIVE_REPORTING_B2", "NOUN_CLAUSES_AND_REPORTING"],
+  "items": [
+    {
+      "prompt": "It is ___ that the company will close two factories.",
+      "answers": ["said", "reported", "believed"],
+      "explanation": "Impersonal reporting uses it + passive: it is said/reported/believed that."
+    },
+    {
+      "prompt": "The minister is believed ___ have resigned.",
+      "answers": ["to"],
+      "explanation": "The structure is subject + passive + to-infinitive: is believed to have resigned."
+    },
+    {
+      "prompt": "The building is thought ___ have been damaged by the storm.",
+      "answers": ["to"],
+      "explanation": "Reporting passives take a to-infinitive, including perfect infinitives: to have been damaged."
+    },
+    {
+      "prompt": "It ___ reported that the talks had failed.",
+      "answers": ["was"],
+      "explanation": "The past passive is needed: it was reported that."
+    },
+    {
+      "prompt": "The results are said to ___ worse than expected.",
+      "answers": ["be"],
+      "explanation": "After to we need the base form: to be worse."
+    },
+    {
+      "prompt": "She is understood ___ be recovering well.",
+      "answers": ["to"],
+      "explanation": "Is understood to be is another reporting passive with a to-infinitive."
+    }
+  ]
+}

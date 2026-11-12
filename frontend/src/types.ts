@@ -60,6 +60,7 @@ export interface Exercise {
   context: string | null;
   difficulty: number;
   topics: string[];
+  objectives: string[];
   status: string;
   source: string;
   provider: string;
@@ -217,6 +218,26 @@ export interface StudySession {
   target_exam: string | null;
   started_at: string | null;
   finished_at: string | null;
+  plan: PlanStep[];
+  summary: { size: number; reasons: Record<string, number>; created_at: string } | null;
+}
+
+export interface PlanStep {
+  position: number;
+  topic_id: string;
+  topic_name: string;
+  category: string;
+  exercise_type: string;
+  reason: string;
+  mastery: number;
+  attempts: number;
+}
+
+export interface ExamOption {
+  id: string;
+  level: string;
+  name: string;
+  version: string;
 }
 
 export interface Health {

@@ -7,9 +7,10 @@ import { useAsync } from "../../hooks/useAsync";
 import { api } from "../../services/api";
 
 export function SettingsPage() {
-  const { level, levels } = useLevel();
-  const { profile, profiles, clearSelection } = useProfile();
+  const { level, levels, setLevel } = useLevel();
+  const { profile, profiles, update, clearSelection } = useProfile();
   const healthState = useAsync(() => api.health(), []);
+  const examState = useAsync(() => api.examOptions(), []);
   const [importing, setImporting] = useState(false);
   const [report, setReport] = useState<Record<string, unknown> | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
@@ -60,6 +61,49 @@ export function SettingsPage() {
             <dd>{profile?.preferred_level ?? level}</dd>
           </div>
         </dl>
+
+        {profile && (
+          <div className="filters filters--compact">
+            <label className="field">
+              <span>Practice level</span>
+              <select
+                value={profile.preferred_level ?? level}
+                onChange={(event) => {
+                  const next = event.target.value;
+                  setLevel(next);
+                  void update(profile.id, { preferred_level: next });
+                }}
+              >
+                {levels.map((entry) => (
+                  <option key={entry.code} value={entry.code}>
+                    {entry.code} · {entry.exam_name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              <span>Exam goal</span>
+              <select
+                value={profile.target_exam ?? ""}
+                onChange={(event) =>
+                  void update(profile.id, { target_exam: event.target.value || null })
+                }
+              >
+                <option value="">No specific exam</option>
+                {(examState.data ?? []).map((exam) => (
+                  <option key={exam.id} value={exam.id}>
+                    {exam.level} · {exam.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        )}
+
+        <p className="muted">
+          Practice level sets the difficulty of the content. Exam goal sets what you are preparing
+          for; both are independent, so you can practise B2 grammar while aiming at C1 Advanced.
+        </p>
         <div className="button-row">
           <Link to="/profiles" className="button button--small">
             Switch, rename or delete

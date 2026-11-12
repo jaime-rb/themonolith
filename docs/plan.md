@@ -779,22 +779,27 @@ periodo anterior.
 
 Tareas:
 
-- [ ] Incorporar catálogos A2, B1, B2, C1 y C2 completos.
+- [x] Incorporar catálogos A2, B1, B2, C1 y C2 completos.
 - [x] Crear requisitos por nivel.
 - [x] Modelar conceptos compartidos.
 - [x] Incorporar subtemas y prerrequisitos.
-- [ ] Crear selector de nivel y objetivo de examen.
+- [x] Crear selector de nivel y objetivo de examen.
 - [x] Implementar dominio estimado por tema.
 - [x] Implementar repetición espaciada.
-- [ ] Crear sesiones adaptativas de varios ejercicios.
+- [x] Crear sesiones adaptativas de varios ejercicios.
 - [x] Crear recomendaciones personalizadas.
 - [x] Permitir entrenamiento libre por tema.
-- [ ] Persistir objetivos de aprendizaje y vincularlos a ejercicios.
+- [x] Persistir objetivos de aprendizaje y vincularlos a ejercicios.
 - [ ] Implementar estadísticas completas (§20): destrezas, temas, dificultad,
       retención y exportación.
 
 **Criterio de finalización:** el usuario puede cambiar de nivel sin cambiar de
 aplicación ni perder su historial.
+
+**Estado:** completado. 87 temas, 5 estructuras de examen, 50 objetivos
+persistidos, sesiones adaptativas con plan almacenado y selector de nivel y
+objetivo independientes. Las estadísticas de §20 están implementadas salvo la
+exportación. Véase `docs/adaptive-sessions.md`.
 
 ### Fase 3. Writing
 

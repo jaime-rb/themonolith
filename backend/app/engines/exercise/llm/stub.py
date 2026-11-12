@@ -50,6 +50,22 @@ def bank_coverage(examples_dir: Path, level: str | None = None) -> dict[str, dic
     return coverage
 
 
+def bank_index(examples_dir: Path, level: str) -> dict[str, list[dict[str, str]]]:
+    """Return {topic_id: [{id, exercise_type}]} so sessions can avoid repeats."""
+
+    index: dict[str, list[dict[str, str]]] = {}
+    for exercise in load_bank(examples_dir):
+        if exercise.get("level") != level:
+            continue
+        entry = {
+            "id": str(exercise.get("id", "")),
+            "exercise_type": str(exercise.get("exercise_type", "MULTIPLE_CHOICE")),
+        }
+        for topic_id in exercise.get("topics", []):
+            index.setdefault(str(topic_id), []).append(entry)
+    return index
+
+
 def _shuffle_options(exercise: dict[str, Any], rng: random.Random) -> None:
     for item in exercise.get("items", []):
         options = item.get("options")

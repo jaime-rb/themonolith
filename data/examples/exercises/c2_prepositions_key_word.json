@@ -1,0 +1,50 @@
+{
+  "id": "curated-c2-prepositions-001",
+  "title": "Complex prepositions in formal prose",
+  "level": "C2",
+  "skill": "USE_OF_ENGLISH",
+  "exercise_type": "KEY_WORD_TRANSFORMATION",
+  "part": 4,
+  "difficulty": 5,
+  "instructions": "Complete the second sentence so that it has a similar meaning to the first. Use the word given in capitals and do not change it.",
+  "context": null,
+  "topics": ["COMPLEX_PREPOSITIONAL_PHRASES"],
+  "items": [
+    {
+      "prompt": "The proposal was rejected because it was too expensive.\nGROUNDS\nThe proposal was rejected ___ it was too expensive.",
+      "key_word": "GROUNDS",
+      "answers": ["on the grounds that"],
+      "explanation": "On the grounds that introduces a stated reason in formal register."
+    },
+    {
+      "prompt": "Costs were reduced by automating the process.\nMEANS\nCosts were reduced ___ automating the process.",
+      "key_word": "MEANS",
+      "answers": ["by means of"],
+      "explanation": "By means of introduces the method used."
+    },
+    {
+      "prompt": "I am writing to represent the residents' association.\nBEHALF\nI am writing ___ the residents' association.",
+      "key_word": "BEHALF",
+      "answers": ["on behalf of"],
+      "explanation": "On behalf of means as the representative of."
+    },
+    {
+      "prompt": "The scheme was criticised regarding its cost.\nREGARD\nThe scheme was criticised ___ its cost.",
+      "key_word": "REGARD",
+      "answers": ["with regard to"],
+      "explanation": "With regard to introduces the topic being discussed."
+    },
+    {
+      "prompt": "The contract cannot be changed under any circumstances.\nNO\nThe contract cannot be changed ___ circumstances.",
+      "key_word": "NO",
+      "answers": ["under no"],
+      "explanation": "Under no circumstances is a fixed negative phrase; the meaning is preserved."
+    },
+    {
+      "prompt": "The delay was caused by a shortage of staff.\nACCOUNT\nThe delay was ___ a shortage of staff.",
+      "key_word": "ACCOUNT",
+      "answers": ["on account of"],
+      "explanation": "On account of means because of."
+    }
+  ]
+}

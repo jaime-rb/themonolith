@@ -25,6 +25,7 @@ from app.engines.exercise.llm.base import (
 from app.engines.exercise.llm.prompts import build_prompt
 from app.engines.exercise.validator import ValidationResult, validate_exercise
 from app.models import AnswerKey, ExamType, Exercise, ExerciseItem, Topic
+from app.services.objectives import objectives_for_topics
 
 
 class InvalidGenerationRequest(Exception):
@@ -159,6 +160,7 @@ class ExerciseGenerator:
     ) -> Exercise:
         exam = self.db.scalar(select(ExamType).where(ExamType.level_code == request.level))
         exercise_type = str(payload.get("exercise_type", request.exercise_type))
+        topic_ids = [str(topic_id) for topic_id in payload.get("topics", [])]
         exercise = Exercise(
             id=_new_id(),
             level_code=request.level,
@@ -170,7 +172,8 @@ class ExerciseGenerator:
             instructions=str(payload.get("instructions", "")),
             context=payload.get("context"),
             difficulty=int(payload.get("difficulty", request.difficulty or 2)),
-            topic_ids=[str(topic_id) for topic_id in payload.get("topics", [])],
+            topic_ids=topic_ids,
+            objective_ids=objectives_for_topics(self.db, request.level, topic_ids),
             status="VALIDATED" if validation.valid else "REJECTED",
             source="CURATED" if provider_name == "stub" else "LLM",
             provider=provider_name,

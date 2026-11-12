@@ -68,3 +68,23 @@ class TopicRelation(Base):
 
     topic: Mapped[Topic] = relationship(foreign_keys=[topic_id])
     related_topic: Mapped[Topic] = relationship(foreign_keys=[related_topic_id])
+
+
+class LearningObjective(Base, TimestampMixin):
+    """A level objective imported from ``learning_objectives.json``.
+
+    Objectives give exercises a stable pedagogical target beyond the topic
+    list, and let the analytics and recommendations group performance the way
+    the syllabus defines it.
+    """
+
+    __tablename__ = "learning_objectives"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    level_code: Mapped[str] = mapped_column(ForeignKey("levels.code"), nullable=False, index=True)
+    statement: Mapped[str] = mapped_column(Text, nullable=False)
+    skill: Mapped[str] = mapped_column(String(30), nullable=False, default="USE_OF_ENGLISH")
+    topic_ids: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    success_criteria: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    version: Mapped[str] = mapped_column(String(20), nullable=False, default="1.0")
+    active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, index=True)

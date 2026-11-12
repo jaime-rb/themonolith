@@ -1,0 +1,181 @@
+{
+  "level": "C2",
+  "exam_type_id": "C2_PROFICIENCY",
+  "name": "C2 Proficiency",
+  "version": "2013",
+  "status": "pilot",
+  "scale": "Cambridge English Scale 200-230",
+  "total_duration_minutes": 236,
+  "notes": [
+    "Structure used for practice and mock exams. Verify against the current official handbook before exam day.",
+    "Reading and Use of English are taken as one paper with seven parts.",
+    "Writing and Speaking are assessed against the Cambridge C2 criteria."
+  ],
+  "sections": [
+    {
+      "skill": "USE_OF_ENGLISH",
+      "name": "Reading and Use of English",
+      "duration_minutes": 90,
+      "parts": [
+        {
+          "part": 1,
+          "name": "Multiple-choice cloze",
+          "task_type": "MULTIPLE_CHOICE",
+          "item_count": 8,
+          "exercise_types": ["MULTIPLE_CHOICE"],
+          "instructions": "Read the text and decide which answer best fits each gap."
+        },
+        {
+          "part": 2,
+          "name": "Open cloze",
+          "task_type": "OPEN_CLOZE",
+          "item_count": 8,
+          "exercise_types": ["OPEN_CLOZE"],
+          "instructions": "Think of the word which best fits each gap. Use only one word."
+        },
+        {
+          "part": 3,
+          "name": "Word formation",
+          "task_type": "WORD_FORMATION",
+          "item_count": 8,
+          "exercise_types": ["WORD_FORMATION"],
+          "instructions": "Use the word given in capitals to form a word that fits each gap."
+        },
+        {
+          "part": 4,
+          "name": "Key word transformations",
+          "task_type": "KEY_WORD_TRANSFORMATION",
+          "item_count": 6,
+          "exercise_types": ["KEY_WORD_TRANSFORMATION"],
+          "instructions": "Complete the second sentence so that it has a similar meaning to the first, using the word given."
+        },
+        {
+          "part": 5,
+          "name": "Multiple choice",
+          "task_type": "MULTIPLE_CHOICE",
+          "item_count": 6,
+          "exercise_types": ["MULTIPLE_CHOICE"],
+          "instructions": "Read the text and choose the correct answer."
+        },
+        {
+          "part": 6,
+          "name": "Gapped text",
+          "task_type": "GAPPED_TEXT",
+          "item_count": 7,
+          "exercise_types": ["GAPPED_TEXT"],
+          "instructions": "Seven paragraphs have been removed. Choose the paragraph that fits each gap."
+        },
+        {
+          "part": 7,
+          "name": "Multiple matching",
+          "task_type": "MATCHING",
+          "item_count": 10,
+          "exercise_types": ["MATCHING"],
+          "instructions": "Match each question to the correct section of the text."
+        }
+      ]
+    },
+    {
+      "skill": "WRITING",
+      "name": "Writing",
+      "duration_minutes": 90,
+      "assessment": {
+        "criteria": ["Content", "Communicative Achievement", "Organisation", "Language"]
+      },
+      "parts": [
+        {
+          "part": 1,
+          "name": "Essay",
+          "task_type": "WRITING_TASK",
+          "item_count": 1,
+          "word_limit": {"min": 240, "max": 280},
+          "instructions": "Write an essay summarising and evaluating the key ideas from two texts. Write 240-280 words."
+        },
+        {
+          "part": 2,
+          "name": "Choice of task",
+          "task_type": "WRITING_TASK",
+          "item_count": 1,
+          "word_limit": {"min": 280, "max": 320},
+          "instructions": "Write an article, review, report or letter. Write 280-320 words."
+        }
+      ]
+    },
+    {
+      "skill": "LISTENING",
+      "name": "Listening",
+      "duration_minutes": 40,
+      "parts": [
+        {
+          "part": 1,
+          "name": "Multiple choice",
+          "task_type": "MULTIPLE_CHOICE",
+          "item_count": 6,
+          "exercise_types": ["MULTIPLE_CHOICE"],
+          "instructions": "Listen to the extracts and choose the correct answer."
+        },
+        {
+          "part": 2,
+          "name": "Sentence completion",
+          "task_type": "OPEN_CLOZE",
+          "item_count": 9,
+          "exercise_types": ["OPEN_CLOZE"],
+          "instructions": "Complete the sentences with one or two words."
+        },
+        {
+          "part": 3,
+          "name": "Multiple choice",
+          "task_type": "MULTIPLE_CHOICE",
+          "item_count": 5,
+          "exercise_types": ["MULTIPLE_CHOICE"],
+          "instructions": "Listen and choose the correct answer."
+        },
+        {
+          "part": 4,
+          "name": "Multiple matching",
+          "task_type": "MATCHING",
+          "item_count": 10,
+          "exercise_types": ["MATCHING"],
+          "instructions": "Match each statement to the correct speaker."
+        }
+      ]
+    },
+    {
+      "skill": "SPEAKING",
+      "name": "Speaking",
+      "duration_minutes": 16,
+      "assessment": {
+        "criteria": [
+          "Grammatical Resource",
+          "Lexical Resource",
+          "Discourse Management",
+          "Pronunciation",
+          "Interactive Communication"
+        ]
+      },
+      "parts": [
+        {
+          "part": 1,
+          "name": "Interview",
+          "task_type": "SPEAKING_TASK",
+          "duration_minutes": 2,
+          "instructions": "Answer questions about yourself, your work and your interests."
+        },
+        {
+          "part": 2,
+          "name": "Long turn",
+          "task_type": "SPEAKING_TASK",
+          "duration_minutes": 6,
+          "instructions": "Compare two photographs, comment on the question and respond to your partner."
+        },
+        {
+          "part": 3,
+          "name": "Collaborative task",
+          "task_type": "SPEAKING_TASK",
+          "duration_minutes": 8,
+          "instructions": "Discuss the topic with your partner, develop the argument and reach a conclusion."
+        }
+      ]
+    }
+  ]
+}

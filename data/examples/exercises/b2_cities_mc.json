@@ -1,0 +1,50 @@
+{
+  "id": "curated-b2-cities-001",
+  "title": "Cities and transport collocations",
+  "level": "B2",
+  "skill": "USE_OF_ENGLISH",
+  "exercise_type": "MULTIPLE_CHOICE",
+  "part": 1,
+  "difficulty": 3,
+  "instructions": "Choose the option that forms the most natural collocation.",
+  "context": "Urban life",
+  "topics": ["CITIES_AND_TRANSPORT", "COLLOCATIONS"],
+  "items": [
+    {
+      "prompt": "The city has invested heavily in public ___.",
+      "options": ["transport", "traffic", "movement", "travel"],
+      "answer": "transport",
+      "explanation": "Public transport is the standard collocation for buses, trains and trams."
+    },
+    {
+      "prompt": "Traffic ___ is worst during the morning rush hour.",
+      "options": ["congestion", "crowd", "pressure", "block"],
+      "answer": "congestion",
+      "explanation": "Traffic congestion is the fixed expression for heavy traffic."
+    },
+    {
+      "prompt": "The council plans to ___ a new cycle lane.",
+      "options": ["build", "make", "do", "put"],
+      "answer": "build",
+      "explanation": "We build a cycle lane or a road; make and do do not collocate here."
+    },
+    {
+      "prompt": "Commuters often ___ the underground to avoid the traffic.",
+      "options": ["take", "use up", "get", "ride on"],
+      "answer": "take",
+      "explanation": "We take the underground, a bus or a train."
+    },
+    {
+      "prompt": "The new bridge will ___ the pressure on the city centre.",
+      "options": ["relieve", "release", "reduce down", "lower off"],
+      "answer": "relieve",
+      "explanation": "Relieve the pressure is the conventional collocation."
+    },
+    {
+      "prompt": "Residents complained about the ___ of noise from the motorway.",
+      "options": ["level", "quantity", "number", "size"],
+      "answer": "level",
+      "explanation": "The level of noise is the standard noun + of phrase."
+    }
+  ]
+}

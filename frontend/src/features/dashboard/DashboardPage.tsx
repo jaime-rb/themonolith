@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useLevel } from "../../context/LevelContext";
+import { useProfile } from "../../context/ProfileContext";
 import { useAsync } from "../../hooks/useAsync";
 import { api } from "../../services/api";
 import {
@@ -22,9 +23,13 @@ import {
 
 export function DashboardPage() {
   const { level, levels } = useLevel();
+  const { profile } = useProfile();
   const { data, loading, error, reload } = useAsync(() => api.dashboard(level), [level]);
 
   const examName = levels.find((entry) => entry.code === level)?.exam_name ?? level;
+  const goal = profile?.target_exam
+    ? profile.target_exam.replace(/_/g, " ").toLowerCase()
+    : null;
 
   if (loading && !data) return <Loading label="Loading your dashboard…" />;
   if (error && !data) return <ErrorPanel message={error} onRetry={reload} />;
@@ -36,10 +41,12 @@ export function DashboardPage() {
     <div className="stack">
       <PageHeader
         title="Your training dashboard"
-        subtitle={`Target preparation: ${examName} · practice level ${level}`}
+        subtitle={`Practice level ${level} (${examName})${
+          goal ? ` · preparing towards ${goal}` : " · no exam goal selected"
+        }`}
         actions={
-          <Link to="/practice" className="button">
-            Start a session
+          <Link to="/session" className="button">
+            Start adaptive session
           </Link>
         }
       />
@@ -59,11 +66,11 @@ export function DashboardPage() {
             your error bank and the next review date.
           </p>
           <div className="button-row">
-            <Link to="/practice" className="button">
-              Choose a topic
+            <Link to="/session" className="button">
+              Start an adaptive session
             </Link>
-            <Link to="/grammar-vocabulary" className="button button--secondary">
-              Browse the catalogue
+            <Link to="/practice" className="button button--secondary">
+              Choose a single topic
             </Link>
           </div>
         </section>

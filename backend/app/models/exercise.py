@@ -28,6 +28,7 @@ class Exercise(Base, TimestampMixin):
     difficulty: Mapped[int] = mapped_column(Integer, nullable=False, default=2)
 
     topic_ids: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    objective_ids: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
 
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="VALIDATED", index=True)
     source: Mapped[str] = mapped_column(String(30), nullable=False, default="CURATED")

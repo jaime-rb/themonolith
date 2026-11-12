@@ -27,6 +27,7 @@ def serialize_exercise(exercise: Exercise) -> dict[str, Any]:
         "context": exercise.context,
         "difficulty": exercise.difficulty,
         "topics": list(exercise.topic_ids or []),
+        "objectives": list(exercise.objective_ids or []),
         "status": exercise.status,
         "source": exercise.source,
         "provider": exercise.provider,
@@ -49,6 +50,7 @@ def serialize_exercise(exercise: Exercise) -> dict[str, Any]:
 
 
 def serialize_session(session: StudySession) -> dict[str, Any]:
+    meta = dict(session.meta or {})
     return {
         "id": session.id,
         "mode": session.mode,
@@ -56,6 +58,8 @@ def serialize_session(session: StudySession) -> dict[str, Any]:
         "target_exam": session.target_exam,
         "started_at": iso(session.started_at),
         "finished_at": iso(session.finished_at),
+        "plan": meta.get("plan", []),
+        "summary": meta.get("summary"),
     }
 
 

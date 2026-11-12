@@ -15,15 +15,18 @@ provider interface.
 
 ## Status
 
-- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 47 tests passing.
+- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 65 tests passing.
 - **Frontend:** React + TypeScript + Vite. Production build passing.
-- **Pilot levels:** B1 Preliminary and C1 Advanced.
-- **Content:** 51 catalogue topics, 35 prerequisite relations, 20 learning
-  objectives, 10 curated exercises, full B1 and C1 exam structures.
+- **Levels:** A2, B1, B2, C1 and C2 with catalogue, exam structure and
+  objectives.
+- **Content:** 87 catalogue topics, 58 prerequisite relations, 50 learning
+  objectives, 21 curated exercises, exam structures for all five levels.
 - **Profiles:** several local learners on one device, no password, strict data
   isolation.
 - **Statistics:** general and per exercise type, evolution and comparison with
   the previous period.
+- **Adaptive sessions:** multi-step plans built from reviews, weaknesses and new
+  content, with independent practice level and exam goal.
 
 Not yet implemented: Writing, Listening, Speaking, mock exams, authentication,
 PostgreSQL and PDF import. Their screens are present and labelled with the
@@ -84,23 +87,23 @@ API keys stay in the backend. They are never sent to the browser or committed.
 
 1. **Choose a profile** on first load. Profiles keep each learner's data
    separate and require only a name; there is no password.
-2. **Browse** the B1/C1 catalogue by level, category, search term and topic.
-3. **Start practice** on a topic. The generator selects the level focus,
-   produces a structured exercise, validates it and stores it before display.
-4. **Answer** multiple-choice, open cloze, word formation or key word
+2. **Set a practice level and an exam goal.** They are independent: you can
+   practise B2 content while preparing C1 Advanced.
+3. **Start an adaptive session** of 3–7 steps. The plan prioritises due
+   reviews, then weak topics, then new content, and never repeats the same
+   exercise in one session.
+4. **Browse** any level's catalogue by category, search term and topic.
+5. **Practise a single topic** with a generated, validated exercise.
+6. **Answer** multiple-choice, open cloze, word formation or key word
    transformation items. Drafts are saved in the browser.
-5. **Submit** and receive a deterministic score, the accepted answer and an
+7. **Submit** and receive a deterministic score, the accepted answer and an
    explanation for every item.
-6. **Review** the error bank, attempt history and mastery per topic.
-7. **Follow recommendations** that prioritise due reviews and weak topics
-   (filtered to content that can actually be generated with the current
-   provider).
-8. **Read your statistics**: totals, accuracy by exercise type, difficulty-
+8. **Review** the error bank, attempt history and mastery per topic.
+9. **Read your statistics**: totals, accuracy by exercise type, difficulty-
    adjusted performance, evolution with a moving average and comparison with
    the previous period.
-9. **Switch levels and profiles** without losing history. Practice level and
-   exam target are independent.
-10. **Re-import** the JSON catalogue from the Settings screen.
+10. **Switch levels and profiles** without losing history.
+11. **Re-import** the JSON catalogue from the Settings screen.
 
 ## Project layout
 
@@ -179,10 +182,10 @@ All endpoints are under `/api`.
 | GET | `/stats/compare` | Current vs previous period |
 | GET | `/levels` | Levels with topic counts |
 | GET | `/topics?level=&category=&q=` | Filtered catalogue |
-| GET | `/topics/{id}` | Topic detail, relations and progress |
-| GET | `/catalog/objectives/{level}` | Learning objectives |
+| GET | `/topics/{id}` | Topic detail, relations, objectives and progress |
+| GET | `/catalog/objectives/{level}` | Persisted learning objectives |
 | GET | `/catalog/coverage/{level}` | Topics with verified offline exercises |
-| GET | `/exams`, `/exams/{level}` | Exam structures |
+| GET | `/exams`, `/exams/options`, `/exams/{level}` | Exam structures and compact options |
 | POST | `/catalog/import` | Idempotent catalogue import |
 | POST | `/exercises/generate` | Generate and validate an exercise |
 | GET | `/exercises`, `/exercises/{id}` | Recent or single exercise (no answers) |
@@ -194,6 +197,7 @@ All endpoints are under `/api`.
 | GET | `/errors?...` | Error bank |
 | POST | `/errors/{id}/resolve` | Mark an error as resolved |
 | POST/GET | `/sessions...` | Study session lifecycle |
+| POST | `/sessions/adaptive` | Create a multi-step session with a stored plan |
 
 Interactive documentation: <http://127.0.0.1:8000/docs>.
 
@@ -236,7 +240,7 @@ until a real provider is configured.
 | 0 | Content model, data model, JSON schema, interface prototypes |
 | **1 (done)** | Reading & Use of English vertical slice for B1/C1 |
 | **1.5 (done)** | Local profiles without password, statistics and evolution |
-| 2 | Full A2–C2 catalogue, prerequisites, adaptive sessions |
+| **2 (done)** | Full A2–C2 catalogue, objectives, exam goal, adaptive sessions |
 | 3 | Writing editor and criteria-based feedback |
 | 4 | Listening audio and Speaking recording/transcription |
 | 5 | Timed mock exams and reports |
@@ -256,7 +260,8 @@ make build
 
 Backend tests cover normalisation, validation rules, the scheduler, the full
 practice cycle, generation fallback, idempotent catalogue import, profile
-isolation, cookie tampering, deletion cascade and the statistics calculations.
+isolation, cookie tampering, deletion cascade, the statistics calculations,
+multilevel coverage, adaptive planning and bank/catalogue consistency.
 
 ## Documentation
 
@@ -264,6 +269,7 @@ isolation, cookie tampering, deletion cascade and the statistics calculations.
   (§20) and local profiles without password (§21)
 - `docs/statistics.md` — metric definitions, formulae and known limitations
 - `docs/profiles.md` — local profiles, signed cookie and isolation rules
+- `docs/adaptive-sessions.md` — multilevel catalogue, objectives and session plans
 - `docs/catalog-format.md` — content files, overlays, validation and bank format
 - `docs/architecture.md` — engines, flows, data model and extension points
 - `docs/sprint-01-acceptance.md` — sprint checklist and verified acceptance

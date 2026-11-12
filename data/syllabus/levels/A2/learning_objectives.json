@@ -1,0 +1,76 @@
+{
+  "level": "A2",
+  "version": "1.0",
+  "objectives": [
+    {
+      "id": "A2-LO-01",
+      "statement": "Use the present simple and present continuous to describe routines and current activities.",
+      "skill": "USE_OF_ENGLISH",
+      "topics": ["PRESENT_TENSES", "ADVERBS_OF_FREQUENCY"],
+      "success_criteria": "Chooses the correct present form in short sentences about everyday life."
+    },
+    {
+      "id": "A2-LO-02",
+      "statement": "Talk about finished past events with the past simple.",
+      "skill": "USE_OF_ENGLISH",
+      "topics": ["PAST_TENSES"],
+      "success_criteria": "Uses regular and common irregular past forms correctly."
+    },
+    {
+      "id": "A2-LO-03",
+      "statement": "Describe future plans with going to and will.",
+      "skill": "USE_OF_ENGLISH",
+      "topics": ["FUTURE_FORMS"],
+      "success_criteria": "Distinguishes planned intentions from simple predictions."
+    },
+    {
+      "id": "A2-LO-04",
+      "statement": "Use articles, there is/there are and quantifiers accurately in simple descriptions.",
+      "skill": "USE_OF_ENGLISH",
+      "topics": ["ARTICLES_AND_DETERMINERS", "THERE_IS_THERE_ARE", "QUANTIFIERS"],
+      "success_criteria": "Completes short texts with a, an, the, some and any."
+    },
+    {
+      "id": "A2-LO-05",
+      "statement": "Compare people, places and objects with comparative and superlative forms.",
+      "skill": "USE_OF_ENGLISH",
+      "topics": ["COMPARATIVES_AND_SUPERLATIVES"],
+      "success_criteria": "Forms regular comparatives and superlatives and uses than and the."
+    },
+    {
+      "id": "A2-LO-06",
+      "statement": "Express obligation, prohibition and advice in rules and instructions.",
+      "skill": "USE_OF_ENGLISH",
+      "topics": ["OBLIGATION_AND_ADVICE_A2", "IMPERATIVES_AND_REQUESTS"],
+      "success_criteria": "Selects must, mustn't, should and imperatives correctly."
+    },
+    {
+      "id": "A2-LO-07",
+      "statement": "Use possessive forms and frequency adverbs with correct word order.",
+      "skill": "USE_OF_ENGLISH",
+      "topics": ["POSSESSIVES_A2", "ADVERBS_OF_FREQUENCY", "WORD_ORDER"],
+      "success_criteria": "Places adverbs correctly and forms possessive 's and pronouns."
+    },
+    {
+      "id": "A2-LO-08",
+      "statement": "Understand short notices, messages and descriptions in everyday contexts.",
+      "skill": "READING",
+      "topics": ["DAILY_ROUTINE", "HOME_AND_FURNITURE", "CLOTHES_AND_SHOPPING_A2"],
+      "success_criteria": "Identifies the main idea of short texts of two or three sentences."
+    },
+    {
+      "id": "A2-LO-09",
+      "statement": "Recognise and use everyday vocabulary for family, food, free time and weather.",
+      "skill": "READING",
+      "topics": ["FAMILY_AND_FRIENDS_A2", "FOOD_AND_DRINK", "FREE_TIME_AND_HOBBIES", "WEATHER_AND_SEASONS"],
+      "success_criteria": "Matches words to pictures and completes short gaps in familiar topics."
+    },
+    {
+      "id": "A2-LO-10",
+      "statement": "Complete A2 Key reading and writing tasks with simple, accurate sentences.",
+      "skill": "WRITING",
+      "topics": ["CONJUNCTIONS_AND_LINKERS", "PRESENT_TENSES", "PAST_TENSES"],
+      "success_criteria": "Links ideas with and, but, because and so in short messages."
+    }
+  ]
+}

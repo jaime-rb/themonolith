@@ -1,0 +1,76 @@
+{
+  "level": "C2",
+  "version": "1.0",
+  "objectives": [
+    {
+      "id": "C2-LO-01",
+      "statement": "Use the subjunctive and other formal structures accurately in argumentative prose.",
+      "skill": "USE_OF_ENGLISH",
+      "topics": ["SUBJUNCTIVE_AND_FORMAL_STRUCTURES"],
+      "success_criteria": "Applies mandative and formulaic subjunctive forms without register errors."
+    },
+    {
+      "id": "C2-LO-02",
+      "statement": "Emphasise information through fronting, clefting and inversion with stylistic control.",
+      "skill": "USE_OF_ENGLISH",
+      "topics": ["FRONTING_AND_EMPHASIS", "CLEFT_SENTENCES", "INVERSION"],
+      "success_criteria": "Chooses focus structures that fit the discourse purpose and tone."
+    },
+    {
+      "id": "C2-LO-03",
+      "statement": "Handle complex prepositions and prepositional phrases with precision.",
+      "skill": "USE_OF_ENGLISH",
+      "topics": ["COMPLEX_PREPOSITIONAL_PHRASES", "DEPENDENT_PREPOSITIONS"],
+      "success_criteria": "Selects multi-word prepositions that preserve the intended logical relation."
+    },
+    {
+      "id": "C2-LO-04",
+      "statement": "Produce complex derived forms and low-frequency vocabulary in word formation tasks.",
+      "skill": "USE_OF_ENGLISH",
+      "topics": ["WORD_FORMATION", "NOMINALISATION", "ACADEMIC_DISCOURSE_C2"],
+      "success_criteria": "Forms abstract nouns, adjectives and adverbs with correct affixation."
+    },
+    {
+      "id": "C2-LO-05",
+      "statement": "Sustain cohesion across extended discourse using ellipsis, substitution and reference.",
+      "skill": "WRITING",
+      "topics": ["ADVANCED_ELLIPSIS_AND_REFERENCE", "DISCOURSE_MARKERS"],
+      "success_criteria": "Avoids repetition while keeping antecedents unambiguous."
+    },
+    {
+      "id": "C2-LO-06",
+      "statement": "Evaluate and qualify academic claims with calibrated hedging.",
+      "skill": "WRITING",
+      "topics": ["HEDGING_AND_BOOSTING", "ACADEMIC_DISCOURSE_C2"],
+      "success_criteria": "Matches degrees of certainty to the strength of the evidence."
+    },
+    {
+      "id": "C2-LO-07",
+      "statement": "Analyse abstract topics in philosophy, law and politics with precise vocabulary.",
+      "skill": "READING",
+      "topics": ["PHILOSOPHY_AND_ETHICS", "LAW_AND_JUSTICE", "POLITICS_AND_GOVERNANCE_C2"],
+      "success_criteria": "Identifies the writer's position and the structure of the argument."
+    },
+    {
+      "id": "C2-LO-08",
+      "statement": "Interpret literary and critical texts with appropriate analytical vocabulary.",
+      "skill": "READING",
+      "topics": ["LITERATURE_AND_CRITICISM", "CULTURE_AND_ARTS"],
+      "success_criteria": "Distinguishes evidence from interpretation in a critical passage."
+    },
+    {
+      "id": "C2-LO-09",
+      "statement": "Discuss economic and global issues with register-appropriate precision.",
+      "skill": "READING",
+      "topics": ["ECONOMICS_AND_GLOBALISATION", "ECONOMY_AND_BUSINESS"],
+      "success_criteria": "Understands cause, consequence and qualification in complex economic texts."
+    },
+    {
+      "id": "C2-LO-10",
+      "statement": "Maintain a consistent advanced register across a C2 Proficiency writing task.",
+      "skill": "WRITING",
+      "topics": ["FORMAL_REGISTER_AND_TONE", "COMPLEX_NOUN_PHRASES", "HEDGING_AND_BOOSTING"],
+      "success_criteria": "Sustains formal tone and complex syntax without loss of clarity."
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "curated-b2-word-formation-001",
+  "title": "Word formation: education and work",
+  "level": "B2",
+  "skill": "USE_OF_ENGLISH",
+  "exercise_type": "WORD_FORMATION",
+  "part": 3,
+  "difficulty": 3,
+  "instructions": "Use the word given in capitals to form a word that fits each gap.",
+  "context": "Education and training",
+  "topics": ["WORD_FORMATION", "EDUCATION_AND_TRAINING"],
+  "items": [
+    {
+      "prompt": "The course provides excellent ___ (TRAIN) for new employees.",
+      "answers": ["training"],
+      "explanation": "The noun form of train in this context is training."
+    },
+    {
+      "prompt": "Her ___ (QUALIFY) is recognised across Europe.",
+      "answers": ["qualification"],
+      "explanation": "The noun derived from qualify is qualification."
+    },
+    {
+      "prompt": "The instructions were completely ___ (CLEAR), so nobody understood them.",
+      "answers": ["unclear"],
+      "explanation": "The context needs a negative adjective: unclear."
+    },
+    {
+      "prompt": "There is growing ___ (COMPETE) for places at university.",
+      "answers": ["competition"],
+      "explanation": "The noun form of compete is competition."
+    },
+    {
+      "prompt": "He was ___ (SUCCESS) in finding a job immediately.",
+      "answers": ["successful"],
+      "explanation": "The adjective form used with was is successful."
+    },
+    {
+      "prompt": "The school encourages independent ___ (THINK).",
+      "answers": ["thinking", "thought"],
+      "explanation": "Independent thinking is the usual collocation, although independent thought is also correct."
+    },
+    {
+      "prompt": "Attendance at the workshop is ___ (OPTION).",
+      "answers": ["optional"],
+      "explanation": "The adjective meaning not compulsory is optional."
+    }
+  ]
+}

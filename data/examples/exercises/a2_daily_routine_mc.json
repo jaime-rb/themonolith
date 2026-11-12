@@ -1,0 +1,44 @@
+{
+  "id": "curated-a2-daily-routine-001",
+  "title": "Daily routine and frequency",
+  "level": "A2",
+  "skill": "USE_OF_ENGLISH",
+  "exercise_type": "MULTIPLE_CHOICE",
+  "part": 5,
+  "difficulty": 1,
+  "instructions": "Choose the correct option to complete each sentence about routines.",
+  "context": null,
+  "topics": ["DAILY_ROUTINE", "ADVERBS_OF_FREQUENCY"],
+  "items": [
+    {
+      "prompt": "I ___ get up at seven o'clock.",
+      "options": ["usually", "usual", "am usually", "used"],
+      "answer": "usually",
+      "explanation": "The frequency adverb usually goes before the main verb: I usually get up."
+    },
+    {
+      "prompt": "She ___ breakfast at half past seven.",
+      "options": ["has", "have", "is having", "having"],
+      "answer": "has",
+      "explanation": "With she we use the third person form has."
+    },
+    {
+      "prompt": "He is ___ late for school.",
+      "options": ["never", "not never", "no", "doesn't"],
+      "answer": "never",
+      "explanation": "With the verb be, frequency adverbs go after it: He is never late."
+    },
+    {
+      "prompt": "We go to bed ___ ten o'clock.",
+      "options": ["at", "on", "in", "to"],
+      "answer": "at",
+      "explanation": "We use at with clock times: at ten o'clock."
+    },
+    {
+      "prompt": "___ you have lunch at school?",
+      "options": ["Do", "Are", "Have", "Does"],
+      "answer": "Do",
+      "explanation": "Present simple questions with you use Do: Do you have lunch?"
+    }
+  ]
+}

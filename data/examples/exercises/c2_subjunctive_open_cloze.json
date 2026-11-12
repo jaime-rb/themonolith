@@ -1,0 +1,44 @@
+{
+  "id": "curated-c2-subjunctive-001",
+  "title": "Subjunctive and formal structures",
+  "level": "C2",
+  "skill": "USE_OF_ENGLISH",
+  "exercise_type": "OPEN_CLOZE",
+  "part": 2,
+  "difficulty": 5,
+  "instructions": "Think of the word which best fits each gap. Use only one word.",
+  "context": "Formal and institutional language",
+  "topics": ["SUBJUNCTIVE_AND_FORMAL_STRUCTURES"],
+  "items": [
+    {
+      "prompt": "The board insisted that he ___ immediately.",
+      "answers": ["resign"],
+      "explanation": "After insist that, formal English uses the base form of the verb: that he resign."
+    },
+    {
+      "prompt": "It is essential that every candidate ___ present at nine.",
+      "answers": ["be"],
+      "explanation": "The mandative subjunctive uses be for all persons: that every candidate be present."
+    },
+    {
+      "prompt": "The committee recommended that the policy ___ reviewed.",
+      "answers": ["be"],
+      "explanation": "Recommend that + passive subjunctive: that the policy be reviewed."
+    },
+    {
+      "prompt": "___ that as it may, the decision cannot be reversed.",
+      "answers": ["Be"],
+      "explanation": "Be that as it may is a fixed formulaic subjunctive meaning 'even if that is true'."
+    },
+    {
+      "prompt": "We ask that all mobile phones ___ switched off.",
+      "answers": ["be"],
+      "explanation": "Ask that + subjunctive: that all phones be switched off."
+    },
+    {
+      "prompt": "Should the need ___, the meeting will be postponed.",
+      "answers": ["arise"],
+      "explanation": "Should + subject + base form is a formal conditional: should the need arise."
+    }
+  ]
+}

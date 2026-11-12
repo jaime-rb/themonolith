@@ -35,6 +35,7 @@ class ExerciseOut(BaseModel):
     context: str | None
     difficulty: int
     topics: list[str]
+    objectives: list[str] = Field(default_factory=list)
     status: str
     source: str
     provider: str

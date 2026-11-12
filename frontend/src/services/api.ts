@@ -9,6 +9,7 @@ import type {
   ExamStructure,
   Exercise,
   ExerciseTypeStats,
+  ExamOption,
   Health,
   Level,
   Objectives,
@@ -172,6 +173,8 @@ export const api = {
 
   exam: (level: string) => request<ExamStructure>(`/exams/${level}`),
 
+  examOptions: () => request<ExamOption[]>("/exams/options"),
+
   importCatalog: () =>
     request<Record<string, unknown>>("/catalog/import", { method: "POST" }),
 
@@ -229,6 +232,12 @@ export const api = {
     meta?: Record<string, unknown>;
   }) =>
     request<StudySession>("/sessions", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  createAdaptiveSession: (payload: { level?: string; size?: number }) =>
+    request<StudySession>("/sessions/adaptive", {
       method: "POST",
       body: JSON.stringify(payload),
     }),

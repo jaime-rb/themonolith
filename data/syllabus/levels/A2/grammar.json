@@ -1,5 +1,125 @@
 {
   "level": "A2",
   "version": "1.0",
-  "topics": []
+  "topics": [
+    {
+      "id": "THERE_IS_THERE_ARE",
+      "name": "There is / There are",
+      "description": "Existential structures with there is and there are, including questions and short answers.",
+      "category": "GRAMMAR",
+      "difficulty": 1,
+      "focus": ["there is", "there are", "questions", "some and any"],
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE"],
+      "prerequisites": [],
+      "tags": ["grammar", "existential"],
+      "subtopics": ["affirmative", "negative", "questions", "countability"],
+      "examples": [
+        {"sentence": "There is a park near my house.", "note": "singular"},
+        {"sentence": "There aren't any shops here.", "note": "negative with any"}
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "POSSESSIVES_A2",
+      "name": "Possessives",
+      "description": "Possessive adjectives, possessive 's and possessive pronouns for everyday reference.",
+      "category": "GRAMMAR",
+      "difficulty": 1,
+      "focus": ["my, your, his, her", "possessive 's", "mine, yours", "whose"],
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE"],
+      "prerequisites": [],
+      "tags": ["grammar", "possessives"],
+      "subtopics": ["possessive adjectives", "possessive 's", "possessive pronouns"],
+      "examples": [
+        {"sentence": "That is Maria's bag.", "note": "possessive 's"},
+        {"sentence": "This book is mine.", "note": "possessive pronoun"}
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "ADVERBS_OF_FREQUENCY",
+      "name": "Adverbs of Frequency",
+      "description": "Frequency adverbs and expressions with the present simple and their position in the sentence.",
+      "category": "GRAMMAR",
+      "difficulty": 1,
+      "focus": ["always", "usually", "sometimes", "never", "word order"],
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE"],
+      "prerequisites": ["PRESENT_TENSES", "WORD_ORDER"],
+      "tags": ["grammar", "adverbs", "routines"],
+      "subtopics": ["frequency adverbs", "position", "time expressions"],
+      "examples": [
+        {"sentence": "I usually get up at seven.", "note": "before the main verb"},
+        {"sentence": "She is never late.", "note": "after the verb be"}
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "IMPERATIVES_AND_REQUESTS",
+      "name": "Imperatives and Requests",
+      "description": "Imperative forms for instructions and polite requests with please, can and could.",
+      "category": "GRAMMAR",
+      "difficulty": 1,
+      "focus": ["affirmative imperative", "negative imperative", "polite requests", "let's"],
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE"],
+      "prerequisites": [],
+      "tags": ["grammar", "imperatives", "functions"],
+      "subtopics": ["instructions", "negative imperatives", "polite requests"],
+      "examples": [
+        {"sentence": "Open the window, please.", "note": "polite imperative"},
+        {"sentence": "Don't touch that.", "note": "negative imperative"}
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "LIKE_AND_WOULD_LIKE",
+      "name": "Like, Would Like and Prefer",
+      "description": "Expressing preferences and desires with like, would like and prefer plus noun or -ing forms.",
+      "category": "GRAMMAR",
+      "difficulty": 2,
+      "focus": ["like + -ing", "would like + to", "prefer", "questions"],
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE"],
+      "prerequisites": ["GERUNDS_AND_INFINITIVES"],
+      "tags": ["grammar", "preferences"],
+      "subtopics": ["likes and dislikes", "polite offers", "preferences"],
+      "examples": [
+        {"sentence": "I like swimming.", "note": "like + -ing"},
+        {"sentence": "I'd like to book a table.", "note": "would like + infinitive"}
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "PLURAL_AND_SPELLING",
+      "name": "Plural Nouns and Spelling",
+      "description": "Regular and irregular plural forms, plus common spelling rules for plural nouns.",
+      "category": "GRAMMAR",
+      "difficulty": 1,
+      "focus": ["regular plurals", "irregular plurals", "spelling changes", "plural agreement"],
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE"],
+      "prerequisites": ["COUNTABLE_AND_UNCOUNTABLE_NOUNS"],
+      "tags": ["grammar", "nouns", "spelling"],
+      "subtopics": ["-s and -es", "-ies", "irregular plurals"],
+      "examples": [
+        {"sentence": "There are three children in the garden.", "note": "irregular plural"},
+        {"sentence": "I have two watches.", "note": "-es plural"}
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "OBLIGATION_AND_ADVICE_A2",
+      "name": "Obligation and Advice",
+      "description": "Basic obligation, prohibition and advice with must, mustn't, have to, should and shouldn't.",
+      "category": "GRAMMAR",
+      "difficulty": 2,
+      "focus": ["must", "mustn't", "have to", "should", "shouldn't"],
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE"],
+      "prerequisites": ["MODAL_VERBS"],
+      "tags": ["grammar", "modals", "rules"],
+      "subtopics": ["rules", "prohibition", "advice"],
+      "examples": [
+        {"sentence": "You mustn't smoke here.", "note": "prohibition"},
+        {"sentence": "You should see a doctor.", "note": "advice"}
+      ],
+      "version": "1.0"
+    }
+  ]
 }

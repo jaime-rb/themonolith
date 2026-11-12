@@ -1,5 +1,74 @@
 {
   "level": "C2",
   "version": "1.0",
-  "topics": []
+  "topics": [
+    {
+      "id": "SUBJUNCTIVE_AND_FORMAL_STRUCTURES",
+      "name": "Subjunctive and Formal Structures",
+      "description": "Present subjunctive after insist and suggest, formulaic subjunctive and formal impersonal structures.",
+      "category": "GRAMMAR",
+      "difficulty": 5,
+      "focus": ["mandative subjunctive", "formulaic subjunctive", "formal that-clauses", "inversion of formal expressions"],
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "KEY_WORD_TRANSFORMATION"],
+      "prerequisites": ["NOUN_CLAUSES_AND_REPORTING"],
+      "tags": ["grammar", "subjunctive", "register"],
+      "subtopics": ["mandative subjunctive", "fixed expressions", "formal clauses"],
+      "examples": [
+        {"sentence": "The board insisted that he resign immediately.", "note": "mandative subjunctive"},
+        {"sentence": "Be that as it may, the decision stands.", "note": "formulaic subjunctive"}
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "FRONTING_AND_EMPHASIS",
+      "name": "Fronting and Emphasis",
+      "description": "Fronting of adverbials and complements, and other emphatic structures in formal and literary prose.",
+      "category": "GRAMMAR",
+      "difficulty": 5,
+      "focus": ["adverbial fronting", "complement fronting", "emphatic do", "focus structures"],
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "KEY_WORD_TRANSFORMATION"],
+      "prerequisites": ["CLEFT_SENTENCES", "INVERSION"],
+      "tags": ["grammar", "emphasis", "style"],
+      "subtopics": ["adverbial fronting", "complement fronting", "emphatic auxiliaries"],
+      "examples": [
+        {"sentence": "Down the hill came the last runners.", "note": "adverbial fronting"},
+        {"sentence": "Such was the impact that the policy was withdrawn.", "note": "complement fronting"}
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "COMPLEX_PREPOSITIONAL_PHRASES",
+      "name": "Complex Prepositional Phrases",
+      "description": "Multi-word prepositions and prepositional phrases that carry precise meaning in formal texts.",
+      "category": "GRAMMAR",
+      "difficulty": 4,
+      "focus": ["multi-word prepositions", "fixed phrases", "prepositional meaning", "register"],
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE", "WORD_FORMATION", "KEY_WORD_TRANSFORMATION"],
+      "prerequisites": ["DEPENDENT_PREPOSITIONS", "COMPLEX_NOUN_PHRASES"],
+      "tags": ["grammar", "prepositions", "formal style"],
+      "subtopics": ["in terms of", "with regard to", "by means of", "on behalf of"],
+      "examples": [
+        {"sentence": "The proposal was rejected on the grounds that it was too costly.", "note": "multi-word preposition + clause"},
+        {"sentence": "Costs were reduced by means of automation.", "note": "by means of"}
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "ADVANCED_ELLIPSIS_AND_REFERENCE",
+      "name": "Advanced Ellipsis and Reference",
+      "description": "Complex omission, substitution and referencing across sentences in extended discourse.",
+      "category": "GRAMMAR",
+      "difficulty": 5,
+      "focus": ["clausal ellipsis", "substitution", "reference chains", "cohesion"],
+      "exercise_types": ["MULTIPLE_CHOICE", "OPEN_CLOZE"],
+      "prerequisites": ["ELLIPSIS_AND_SUBSTITUTION", "DISCOURSE_MARKERS"],
+      "tags": ["grammar", "cohesion", "discourse"],
+      "subtopics": ["clausal ellipsis", "substitution", "referential chains"],
+      "examples": [
+        {"sentence": "Some accepted the offer; others did not.", "note": "clausal ellipsis"},
+        {"sentence": "The latter option proved cheaper.", "note": "referential cohesion"}
+      ],
+      "version": "1.0"
+    }
+  ]
 }
