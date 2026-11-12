@@ -32,6 +32,20 @@ class Settings(BaseSettings):
     # committed. Tasks whose file is missing fall back to browser synthesis.
     listening_audio_dir: Path = REPO_ROOT / "data" / "audio" / "listening"
 
+    # --- Transcription (local, faster-whisper) ------------------------------
+    # No cloud speech-to-text: the model runs on this machine.
+    transcription_enabled: bool = True
+    # "inline" runs the queue in a background thread of the API process;
+    # "off" leaves it to `python -m app.worker`.
+    transcription_worker: str = "inline"
+    whisper_model_size: str = "base"
+    whisper_device: str = "cpu"
+    whisper_compute_type: str = "int8"
+    whisper_beam_size: int = 5
+    whisper_language: str | None = None
+    whisper_download_root: Path | None = None
+    transcription_max_attempts: int = 3
+
     llm_provider: str = "stub"
     llm_model: str = "curated-stub-v1"
     llm_api_key: str | None = None
@@ -70,6 +84,12 @@ class Settings(BaseSettings):
         if provider in STUB_PROVIDERS:
             return True
         return bool(self.llm_api_key)
+
+    @property
+    def transcription_active(self) -> bool:
+        """True when the inline worker should run in this process."""
+
+        return self.transcription_enabled and self.transcription_worker.lower().strip() == "inline"
 
     def ensure_directories(self) -> None:
         (REPO_ROOT / "database").mkdir(parents=True, exist_ok=True)

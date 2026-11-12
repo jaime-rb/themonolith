@@ -183,5 +183,18 @@ def test_tampered_cookie_is_rejected(fresh_client: TestClient):
     assert cookie
     user_id, issued_at, signature = cookie.split(".")
     forged = f"{int(user_id) + 1}.{issued_at}.{signature}"
+
+    # The jar must be cleared first: newer test clients keep the original,
+    # domain-scoped cookie and would send that instead of the forged value,
+    # making the test pass for the wrong reason.
+    fresh_client.cookies.clear()
+    assert fresh_client.get("/api/progress/summary").status_code == 401, "no cookie at all"
+
     fresh_client.cookies.set("cambridge_profile", forged)
+    assert fresh_client.get("/api/progress/summary").status_code == 401
+
+    # A valid signature for a different timestamp is also refused once it is
+    # older than the configured lifetime.
+    fresh_client.cookies.clear()
+    fresh_client.cookies.set("cambridge_profile", f"{user_id}.{int(issued_at) - 10**7}.{signature}")
     assert fresh_client.get("/api/progress/summary").status_code == 401

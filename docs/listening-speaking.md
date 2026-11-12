@@ -63,19 +63,23 @@ warning.
 
 ### Tasks from your own recordings
 
-Two ways to add audio content:
+Three ways to add audio content:
 
-1. **UI / `POST /api/listening/custom`** — paste a transcript, pick the exam
-   part, optionally attach an audio file. The provider writes the items from the
-   transcript and the part decides the type and count.
-2. **`scripts/attach_audio.py`** — attach a recording to an existing task.
+1. **UI → "Transcribe audio" / `POST /api/listening/transcriptions`** — upload a
+   recording, let local faster-whisper transcribe it, review the text and then
+   generate questions. Transcription and generation are separate actions; see
+   `docs/transcription.md`.
+2. **UI → "Add transcript" / `POST /api/listening/custom`** — paste a transcript
+   you already have and pick the exam part.
+3. **`scripts/attach_audio.py`** — attach a recording to an existing task.
 
 `GET /api/listening/parts?level=` returns the part catalogue, which the UI uses
 to build the selector, so the interface cannot offer a combination the backend
 would reject.
 
-The transcript is required because **no speech-to-text model is configured**:
-DeepSeek accepts text and images, not audio. Stating it beats pretending.
+No speech-to-text ever leaves the machine: Whisper runs locally through the job
+queue. When generating from a transcript that you typed or pasted, the
+requirement is simply that the text exists — the model reads text, not audio.
 
 Generated tasks use ids of the form `custom-<hex>`, appear with a *Yours* badge
 and can be deleted with `DELETE /api/listening/tasks/{id}`. Deletion removes the
@@ -317,9 +321,9 @@ All endpoints resolve the profile from the signed cookie.
 - Listening audio is synthetic unless you attach a recording. It cannot assess
   the ability to understand different accents, background noise or natural
   speed.
-- Generated tasks are written from your transcript, so transcription errors in
-  your own input become errors in the questions. No automatic transcription is
-  performed.
+- Generated tasks are written from your transcript, so transcription errors
+  become errors in the questions. The transcript is editable for exactly this
+  reason, and generation is a separate step you trigger after reviewing it.
 - Matching parts (A2 part 5, B2 part 3, C1 part 4, C2 part 4) cannot be
   generated yet; the API says so instead of producing a look-alike.
 - The play limit is enforced per profile on the server, but it is not a security

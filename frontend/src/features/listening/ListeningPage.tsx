@@ -6,6 +6,7 @@ import { useAsync } from "../../hooks/useAsync";
 import { api } from "../../services/api";
 import type { ListeningPlayback, ListeningTask, SubmissionResult } from "../../types";
 import { categoryLabel } from "../../utils/format";
+import { TranscriptionPanel } from "./TranscriptionPanel";
 
 const LETTERS = "ABCDEFGH";
 
@@ -96,6 +97,7 @@ export function ListeningPage() {
 
   // --- Create a task from a recording the learner provides -----------------
   const [creatorOpen, setCreatorOpen] = useState(false);
+  const [transcribeOpen, setTranscribeOpen] = useState(false);
   const [selectedPart, setSelectedPart] = useState<number | null>(null);
   const [creatorTranscript, setCreatorTranscript] = useState("");
   const [creatorTitle, setCreatorTitle] = useState("");
@@ -329,14 +331,37 @@ export function ListeningPage() {
                 type="button"
                 className="button button--secondary button--small"
                 onClick={() => {
+                  setTranscribeOpen((open) => !open);
+                  setCreatorOpen(false);
+                }}
+              >
+                {transcribeOpen ? "Cancel" : "Transcribe audio"}
+              </button>
+              <button
+                type="button"
+                className="button button--secondary button--small"
+                onClick={() => {
                   setCreatorOpen((open) => !open);
+                  setTranscribeOpen(false);
                   setCreatorError(null);
                 }}
               >
-                {creatorOpen ? "Cancel" : "Add my own audio"}
+                {creatorOpen ? "Cancel" : "Add transcript"}
               </button>
             </div>
           </div>
+
+          {transcribeOpen && (
+            <TranscriptionPanel
+              level={level}
+              parts={parts}
+              onClose={() => setTranscribeOpen(false)}
+              onCreated={(created) => {
+                setTranscribeOpen(false);
+                void openTask(created.id);
+              }}
+            />
+          )}
 
           {creatorOpen && (
             <div className="creator">

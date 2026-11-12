@@ -29,5 +29,12 @@ def health(db: Session = Depends(get_db)) -> dict[str, object]:
         "llm_provider": settings.llm_provider,
         "llm_model": resolve_model_name(settings.llm_provider, settings.llm_model),
         "llm_ready": settings.llm_ready,
+        "transcription": {
+            "enabled": settings.transcription_enabled,
+            "worker": settings.transcription_worker,
+            "engine": "faster-whisper",
+            "model_size": settings.whisper_model_size,
+            "device": settings.whisper_device,
+        },
         "counts": counts,
     }

@@ -32,7 +32,11 @@ from app.engines.exam.listening_parts import (
     resolve_exercise_type,
     resolve_item_count,
 )
-from app.engines.knowledge.audio_files import AUDIO_EXTENSIONS, audio_directory
+from app.engines.knowledge.audio_files import (
+    AUDIO_EXTENSIONS,
+    audio_directory,
+    resolve_audio_file,
+)
 from app.models import (
     AnswerKey,
     Attempt,
@@ -170,6 +174,7 @@ def generate_task(
     title: str | None = None,
     instruction: str | None = None,
     audio: tuple[bytes, str | None] | None = None,
+    existing_audio_ref: str | None = None,
     provider=None,
 ) -> Exercise:
     """Create one listening exercise from an owned recording or transcript.
@@ -275,6 +280,16 @@ def generate_task(
     audio_ref: str | None = None
     if audio is not None and audio[0]:
         audio_ref = save_audio(audio[0], audio[1])
+    elif existing_audio_ref:
+        # Reuse the file already stored by the transcription job instead of
+        # asking the learner to upload it twice.
+        if resolve_audio_file(existing_audio_ref) is not None:
+            audio_ref = existing_audio_ref
+        else:
+            raise CustomListeningError(
+                "The audio file for this transcription is no longer on disk.",
+                code="missing_audio",
+            )
 
     exercise_id = f"custom-{uuid.uuid4().hex}"
     exercise = Exercise(

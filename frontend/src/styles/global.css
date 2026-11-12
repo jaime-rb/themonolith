@@ -899,6 +899,40 @@ textarea {
   outline-offset: 1px;
 }
 
+/* Transcription queue */
+.transcription-state {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.progress-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  overflow: hidden;
+}
+
+.progress-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width 0.4s ease;
+}
+
+.creator details summary {
+  cursor: pointer;
+  padding: 6px 0;
+}
+
+.creator details ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
 .field > span {
   font-size: 0.68rem;
   text-transform: uppercase;

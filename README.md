@@ -15,7 +15,7 @@ provider interface.
 
 ## Status
 
-- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 179 tests passing.
+- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 200 tests passing.
 - **Frontend:** React + TypeScript + Vite. Production build passing.
 - **Levels:** A2, B1, B2, C1 and C2 with catalogue, exam structure and
   objectives.
@@ -32,8 +32,11 @@ provider interface.
   per criterion with quoted evidence, version comparison and recurring patterns.
 - **Listening:** exam-style tasks with browser-synthesised audio by default, and
   real recorded playback when you attach a licensed file. The play limit is
-  counted server-side. You can also build a task from your own recording: the
-  exam part decides the task type and the number of questions.
+  counted server-side. You can build a task from your own recording: the exam
+  part decides the task type and the number of questions.
+- **Transcription:** local faster-whisper with a persistent job queue. No cloud
+  speech-to-text, no API key. Transcription and question generation are separate
+  actions so recognition errors can be fixed first.
 - **Speaking:** self-recording, optional browser transcription and rule-based
   feedback per criterion. Pronunciation is deliberately not scored.
 - **Providers:** the offline curated bank by default; an optional DeepSeek
@@ -89,6 +92,11 @@ Defaults work without a `.env`. Copy `.env.example` to `.env` to change them.
 | `CAMBRIDGE_LLM_TIMEOUT_SECONDS` | `60` | Per-request timeout |
 | `CAMBRIDGE_LLM_TEMPERATURE` | `0.7` | Sampling temperature (omitted for `deepseek-reasoner`) |
 | `CAMBRIDGE_LLM_MAX_TOKENS` | `2000` | Response budget |
+| `CAMBRIDGE_TRANSCRIPTION_ENABLED` | `true` | Enable local speech-to-text |
+| `CAMBRIDGE_TRANSCRIPTION_WORKER` | `inline` | `inline` thread or `off` for `python -m app.worker` |
+| `CAMBRIDGE_WHISPER_MODEL_SIZE` | `base` | tiny, base, small, medium, large-v3 |
+| `CAMBRIDGE_WHISPER_DEVICE` | `cpu` | `cpu` or `cuda` |
+| `CAMBRIDGE_WHISPER_COMPUTE_TYPE` | `int8` | Precision for CTranslate2 |
 | `CAMBRIDGE_AUTO_CREATE_DB` | `true` | Create tables on startup |
 | `CAMBRIDGE_AUTO_SEED` | `true` | Import catalogue when the DB is empty |
 | `CAMBRIDGE_SESSION_COOKIE_NAME` | `cambridge_profile` | Name of the profile cookie |
@@ -279,7 +287,12 @@ All endpoints are under `/api`.
 | GET | `/writing/stats`, `/writing/insights` | Per-criterion averages and recurring patterns |
 | GET | `/listening/tasks?level=` | Listening tasks with play limit |
 | GET | `/listening/parts?level=` | Cambridge part formats: type and item count |
-| POST | `/listening/custom` | Build a task from your transcript and audio |
+| GET | `/listening/transcription/info` | Local Whisper engine and queue depth |
+| POST | `/listening/transcriptions` | Upload audio and queue transcription |
+| GET | `/listening/transcriptions`, `/{id}` | Queue status, progress and transcript |
+| PATCH | `/listening/transcriptions/{id}` | Edit the transcript before generating |
+| POST | `/listening/transcriptions/{id}/generate` | Generate questions from a ready transcript |
+| POST | `/listening/custom` | Build a task from a transcript you paste |
 | DELETE | `/listening/tasks/{id}` | Delete a task you created |
 | GET | `/listening/tasks/{id}` | Task without its transcript |
 | POST | `/listening/tasks/{id}/play` | Register a play; returns the audio token |
@@ -368,6 +381,8 @@ shape, error mapping, JSON tolerance and rejection of invalid output).
 - `docs/writing.md` — writing tasks, criteria, formulas and limitations
 - `docs/listening-speaking.md` — listening audio, speaking flow, criteria and
   what is deliberately not measured
+- `docs/transcription.md` — local faster-whisper, the job queue and its failure
+  modes
 - `docs/catalog-format.md` — content files, overlays, validation and bank format
 - `docs/exercise-providers.md` — offline bank, DeepSeek adapter, prompts and
   failure modes

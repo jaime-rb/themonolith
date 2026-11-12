@@ -22,6 +22,9 @@ os.environ["CAMBRIDGE_AUTO_SEED"] = "true"
 os.environ["CAMBRIDGE_LLM_PROVIDER"] = "stub"
 os.environ["CAMBRIDGE_LLM_MODEL"] = "curated-stub-v1"
 os.environ["CAMBRIDGE_LLM_API_KEY"] = ""
+# The transcription worker would load Whisper and race the tests; the queue is
+# exercised directly instead.
+os.environ["CAMBRIDGE_TRANSCRIPTION_WORKER"] = "off"
 
 from fastapi.testclient import TestClient  # noqa: E402
 

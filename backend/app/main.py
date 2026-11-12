@@ -14,6 +14,7 @@ from app.config import get_settings
 from app.db import SessionLocal, engine
 from app.models import Base
 from app.services.bootstrap import bootstrap
+from app.worker import InlineWorker
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -27,7 +28,21 @@ async def lifespan(app: FastAPI):
         state = bootstrap(db, settings)
     app.state.bootstrap = state
     logger.info("Bootstrap state: %s", state)
-    yield
+
+    # Local transcription queue. The model is heavy and CPU-bound, so the
+    # thread only starts when the inline worker is enabled; otherwise run
+    # `python -m app.worker` separately.
+    worker: InlineWorker | None = None
+    if settings.transcription_active:
+        worker = InlineWorker()
+        worker.start()
+        app.state.transcription_worker = worker
+
+    try:
+        yield
+    finally:
+        if worker is not None:
+            worker.stop()
 
 
 app = FastAPI(

@@ -353,6 +353,45 @@ export interface WritingInsights {
   disclaimer: string;
 }
 
+export interface TranscriptionInfo {
+  engine: string;
+  model_size: string;
+  device: string;
+  compute_type: string;
+  beam_size: number;
+  loaded: boolean;
+  enabled: boolean;
+  worker: string;
+  max_audio_bytes: number;
+  min_transcript_words: number;
+  languages: string[];
+  pending_jobs: number;
+}
+
+export interface TranscriptionJob {
+  id: string;
+  status: "PENDING" | "RUNNING" | "READY" | "FAILED" | "CANCELLED";
+  progress: number;
+  attempts: number;
+  audio_ref: string;
+  original_name: string;
+  size_bytes: number;
+  language: string | null;
+  requested_language: string | null;
+  duration_seconds: number | null;
+  model_size: string;
+  device: string;
+  transcript: string | null;
+  word_count: number;
+  segments: Array<{ start: number; end: number; text: string }>;
+  edited: boolean;
+  error: string | null;
+  ready_for_generation: boolean;
+  started_at: string | null;
+  finished_at: string | null;
+  created_at: string | null;
+}
+
 export interface ListeningPart {
   level: string;
   part: number;

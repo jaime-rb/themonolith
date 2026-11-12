@@ -31,6 +31,8 @@ import type {
   TopicProgressRow,
   TopicStats,
   TopicSummary,
+  TranscriptionInfo,
+  TranscriptionJob,
   WritingComparison,
   WritingInsights,
   WritingStats,
@@ -103,9 +105,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 /** Multipart upload: the browser sets the boundary, so no Content-Type here. */
-async function upload<T>(path: string, form: FormData): Promise<T> {
+async function upload<T>(path: string, form: FormData, method = "POST"): Promise<T> {
   const response = await fetch(`/api${path}`, {
-    method: "POST",
+    method,
     credentials: "include",
     body: form,
   });
@@ -237,6 +239,34 @@ export const api = {
 
   deleteListeningTask: (exerciseId: string) =>
     request<void>(`/listening/tasks/${exerciseId}`, { method: "DELETE" }),
+
+  // --- Transcription queue (local faster-whisper) -------------------------
+
+  transcriptionInfo: () => request<TranscriptionInfo>("/listening/transcription/info"),
+
+  uploadTranscription: (form: FormData) =>
+    upload<TranscriptionJob>("/listening/transcriptions", form),
+
+  transcriptions: (limit = 20) =>
+    request<TranscriptionJob[]>(`/listening/transcriptions${query({ limit })}`),
+
+  transcription: (jobId: string) =>
+    request<TranscriptionJob>(`/listening/transcriptions/${jobId}`),
+
+  editTranscription: (jobId: string, transcript: string) => {
+    const form = new FormData();
+    form.set("transcript", transcript);
+    return upload<TranscriptionJob>(`/listening/transcriptions/${jobId}`, form, "PATCH");
+  },
+
+  retryTranscription: (jobId: string) =>
+    request<TranscriptionJob>(`/listening/transcriptions/${jobId}/retry`, { method: "POST" }),
+
+  deleteTranscription: (jobId: string) =>
+    request<void>(`/listening/transcriptions/${jobId}`, { method: "DELETE" }),
+
+  generateFromTranscription: (jobId: string, form: FormData) =>
+    upload<ListeningTask>(`/listening/transcriptions/${jobId}/generate`, form),
 
   listeningTask: (exerciseId: string) =>
     request<ListeningTask>(`/listening/tasks/${exerciseId}`),
