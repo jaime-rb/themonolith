@@ -68,11 +68,15 @@ PROMPT_VERSION = "v1"
 # treated as a remote model that needs an API key.
 STUB_PROVIDERS: tuple[str, ...] = ("stub", "curated", "curated-stub-v1")
 
-# DeepSeek aliases accepted by CAMBRIDGE_LLM_PROVIDER. "deepseek" uses the
-# configured model (or the default), while the other aliases pin the model.
+# DeepSeek names accepted by CAMBRIDGE_LLM_PROVIDER. A bare "deepseek" uses
+# CAMBRIDGE_LLM_MODEL (or the default); every other alias pins the model. The
+# last two are the ids the current API returns, the first two are legacy
+# aliases that DeepSeek still accepts and maps to its current models.
 DEEPSEEK_PROVIDER_ALIASES: dict[str, str] = {
     "deepseek-chat": "deepseek-chat",
     "deepseek-reasoner": "deepseek-reasoner",
+    "deepseek-flash": "deepseek-flash",
+    "deepseek-v4-pro": "deepseek-v4-pro",
 }
 
 # Score weighting for mastery estimation. The difficulty of an exercise is

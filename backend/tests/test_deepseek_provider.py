@@ -316,8 +316,11 @@ def test_health_reports_provider_and_readiness(client):
         ("curated", "curated-stub-v1", "curated-stub-v1"),
         ("deepseek", "curated-stub-v1", "deepseek-chat"),
         ("deepseek", "deepseek-reasoner", "deepseek-reasoner"),
+        ("deepseek", "deepseek-v4-pro", "deepseek-v4-pro"),
         ("deepseek-chat", "anything", "deepseek-chat"),
         ("deepseek-reasoner", "anything", "deepseek-reasoner"),
+        ("deepseek-flash", "anything", "deepseek-flash"),
+        ("deepseek-v4-pro", "anything", "deepseek-v4-pro"),
     ],
 )
 def test_resolved_model_name_matches_the_adapter(provider, configured, expected):
@@ -330,7 +333,9 @@ def test_generate_endpoint_reports_a_missing_key_as_503(client, monkeypatch):
     from app.api import routes_exercises
 
     monkeypatch.setattr(
-        routes_exercises, "get_settings", lambda: Settings(llm_provider="deepseek")
+        routes_exercises,
+        "get_settings",
+        lambda: Settings(llm_provider="deepseek", llm_api_key=None),
     )
 
     response = client.post("/api/exercises/generate", json={"level": "B1"})

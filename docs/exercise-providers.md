@@ -39,8 +39,23 @@ uses it to try the next compatible exercise type, and the API turns it into a
 | `stub` (default) | `StubLLMProvider` | No | Serves `data/examples/exercises`. Fully offline. |
 | `curated` / `curated-stub-v1` | `StubLLMProvider` | No | Aliases of `stub`. |
 | `deepseek` | `DeepSeekProvider` | Yes | Uses `CAMBRIDGE_LLM_MODEL`, or `deepseek-chat` if unset. |
-| `deepseek-chat` | `DeepSeekProvider` | Yes | Pins `deepseek-chat`. |
-| `deepseek-reasoner` | `DeepSeekProvider` | Yes | Pins `deepseek-reasoner`. |
+| `deepseek-flash` | `DeepSeekProvider` | Yes | Pins `deepseek-flash`. |
+| `deepseek-v4-pro` | `DeepSeekProvider` | Yes | Pins `deepseek-v4-pro`. |
+| `deepseek-chat` | `DeepSeekProvider` | Yes | Legacy alias; the current API resolves it to `deepseek-flash`. |
+| `deepseek-reasoner` | `DeepSeekProvider` | Yes | Legacy alias; also resolves to `deepseek-flash` today. |
+
+The ids actually available to an account can be listed with:
+
+```bash
+curl https://api.deepseek.com/models -H "Authorization: Bearer $CAMBRIDGE_LLM_API_KEY"
+```
+
+At the time of writing that call returns `deepseek-flash` (DeepSeek-V4.1-Flash)
+and `deepseek-v4-pro` (DeepSeek-V4-Pro), both with a 1M-token context window.
+`deepseek-chat` and `deepseek-reasoner` are accepted but map to
+`deepseek-flash`. Because names drift, `/api/health` reports the resolved model
+and every stored exercise keeps the model the API reported in
+`generation_meta.response_model`, next to `generation_meta.requested_model`.
 
 `is_stub_provider()` in `engines/exercise/llm/__init__.py` is the single source
 of truth for "this provider uses the local bank". Coverage endpoints, adaptive
@@ -128,14 +143,24 @@ trigger several calls in a row.
 
 ## Health and observability
 
-`GET /api/health` reports `llm_provider`, `llm_model` and `llm_ready`
-(`llm_ready` is `true` for the stub, and for remote providers only when a key
-is present). The Settings screen renders the same values with a warning badge
-when the key is missing.
+`GET /api/health` reports `llm_provider`, `llm_model` (already resolved, so a
+bare `deepseek` shows `deepseek-chat`) and `llm_ready` (`llm_ready` is `true`
+for the stub, and for remote providers only when a key is present). The
+Settings screen renders the same values with a warning badge when the key is
+missing.
 
 Every stored exercise keeps `provider`, `model`, `prompt_version`,
 `validator_version`, `validation` and `generation_meta`, so a session can be
 audited without re-running the model.
+
+## Tests never call the network
+
+`backend/tests/conftest.py` forces `CAMBRIDGE_LLM_PROVIDER=stub`, sets
+`CAMBRIDGE_LLM_MODEL=curated-stub-v1` and clears `CAMBRIDGE_LLM_API_KEY` before
+importing the app. Without that, a developer with a real `.env` would have the
+suite silently spend tokens, and the "missing key" test would pass a key to the
+endpoint. Provider tests use `httpx.MockTransport`, so they are deterministic
+and offline.
 
 ## Adding another provider
 

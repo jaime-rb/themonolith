@@ -15,7 +15,7 @@ provider interface.
 
 ## Status
 
-- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 134 tests passing.
+- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 137 tests passing.
 - **Frontend:** React + TypeScript + Vite. Production build passing.
 - **Levels:** A2, B1, B2, C1 and C2 with catalogue, exam structure and
   objectives.
@@ -80,12 +80,12 @@ Defaults work without a `.env`. Copy `.env.example` to `.env` to change them.
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `CAMBRIDGE_DATABASE_URL` | `sqlite:///<repo>/database/cambridge.db` | Database URL |
-| `CAMBRIDGE_LLM_PROVIDER` | `stub` | `stub`, `deepseek`, `deepseek-chat` or `deepseek-reasoner` |
+| `CAMBRIDGE_LLM_PROVIDER` | `stub` | `stub`, `deepseek`, `deepseek-flash`, `deepseek-v4-pro` (and the legacy `deepseek-chat`/`deepseek-reasoner`) |
 | `CAMBRIDGE_LLM_MODEL` | `curated-stub-v1` | Model label stored with exercises; ignored when the provider alias pins it |
 | `CAMBRIDGE_LLM_API_KEY` | empty | Backend-only key; required by remote providers |
 | `CAMBRIDGE_LLM_BASE_URL` | `https://api.deepseek.com` | Endpoint for DeepSeek or a compatible proxy |
 | `CAMBRIDGE_LLM_TIMEOUT_SECONDS` | `60` | Per-request timeout |
-| `CAMBRIDGE_LLM_TEMPERATURE` | `0.7` | Sampling temperature (ignored by `deepseek-reasoner`) |
+| `CAMBRIDGE_LLM_TEMPERATURE` | `0.7` | Sampling temperature (omitted for `deepseek-reasoner`) |
 | `CAMBRIDGE_LLM_MAX_TOKENS` | `2000` | Response budget |
 | `CAMBRIDGE_AUTO_CREATE_DB` | `true` | Create tables on startup |
 | `CAMBRIDGE_AUTO_SEED` | `true` | Import catalogue when the DB is empty |
@@ -114,13 +114,19 @@ information, including a warning badge when the key is missing.
 
 Notes on behaviour:
 
-- `deepseek-reasoner` can be selected either as the provider alias or as the
-  model. In that case JSON mode and temperature are omitted, because the API
-  rejects `response_format` for reasoning models.
+- Available provider names: `deepseek` (uses `CAMBRIDGE_LLM_MODEL`),
+  `deepseek-flash`, `deepseek-v4-pro`, plus the legacy `deepseek-chat` and
+  `deepseek-reasoner` aliases. On the current API, `deepseek-chat` and
+  `deepseek-reasoner` both resolve to `deepseek-flash`; use `deepseek-v4-pro`
+  when you want the stronger model. `GET /api/health` always shows the model
+  that will really be used, and each stored exercise records the model the API
+  reported back.
 - Every reply is parsed tolerantly (markdown fences and surrounding prose are
   stripped) and then validated by the same deterministic validator as the
   curated bank. Rejected exercises are stored with `status = REJECTED` for
   traceability and never served.
+- The test suite forces `CAMBRIDGE_LLM_PROVIDER=stub` and an empty API key, so
+  `make test` never calls a remote model even when a real `.env` is present.
 - Each exercise records provider, model, finish reason and token usage in
   `generation_meta`, so cost and provenance can be audited later.
 - Provider failures return `503` with a precise reason (`unauthorized`,

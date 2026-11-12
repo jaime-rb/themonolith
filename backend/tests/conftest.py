@@ -17,7 +17,11 @@ _TMP_DIR = Path(tempfile.mkdtemp(prefix="cambridge-tests-"))
 os.environ["CAMBRIDGE_DATABASE_URL"] = f"sqlite:///{_TMP_DIR / 'test.db'}"
 os.environ["CAMBRIDGE_AUTO_CREATE_DB"] = "true"
 os.environ["CAMBRIDGE_AUTO_SEED"] = "true"
+# Never let a developer's real .env leak into the suite: without this, tests
+# that check a missing key would read the real one and call the network.
 os.environ["CAMBRIDGE_LLM_PROVIDER"] = "stub"
+os.environ["CAMBRIDGE_LLM_MODEL"] = "curated-stub-v1"
+os.environ["CAMBRIDGE_LLM_API_KEY"] = ""
 
 from fastapi.testclient import TestClient  # noqa: E402
 
