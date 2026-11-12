@@ -46,6 +46,7 @@ class Catalog:
     sources: dict[str, str] = field(default_factory=dict)
     exam_structures: dict[str, dict[str, Any]] = field(default_factory=dict)
     objectives: dict[str, dict[str, Any]] = field(default_factory=dict)
+    writing_tasks: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
     issues: list[CatalogIssue] = field(default_factory=list)
 
     @property
@@ -213,7 +214,7 @@ def _load_shared(catalog: Catalog, shared_dir: Path) -> None:
 
 def _load_level_topics(catalog: Catalog, level_dir: Path, level: str) -> None:
     for path in sorted(level_dir.glob("*.json")):
-        if path.name in {"exam_structure.json", "learning_objectives.json"}:
+        if path.name in {"exam_structure.json", "learning_objectives.json", "writing_tasks.json"}:
             continue
         payload = _read_json(path)
         topics = payload.get("topics")
@@ -329,6 +330,109 @@ def _load_objectives(catalog: Catalog, path: Path, level: str) -> None:
     catalog.objectives[level] = payload
 
 
+WRITING_TASK_TYPES = (
+    "EMAIL",
+    "STORY",
+    "ARTICLE",
+    "ESSAY",
+    "LETTER",
+    "PROPOSAL",
+    "REPORT",
+    "REVIEW",
+)
+
+
+def _load_writing_tasks(catalog: Catalog, path: Path, level: str) -> None:
+    payload = _read_json(path)
+    if payload.get("level") != level:
+        _issue(catalog, "error", "level_mismatch", f"{path}: level does not match folder", path)
+        return
+    tasks = payload.get("tasks")
+    if not isinstance(tasks, list):
+        _issue(catalog, "error", "invalid_writing_tasks", f"{path}: tasks must be a list", path)
+        return
+
+    accepted: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for raw in tasks:
+        if not isinstance(raw, dict):
+            _issue(catalog, "error", "invalid_writing_task", f"{path}: task skipped", path)
+            continue
+        task_id = str(raw.get("id", ""))
+        if not task_id or task_id in seen:
+            _issue(
+                catalog,
+                "error",
+                "invalid_writing_task_id",
+                f"{path}: missing or duplicate task id '{task_id}'",
+                path,
+            )
+            continue
+        if not str(raw.get("instructions", "")).strip():
+            _issue(catalog, "error", "missing_instructions", f"{task_id}: instructions required", path)
+            continue
+        task_type = str(raw.get("task_type", "")).upper()
+        if task_type not in WRITING_TASK_TYPES:
+            _issue(
+                catalog,
+                "error",
+                "invalid_task_type",
+                f"{task_id}: unknown task type '{task_type}'",
+                path,
+            )
+            continue
+        min_words = raw.get("min_words", 0)
+        max_words = raw.get("max_words", 0)
+        if not isinstance(min_words, int) or not isinstance(max_words, int) or min_words <= 0:
+            _issue(catalog, "error", "invalid_word_limit", f"{task_id}: invalid word limit", path)
+            continue
+        if max_words < min_words:
+            _issue(catalog, "error", "invalid_word_limit", f"{task_id}: max < min", path)
+            continue
+        for topic_id in _as_string_list(raw.get("topics")):
+            if topic_id not in catalog.concepts:
+                _issue(
+                    catalog,
+                    "warning",
+                    "missing_writing_topic",
+                    f"{task_id}: topic '{topic_id}' not in catalogue",
+                    path,
+                )
+        checks = raw.get("content_checks") or []
+        if not isinstance(checks, list):
+            checks = []
+        clean_checks = []
+        for check in checks:
+            if not isinstance(check, dict) or not check.get("id"):
+                continue
+            clean_checks.append(
+                {
+                    "id": str(check["id"]),
+                    "description": str(check.get("description", "")),
+                    "any_of": _as_string_list(check.get("any_of")),
+                }
+            )
+        seen.add(task_id)
+        accepted.append(
+            {
+                "id": task_id,
+                "level_code": level,
+                "part": int(raw.get("part", 1)),
+                "task_type": task_type,
+                "title": str(raw.get("title", task_id)),
+                "instructions": str(raw.get("instructions", "")),
+                "min_words": int(min_words),
+                "max_words": int(max_words),
+                "recommended_minutes": int(raw.get("recommended_minutes", 20)),
+                "criteria": _as_string_list(raw.get("criteria")),
+                "topic_ids": _as_string_list(raw.get("topics")),
+                "content_checks": clean_checks,
+                "version": str(payload.get("version", "1.0")),
+            }
+        )
+    catalog.writing_tasks[level] = accepted
+
+
 def load_catalog(syllabus_dir: Path) -> Catalog:
     """Parse every shared and level JSON file into a validated catalogue."""
 
@@ -349,6 +453,14 @@ def load_catalog(syllabus_dir: Path) -> Catalog:
         objectives_path = level_dir / "learning_objectives.json"
         if objectives_path.exists():
             _load_objectives(catalog, objectives_path, level)
+
+    # Writing tasks are loaded after all level topics, because a task may
+    # reference a topic defined at another level (for example a B2 task citing
+    # a C1 register topic).
+    for level in LEVEL_CODES:
+        writing_path = syllabus_dir / "levels" / level / "writing_tasks.json"
+        if writing_path.exists():
+            _load_writing_tasks(catalog, writing_path, level)
 
     _resolve_relations(catalog)
     return catalog

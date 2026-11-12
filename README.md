@@ -15,7 +15,7 @@ provider interface.
 
 ## Status
 
-- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 65 tests passing.
+- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 83 tests passing.
 - **Frontend:** React + TypeScript + Vite. Production build passing.
 - **Levels:** A2, B1, B2, C1 and C2 with catalogue, exam structure and
   objectives.
@@ -27,6 +27,8 @@ provider interface.
   the previous period.
 - **Adaptive sessions:** multi-step plans built from reviews, weaknesses and new
   content, with independent practice level and exam goal.
+- **Writing:** 15 exam-style tasks, editor with word limits, rule-based feedback
+  per criterion with quoted evidence, version comparison and recurring patterns.
 
 Not yet implemented: Writing, Listening, Speaking, mock exams, authentication,
 PostgreSQL and PDF import. Their screens are present and labelled with the
@@ -98,12 +100,14 @@ API keys stay in the backend. They are never sent to the browser or committed.
    transformation items. Drafts are saved in the browser.
 7. **Submit** and receive a deterministic score, the accepted answer and an
    explanation for every item.
-8. **Review** the error bank, attempt history and mastery per topic.
-9. **Read your statistics**: totals, accuracy by exercise type, difficulty-
-   adjusted performance, evolution with a moving average and comparison with
-   the previous period.
-10. **Switch levels and profiles** without losing history.
-11. **Re-import** the JSON catalogue from the Settings screen.
+8. **Write** a task, get an indicative band per criterion with quoted evidence,
+   then revise and compare versions.
+9. **Review** the error bank, attempt history and mastery per topic.
+10. **Read your statistics**: totals, accuracy by exercise type, difficulty-
+    adjusted performance, evolution with a moving average and comparison with
+    the previous period.
+11. **Switch levels and profiles** without losing history.
+12. **Re-import** the JSON catalogue from the Settings screen.
 
 ## Project layout
 
@@ -198,6 +202,10 @@ All endpoints are under `/api`.
 | POST | `/errors/{id}/resolve` | Mark an error as resolved |
 | POST/GET | `/sessions...` | Study session lifecycle |
 | POST | `/sessions/adaptive` | Create a multi-step session with a stored plan |
+| GET | `/writing/tasks?level=` | Writing tasks per level |
+| POST | `/writing/submissions` | Evaluate and store a text |
+| GET | `/writing/submissions`, `/{id}`, `/{id}/comparison` | History and version diff |
+| GET | `/writing/stats`, `/writing/insights` | Per-criterion averages and recurring patterns |
 
 Interactive documentation: <http://127.0.0.1:8000/docs>.
 
@@ -241,7 +249,7 @@ until a real provider is configured.
 | **1 (done)** | Reading & Use of English vertical slice for B1/C1 |
 | **1.5 (done)** | Local profiles without password, statistics and evolution |
 | **2 (done)** | Full A2–C2 catalogue, objectives, exam goal, adaptive sessions |
-| 3 | Writing editor and criteria-based feedback |
+| **3 (done)** | Writing editor, rule-based criteria feedback and version comparison |
 | 4 | Listening audio and Speaking recording/transcription |
 | 5 | Timed mock exams and reports |
 | 6 | Quality, automation, export/import, mobile and multi-user deployment |
@@ -270,6 +278,7 @@ multilevel coverage, adaptive planning and bank/catalogue consistency.
 - `docs/statistics.md` — metric definitions, formulae and known limitations
 - `docs/profiles.md` — local profiles, signed cookie and isolation rules
 - `docs/adaptive-sessions.md` — multilevel catalogue, objectives and session plans
+- `docs/writing.md` — writing tasks, criteria, formulas and limitations
 - `docs/catalog-format.md` — content files, overlays, validation and bank format
 - `docs/architecture.md` — engines, flows, data model and extension points
 - `docs/sprint-01-acceptance.md` — sprint checklist and verified acceptance

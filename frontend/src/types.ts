@@ -240,6 +240,119 @@ export interface ExamOption {
   version: string;
 }
 
+export interface WritingTask {
+  id: string;
+  level: string;
+  part: number;
+  task_type: string;
+  title: string;
+  instructions: string;
+  min_words: number;
+  max_words: number;
+  recommended_minutes: number;
+  criteria: string[];
+  topics: string[];
+}
+
+export interface WritingCriterion {
+  criterion: string;
+  band: number;
+  label: string;
+  comment: string;
+  evidence: string[];
+}
+
+export interface WritingEvaluation {
+  criteria: WritingCriterion[];
+  overall: {
+    band: number;
+    label: string;
+    summary: string;
+    strength: string | null;
+    weakest: string | null;
+    improvements: string[];
+    confidence: string;
+    disclaimer: string;
+  };
+  statistics: {
+    words: number;
+    sentences: number;
+    paragraphs: number;
+    average_sentence_words: number;
+    sentence_length_stdev: number;
+    lexical_diversity: number;
+    linkers: string[];
+    contractions: string[];
+    informal_markers: string[];
+    suspected_spelling: string[];
+    repeated_words: string[];
+    lowercase_pronoun: number;
+    capitalized_sentence_ratio: number;
+    stance_markers: string[];
+    past_markers: string[];
+    min_words: number;
+    max_words: number;
+  };
+  provider: string;
+  model: string;
+  criteria_version: string;
+}
+
+export interface WritingSubmission {
+  id: string;
+  task_id: string;
+  task_title: string;
+  level: string;
+  part: number;
+  task_type: string;
+  instructions: string;
+  text: string;
+  word_count: number;
+  min_words: number;
+  max_words: number;
+  version: number;
+  root_id: string | null;
+  previous_id: string | null;
+  created_at: string | null;
+  evaluation: WritingEvaluation | null;
+}
+
+export interface WritingComparison {
+  current: string;
+  previous: string | null;
+  word_count?: { previous: number; current: number; delta: number };
+  overall?: { previous: number; current: number };
+  changes: Array<{
+    criterion: string;
+    previous: number | null;
+    current: number | null;
+    delta: number;
+  }>;
+}
+
+export interface WritingStats {
+  level: string;
+  submissions: number;
+  revisions: number;
+  words: number;
+  average_words: number;
+  first_band?: number;
+  latest_band?: number;
+  delta?: number;
+  trend: string;
+  criteria: Array<{ criterion: string; average_band: number; samples: number }>;
+}
+
+export interface WritingInsights {
+  level: string;
+  evaluated: number;
+  recurring: Array<{
+    category: string;
+    items: Array<{ value: string; count: number }>;
+  }>;
+  disclaimer: string;
+}
+
 export interface Health {
   status: string;
   app: string;

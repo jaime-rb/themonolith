@@ -13,6 +13,7 @@ import { AdaptiveSessionPage } from "./features/sessions/AdaptiveSessionPage";
 import { SettingsPage } from "./features/settings/SettingsPage";
 import { TopicDetailPage } from "./features/topics/TopicDetailPage";
 import { TopicsPage } from "./features/topics/TopicsPage";
+import { WritingPage } from "./features/writing/WritingPage";
 import { ComingSoonPage, NotFoundPage } from "./pages/ComingSoonPage";
 
 // Recharts is only needed on the Statistics screen, so it is loaded on demand.
@@ -41,17 +42,8 @@ export default function App() {
           <Route path="topics/:topicId" element={<TopicDetailPage />} />
           <Route path="history" element={<HistoryPage />} />
           <Route path="statistics" element={<StatisticsPage />} />
+          <Route path="writing" element={<WritingPage />} />
           <Route path="profiles" element={<ProfilePickerPage manage />} />
-        <Route
-          path="writing"
-          element={
-            <ComingSoonPage
-              title="Writing"
-              phase="Phase 3"
-              description="Guided tasks, word limits and Cambridge criteria for Content, Communicative Achievement, Organisation and Language."
-            />
-          }
-        />
         <Route
           path="listening"
           element={

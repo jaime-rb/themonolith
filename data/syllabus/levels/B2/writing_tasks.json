@@ -1,0 +1,88 @@
+{
+  "level": "B2",
+  "version": "1.0",
+  "tasks": [
+    {
+      "id": "B2-WRITE-ESSAY-01",
+      "part": 1,
+      "task_type": "ESSAY",
+      "title": "Online learning",
+      "instructions": "Your class has been discussing online learning. You have made these notes: flexible study times; less contact with teachers; access to courses from anywhere; motivation difficulties. Write an essay discussing two of the points. Explain which point is more important. Write 140-190 words.",
+      "min_words": 140,
+      "max_words": 190,
+      "recommended_minutes": 40,
+      "criteria": ["Content", "Communicative Achievement", "Organisation", "Language"],
+      "topics": ["EDUCATION_AND_TRAINING", "DISCOURSE_MARKERS", "FORMAL_REGISTER_AND_TONE"],
+      "content_checks": [
+        {
+          "id": "two_points",
+          "description": "Discusses two of the notes",
+          "any_of": ["flexible", "contact", "access", "motivation"]
+        },
+        {
+          "id": "position",
+          "description": "States which point is more important",
+          "any_of": ["more important", "in my view", "i believe", "the most important"]
+        },
+        {
+          "id": "conclusion",
+          "description": "Closes the argument",
+          "any_of": ["to conclude", "in conclusion", "overall", "to sum up"]
+        }
+      ]
+    },
+    {
+      "id": "B2-WRITE-REVIEW-01",
+      "part": 2,
+      "task_type": "REVIEW",
+      "title": "Review of a course",
+      "instructions": "An international magazine has asked readers to review a course they have taken. Describe the course, explain what was useful and recommend it (or not) to other students. Write 140-190 words.",
+      "min_words": 140,
+      "max_words": 190,
+      "recommended_minutes": 40,
+      "criteria": ["Content", "Communicative Achievement", "Organisation", "Language"],
+      "topics": ["EDUCATION_AND_TRAINING", "COLLOCATIONS", "HEDGING_AND_BOOSTING"],
+      "content_checks": [
+        {
+          "id": "description",
+          "description": "Describes the course",
+          "any_of": ["course", "classes", "lessons", "programme"]
+        },
+        {
+          "id": "useful",
+          "description": "Explains what was useful",
+          "any_of": ["useful", "helped me", "valuable", "benefit"]
+        },
+        {
+          "id": "recommendation",
+          "description": "Makes a recommendation",
+          "any_of": ["recommend", "worth", "would definitely", "wouldn't recommend"]
+        }
+      ]
+    },
+    {
+      "id": "B2-WRITE-ARTICLE-01",
+      "part": 2,
+      "task_type": "ARTICLE",
+      "title": "City life or village life?",
+      "instructions": "You have seen this announcement in an English-language magazine: 'City life or village life: which would you choose? Write us an article describing the advantages and disadvantages and giving your opinion.' Write 140-190 words.",
+      "min_words": 140,
+      "max_words": 190,
+      "recommended_minutes": 40,
+      "criteria": ["Content", "Communicative Achievement", "Organisation", "Language"],
+      "topics": ["CITIES_AND_TRANSPORT", "COMPARATIVES_AND_SUPERLATIVES", "CONJUNCTIONS_AND_LINKERS"],
+      "content_checks": [
+        {
+          "id": "both_sides",
+          "description": "Mentions advantages and disadvantages",
+          "any_of": ["advantage", "drawback", "disadvantage", "however", "on the other hand"]
+        },
+        {
+          "id": "opinion",
+          "description": "Gives a clear opinion",
+          "any_of": ["i would", "in my opinion", "i prefer", "personally"]
+        }
+      ]
+    }
+  ]
+}

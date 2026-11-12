@@ -15,7 +15,15 @@ from sqlalchemy.orm import Session
 
 from app.constants import LEVEL_META, LOCAL_USERNAME
 from app.engines.knowledge.catalog_loader import CatalogError, load_catalog
-from app.models import ExamType, LearningObjective, Level, Topic, TopicRelation, User
+from app.models import (
+    ExamType,
+    LearningObjective,
+    Level,
+    Topic,
+    TopicRelation,
+    User,
+    WritingTask,
+)
 
 
 @dataclass
@@ -26,6 +34,7 @@ class ImportReport:
     relations: int = 0
     exam_types: int = 0
     objectives: int = 0
+    writing_tasks: int = 0
     warnings: list[dict[str, str]] = field(default_factory=list)
     errors: list[dict[str, str]] = field(default_factory=list)
 
@@ -37,6 +46,7 @@ class ImportReport:
             "relations": self.relations,
             "exam_types": self.exam_types,
             "objectives": self.objectives,
+            "writing_tasks": self.writing_tasks,
             "warnings": self.warnings,
             "errors": self.errors,
         }
@@ -140,6 +150,7 @@ def import_catalog(db: Session, syllabus_dir: Path) -> ImportReport:
         report.exam_types += 1
 
     report.objectives = _import_objectives(db, catalog)
+    report.writing_tasks = _import_writing_tasks(db, catalog)
 
     seed_local_user(db)
     db.commit()
@@ -172,5 +183,40 @@ def _import_objectives(db: Session, catalog) -> int:
     for objective_id, objective in existing.items():
         if objective_id not in incoming and objective.active:
             objective.active = False
+
+    return len(incoming)
+
+
+def _import_writing_tasks(db: Session, catalog) -> int:
+    """Upsert writing tasks and deactivate the ones removed from the files."""
+
+    existing = {task.id: task for task in db.scalars(select(WritingTask)).all()}
+    incoming: set[str] = set()
+
+    for level, tasks in catalog.writing_tasks.items():
+        for raw in tasks:
+            task_id = raw["id"]
+            task = existing.get(task_id)
+            if task is None:
+                task = WritingTask(id=task_id)
+                db.add(task)
+            task.level_code = level
+            task.part = int(raw.get("part", 1))
+            task.task_type = str(raw["task_type"])
+            task.title = str(raw.get("title", task_id))
+            task.instructions = str(raw.get("instructions", ""))
+            task.min_words = int(raw.get("min_words", 0))
+            task.max_words = int(raw.get("max_words", 0))
+            task.recommended_minutes = int(raw.get("recommended_minutes", 20))
+            task.criteria = list(raw.get("criteria", []))
+            task.topic_ids = list(raw.get("topic_ids", []))
+            task.content_checks = list(raw.get("content_checks", []))
+            task.version = str(raw.get("version", "1.0"))
+            task.active = True
+            incoming.add(task_id)
+
+    for task_id, task in existing.items():
+        if task_id not in incoming and task.active:
+            task.active = False
 
     return len(incoming)

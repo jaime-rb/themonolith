@@ -241,8 +241,7 @@ Implemented: local profiles without password (plan §21) and statistics
 
 - **New provider:** implement the `LLMProvider` protocol in
   `engines/exercise/llm/` and add it to `get_provider`. No other module needs to
-  change.
-- **New exercise type:** add it to `constants.py`, extend the validator and
+  change.- **New exercise type:** add it to `constants.py`, extend the validator and
   corrector, then add a template or provider instruction.
 - **New level:** add JSON files under `data/syllabus/levels/` and run the
   importer.

@@ -807,18 +807,23 @@ exportación. Véase `docs/adaptive-sessions.md`.
 
 Tareas:
 
-- [ ] Crear editor.
-- [ ] Incorporar tareas por examen.
-- [ ] Validar instrucciones y límites de palabras.
-- [ ] Evaluar según criterios específicos.
-- [ ] Mostrar comentarios por criterio.
-- [ ] Proponer mejoras y reescrituras.
-- [ ] Guardar versiones.
-- [ ] Detectar errores recurrentes.
-- [ ] Añadir estadísticas por criterio de Writing.
+- [x] Crear editor.
+- [x] Incorporar tareas por examen.
+- [x] Validar instrucciones y límites de palabras.
+- [x] Evaluar según criterios específicos.
+- [x] Mostrar comentarios por criterio.
+- [x] Proponer mejoras y reescrituras.
+- [x] Guardar versiones.
+- [x] Detectar errores recurrentes.
+- [x] Añadir estadísticas por criterio de Writing.
 
 **Criterio de finalización:** el usuario puede entregar una redacción, recibir
 una evaluación explicada y comparar sus textos a lo largo del tiempo.
+
+**Estado:** completado. 15 tareas (3 por nivel), evaluación determinista por
+criterios con evidencias citadas, versiones comparables, estadísticas por
+criterio y detección de patrones recurrentes. La evaluación es orientativa y
+basada en reglas; no sustituye a un examinador. Véase `docs/writing.md`.
 
 ### Fase 4. Listening y Speaking
 

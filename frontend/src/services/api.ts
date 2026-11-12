@@ -24,6 +24,11 @@ import type {
   TopicProgressRow,
   TopicStats,
   TopicSummary,
+  WritingComparison,
+  WritingInsights,
+  WritingStats,
+  WritingSubmission,
+  WritingTask,
 } from "../types";
 
 export class ApiError extends Error {
@@ -156,6 +161,35 @@ export const api = {
 
   statsCompare: (params: StatsQueryParams = {}) =>
     request<CompareStats>(`/stats/compare${query(params)}`),
+
+  // --- Writing ------------------------------------------------------------
+  writingTasks: (params: { level?: string; part?: number } = {}) =>
+    request<WritingTask[]>(`/writing/tasks${query(params)}`),
+
+  submitWriting: (payload: {
+    task_id: string;
+    text: string;
+    previous_id?: string | null;
+    time_spent_seconds?: number;
+  }) =>
+    request<WritingSubmission>("/writing/submissions", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  writingSubmissions: (params: { level?: string; task_id?: string; limit?: number } = {}) =>
+    request<WritingSubmission[]>(`/writing/submissions${query(params)}`),
+
+  writingSubmission: (submissionId: string) =>
+    request<WritingSubmission>(`/writing/submissions/${submissionId}`),
+
+  writingComparison: (submissionId: string) =>
+    request<WritingComparison>(`/writing/submissions/${submissionId}/comparison`),
+
+  writingStats: (level: string) => request<WritingStats>(`/writing/stats${query({ level })}`),
+
+  writingInsights: (level: string) =>
+    request<WritingInsights>(`/writing/insights${query({ level })}`),
 
   levels: () => request<Level[]>("/levels"),
 

@@ -1,0 +1,93 @@
+{
+  "level": "C1",
+  "version": "1.0",
+  "tasks": [
+    {
+      "id": "C1-WRITE-ESSAY-01",
+      "part": 1,
+      "task_type": "ESSAY",
+      "title": "Funding public transport",
+      "instructions": "Your class has watched a documentary about public transport. You have made these notes: congestion in city centres; cost of new infrastructure; benefits for low-income commuters; environmental impact. Write an essay discussing two of the points and stating which is more important. Write 220-260 words.",
+      "min_words": 220,
+      "max_words": 260,
+      "recommended_minutes": 45,
+      "criteria": ["Content", "Communicative Achievement", "Organisation", "Language"],
+      "topics": ["CITIES_AND_TRANSPORT", "DISCOURSE_MARKERS", "HEDGING_AND_BOOSTING"],
+      "content_checks": [
+        {
+          "id": "two_points",
+          "description": "Develops two of the notes",
+          "any_of": ["congestion", "infrastructure", "low-income", "environment"]
+        },
+        {
+          "id": "evaluation",
+          "description": "Evaluates which point is more important",
+          "any_of": ["more significant", "more important", "carries greater weight", "the decisive"]
+        },
+        {
+          "id": "conclusion",
+          "description": "Concludes the argument",
+          "any_of": ["in conclusion", "to conclude", "on balance", "ultimately"]
+        }
+      ]
+    },
+    {
+      "id": "C1-WRITE-PROPOSAL-01",
+      "part": 2,
+      "task_type": "PROPOSAL",
+      "title": "Proposal for a study skills programme",
+      "instructions": "Your college principal has asked students to propose ways of improving study skills support. Write a proposal describing the current situation, suggesting two practical measures and explaining the expected benefits. Write 220-260 words.",
+      "min_words": 220,
+      "max_words": 260,
+      "recommended_minutes": 45,
+      "criteria": ["Content", "Communicative Achievement", "Organisation", "Language"],
+      "topics": ["EDUCATION_AND_TRAINING", "NOMINALISATION", "FORMAL_REGISTER_AND_TONE"],
+      "content_checks": [
+        {
+          "id": "situation",
+          "description": "Describes the current situation",
+          "any_of": ["currently", "at present", "the current", "students report"]
+        },
+        {
+          "id": "measures",
+          "description": "Suggests practical measures",
+          "any_of": ["propose", "suggest", "recommend", "we could introduce"]
+        },
+        {
+          "id": "benefits",
+          "description": "Explains expected benefits",
+          "any_of": ["benefit", "would improve", "would enable", "expected outcome"]
+        }
+      ]
+    },
+    {
+      "id": "C1-WRITE-REPORT-01",
+      "part": 2,
+      "task_type": "REPORT",
+      "title": "Report on student wellbeing",
+      "instructions": "Your college has conducted a survey on student wellbeing. Write a report for the college council summarising the findings, identifying two main problems and recommending action. Write 220-260 words.",
+      "min_words": 220,
+      "max_words": 260,
+      "recommended_minutes": 45,
+      "criteria": ["Content", "Communicative Achievement", "Organisation", "Language"],
+      "topics": ["HEALTH_AND_MEDICINE_B2", "NOMINALISATION", "DISCOURSE_MARKERS"],
+      "content_checks": [
+        {
+          "id": "findings",
+          "description": "Summarises survey findings",
+          "any_of": ["survey", "findings", "respondents", "the majority"]
+        },
+        {
+          "id": "problems",
+          "description": "Identifies two main problems",
+          "any_of": ["problem", "concern", "issue", "difficulty"]
+        },
+        {
+          "id": "recommendations",
+          "description": "Recommends action",
+          "any_of": ["recommend", "should", "it would be advisable", "action"]
+        }
+      ]
+    }
+  ]
+}

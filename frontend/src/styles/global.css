@@ -1892,6 +1892,123 @@ textarea {
   font-size: 0.76rem;
 }
 
+/* ---------- Writing ---------- */
+
+.topic-card--static {
+  cursor: default;
+}
+
+.topic-card--static:hover {
+  transform: none;
+  box-shadow: var(--shadow);
+  border-color: var(--line);
+}
+
+.writing-editor {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+  padding: 14px 16px;
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  line-height: 1.7;
+  resize: vertical;
+  min-height: 320px;
+}
+
+.writing-editor:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(15, 95, 90, 0.12);
+  outline: none;
+  background: var(--surface);
+}
+
+.writing-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.writing-toolbar .button-row {
+  margin-top: 0;
+}
+
+.writing-counter {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.writing-counter strong {
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  color: var(--ink);
+}
+
+.writing-criteria {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 18px;
+}
+
+.writing-evidence {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--accent);
+  background: var(--surface-2);
+  border-radius: 0 10px 10px 0;
+  font-family: var(--font-serif);
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.writing-text {
+  white-space: pre-wrap;
+  background: var(--surface-2);
+  border-radius: 12px;
+  padding: 16px 18px;
+  font-family: var(--font-serif);
+  line-height: 1.75;
+  margin-bottom: 16px;
+}
+
+.priority-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.priority-list li {
+  position: relative;
+  padding: 8px 0 8px 24px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+
+.priority-list li:last-child {
+  border-bottom: 0;
+}
+
+.priority-list li::before {
+  content: "→";
+  position: absolute;
+  left: 2px;
+  top: 8px;
+  color: var(--accent-dark);
+  font-weight: 700;
+}
+
 /* ---------- Responsive ---------- */
 
 @media (max-width: 1080px) {

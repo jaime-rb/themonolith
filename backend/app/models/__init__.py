@@ -5,6 +5,7 @@ from app.models.catalog import ExamType, LearningObjective, Level, Topic, TopicR
 from app.models.exercise import AnswerKey, Exercise, ExerciseItem
 from app.models.learning import Attempt, ErrorRecord, ReviewSchedule, StudySession, TopicProgress
 from app.models.user import User
+from app.models.writing import WritingEvaluation, WritingSubmission, WritingTask
 
 __all__ = [
     "Base",
@@ -24,4 +25,7 @@ __all__ = [
     "ErrorRecord",
     "TopicProgress",
     "ReviewSchedule",
+    "WritingTask",
+    "WritingSubmission",
+    "WritingEvaluation",
 ]

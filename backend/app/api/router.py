@@ -9,6 +9,7 @@ from app.api import (
     routes_progress,
     routes_sessions,
     routes_stats,
+    routes_writing,
 )
 
 api_router = APIRouter()
@@ -20,3 +21,4 @@ api_router.include_router(routes_attempts.router)
 api_router.include_router(routes_progress.router)
 api_router.include_router(routes_sessions.router)
 api_router.include_router(routes_stats.router)
+api_router.include_router(routes_writing.router)

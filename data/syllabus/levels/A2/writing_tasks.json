@@ -1,0 +1,98 @@
+{
+  "level": "A2",
+  "version": "1.0",
+  "tasks": [
+    {
+      "id": "A2-WRITE-EMAIL-01",
+      "part": 6,
+      "task_type": "EMAIL",
+      "title": "Reply to an invitation",
+      "instructions": "Your friend Sam invited you to a birthday party on Saturday. Write an email to Sam. Say thank you, say if you can come, and ask what time the party starts. Write about 25 words.",
+      "min_words": 25,
+      "max_words": 35,
+      "recommended_minutes": 10,
+      "criteria": ["Content", "Organisation", "Language"],
+      "topics": ["IMPERATIVES_AND_REQUESTS", "FREE_TIME_AND_HOBBIES"],
+      "content_checks": [
+        {
+          "id": "greeting",
+          "description": "Opens with a greeting",
+          "any_of": ["hi", "hello", "dear"]
+        },
+        {
+          "id": "thanks",
+          "description": "Thanks Sam for the invitation",
+          "any_of": ["thank", "thanks"]
+        },
+        {
+          "id": "answer",
+          "description": "Says whether they can come",
+          "any_of": ["can come", "can't come", "cannot come", "i can", "i can't", "sorry"]
+        },
+        {
+          "id": "question",
+          "description": "Asks what time the party starts",
+          "any_of": ["what time", "when does", "when is", "what time does"]
+        }
+      ]
+    },
+    {
+      "id": "A2-WRITE-STORY-01",
+      "part": 7,
+      "task_type": "STORY",
+      "title": "A day at the beach",
+      "instructions": "Look at the three pictures: a family arrives at the beach, they swim, then it starts to rain. Write a story of about 35 words. Use the past simple.",
+      "min_words": 35,
+      "max_words": 45,
+      "recommended_minutes": 15,
+      "criteria": ["Content", "Organisation", "Language"],
+      "topics": ["PAST_TENSES", "WEATHER_AND_SEASONS"],
+      "content_checks": [
+        {
+          "id": "arrival",
+          "description": "Mentions arriving at the beach",
+          "any_of": ["arrived", "went to the beach", "got to the beach"]
+        },
+        {
+          "id": "swimming",
+          "description": "Mentions swimming",
+          "any_of": ["swim", "swam", "in the sea", "in the water"]
+        },
+        {
+          "id": "rain",
+          "description": "Mentions the rain",
+          "any_of": ["rain", "rained", "raining"]
+        },
+        {
+          "id": "ending",
+          "description": "Has a closing idea",
+          "any_of": ["went home", "home", "unhappy", "wet"]
+        }
+      ]
+    },
+    {
+      "id": "A2-WRITE-NOTE-01",
+      "part": 6,
+      "task_type": "EMAIL",
+      "title": "A note to your teacher",
+      "instructions": "You cannot go to class tomorrow. Write a short note to your teacher. Say why you cannot go and ask about the homework. Write about 25 words.",
+      "min_words": 25,
+      "max_words": 35,
+      "recommended_minutes": 10,
+      "criteria": ["Content", "Organisation", "Language"],
+      "topics": ["DAILY_ROUTINE", "OBLIGATION_AND_ADVICE_A2"],
+      "content_checks": [
+        {
+          "id": "reason",
+          "description": "Explains why they cannot attend",
+          "any_of": ["because", "i am ill", "i'm ill", "i am sick", "doctor"]
+        },
+        {
+          "id": "homework",
+          "description": "Asks about the homework",
+          "any_of": ["homework", "what should i do", "what do i need"]
+        }
+      ]
+    }
+  ]
+}

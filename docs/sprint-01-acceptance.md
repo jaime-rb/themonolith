@@ -26,7 +26,7 @@ Verified manually and with automated tests:
 
 ```bash
 cd backend && ../.venv/bin/pytest -q
-# 47 passed (26 from sprint 1 + 21 for profiles and statistics)
+# 83 passed across sprint 1 and phases 1.5, 2 and 3
 ```
 
 The test `test_full_practice_cycle` generates a B1 exercise, submits wrong

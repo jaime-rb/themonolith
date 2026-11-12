@@ -1,0 +1,103 @@
+{
+  "level": "B1",
+  "version": "1.0",
+  "tasks": [
+    {
+      "id": "B1-WRITE-EMAIL-01",
+      "part": 1,
+      "task_type": "EMAIL",
+      "title": "Email about a visit",
+      "instructions": "Your English friend Alex is coming to your town next month. Write an email to Alex. Tell him what you can do together, suggest a day, and say what he should bring. Write 100-120 words.",
+      "min_words": 100,
+      "max_words": 120,
+      "recommended_minutes": 20,
+      "criteria": ["Content", "Communicative Achievement", "Organisation", "Language"],
+      "topics": ["FUTURE_FORMS", "MAKING_SUGGESTIONS", "TRAVEL_AND_HOLIDAYS"],
+      "content_checks": [
+        {
+          "id": "greeting",
+          "description": "Opens with an appropriate greeting",
+          "any_of": ["hi", "hello", "dear"]
+        },
+        {
+          "id": "activities",
+          "description": "Suggests activities",
+          "any_of": ["we could", "we can", "how about", "let's", "visit", "go to"]
+        },
+        {
+          "id": "day",
+          "description": "Suggests or agrees a day",
+          "any_of": ["saturday", "sunday", "next week", "on friday", "weekend"]
+        },
+        {
+          "id": "advice",
+          "description": "Says what to bring",
+          "any_of": ["bring", "you should", "you'll need", "don't forget"]
+        },
+        {
+          "id": "closing",
+          "description": "Closes the email",
+          "any_of": ["see you", "best wishes", "all the best", "bye", "take care"]
+        }
+      ]
+    },
+    {
+      "id": "B1-WRITE-ARTICLE-01",
+      "part": 2,
+      "task_type": "ARTICLE",
+      "title": "A hobby I enjoy",
+      "instructions": "You see this announcement in an English magazine: 'We want to know about a hobby you enjoy. Write an article telling us what the hobby is, why you started it and why you recommend it.' Write 100-120 words.",
+      "min_words": 100,
+      "max_words": 120,
+      "recommended_minutes": 25,
+      "criteria": ["Content", "Communicative Achievement", "Organisation", "Language"],
+      "topics": ["FREE_TIME_AND_HOBBIES", "GERUNDS_AND_INFINITIVES", "CONJUNCTIONS_AND_LINKERS"],
+      "content_checks": [
+        {
+          "id": "hobby",
+          "description": "Names the hobby",
+          "any_of": ["hobby", "i enjoy", "i love", "my favourite"]
+        },
+        {
+          "id": "reason",
+          "description": "Explains why they started",
+          "any_of": ["started", "began", "because", "when i was"]
+        },
+        {
+          "id": "recommendation",
+          "description": "Recommends the hobby",
+          "any_of": ["recommend", "you should try", "why not try", "try it"]
+        }
+      ]
+    },
+    {
+      "id": "B1-WRITE-STORY-01",
+      "part": 2,
+      "task_type": "STORY",
+      "title": "The lost phone",
+      "instructions": "Your English teacher has asked you to write a story. Your story must begin with this sentence: 'When I got off the bus, I realised my phone was gone.' Write 100-120 words.",
+      "min_words": 100,
+      "max_words": 120,
+      "recommended_minutes": 25,
+      "criteria": ["Content", "Communicative Achievement", "Organisation", "Language"],
+      "topics": ["PAST_TENSES", "PAST_PERFECT", "RELATIVE_CLAUSES"],
+      "content_checks": [
+        {
+          "id": "opening",
+          "description": "Uses the required opening sentence",
+          "any_of": ["when i got off the bus", "my phone was gone"]
+        },
+        {
+          "id": "problem",
+          "description": "Describes the problem",
+          "any_of": ["phone", "lost", "gone", "missing"]
+        },
+        {
+          "id": "resolution",
+          "description": "Resolves the story",
+          "any_of": ["found", "finally", "in the end", "luckily", "never found"]
+        }
+      ]
+    }
+  ]
+}

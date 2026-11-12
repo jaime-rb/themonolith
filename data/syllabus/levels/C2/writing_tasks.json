@@ -1,0 +1,93 @@
+{
+  "level": "C2",
+  "version": "1.0",
+  "tasks": [
+    {
+      "id": "C2-WRITE-ESSAY-01",
+      "part": 1,
+      "task_type": "ESSAY",
+      "title": "Regulating artificial intelligence",
+      "instructions": "Read the two texts about regulating artificial intelligence. Write an essay summarising the key ideas from both texts and evaluating them, stating your own position. Write 240-280 words.",
+      "min_words": 240,
+      "max_words": 280,
+      "recommended_minutes": 50,
+      "criteria": ["Content", "Communicative Achievement", "Organisation", "Language"],
+      "topics": ["POLITICS_AND_GOVERNANCE_C2", "ACADEMIC_DISCOURSE_C2", "HEDGING_AND_BOOSTING"],
+      "content_checks": [
+        {
+          "id": "summary",
+          "description": "Summarises both positions",
+          "any_of": ["first text", "second text", "the writer argues", "according to"]
+        },
+        {
+          "id": "evaluation",
+          "description": "Evaluates the arguments",
+          "any_of": ["however", "the argument overlooks", "more persuasive", "questionable"]
+        },
+        {
+          "id": "position",
+          "description": "States a clear position",
+          "any_of": ["i would argue", "my position", "on balance", "it seems to me"]
+        }
+      ]
+    },
+    {
+      "id": "C2-WRITE-REVIEW-01",
+      "part": 2,
+      "task_type": "REVIEW",
+      "title": "Review of a work of non-fiction",
+      "instructions": "A literary journal has invited reviews of a work of non-fiction. Write a review describing its content, assessing its argument and recommending it to a specific readership. Write 280-320 words.",
+      "min_words": 280,
+      "max_words": 320,
+      "recommended_minutes": 50,
+      "criteria": ["Content", "Communicative Achievement", "Organisation", "Language"],
+      "topics": ["LITERATURE_AND_CRITICISM", "ACADEMIC_DISCOURSE_C2", "COLLOCATIONS"],
+      "content_checks": [
+        {
+          "id": "content",
+          "description": "Describes the content",
+          "any_of": ["the book", "the author", "chapters", "examines"]
+        },
+        {
+          "id": "assessment",
+          "description": "Assesses the argument",
+          "any_of": ["convincing", "persuasive", "flawed", "rigorous", "problematic"]
+        },
+        {
+          "id": "readership",
+          "description": "Names a specific readership",
+          "any_of": ["readers", "anyone interested", "specialists", "students of"]
+        }
+      ]
+    },
+    {
+      "id": "C2-WRITE-REPORT-01",
+      "part": 2,
+      "task_type": "REPORT",
+      "title": "Report on remote working",
+      "instructions": "An international organisation has commissioned a report on the long-term effects of remote working. Write a report outlining the evidence, assessing competing interpretations and recommending policy priorities. Write 280-320 words.",
+      "min_words": 280,
+      "max_words": 320,
+      "recommended_minutes": 50,
+      "criteria": ["Content", "Communicative Achievement", "Organisation", "Language"],
+      "topics": ["ECONOMICS_AND_GLOBALISATION", "WORK_AND_CAREERS_B2", "ACADEMIC_DISCOURSE_C2"],
+      "content_checks": [
+        {
+          "id": "evidence",
+          "description": "Outlines the evidence",
+          "any_of": ["evidence", "studies", "data", "research"]
+        },
+        {
+          "id": "interpretations",
+          "description": "Assesses competing interpretations",
+          "any_of": ["interpretation", "critics argue", "supporters", "alternative view"]
+        },
+        {
+          "id": "priorities",
+          "description": "Recommends policy priorities",
+          "any_of": ["priority", "recommend", "should prioritise", "policy"]
+        }
+      ]
+    }
+  ]
+}
