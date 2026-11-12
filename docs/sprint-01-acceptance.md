@@ -26,7 +26,7 @@ Verified manually and with automated tests:
 
 ```bash
 cd backend && ../.venv/bin/pytest -q
-# 106 passed across sprint 1 and phases 1.5, 2, 3 and 4
+# 134 passed across sprint 1 and phases 1.5, 2, 3 and 4
 ```
 
 The test `test_full_practice_cycle` generates a B1 exercise, submits wrong
@@ -64,6 +64,8 @@ asserts that mastery increases.
 - Listening tasks with browser-synthesised audio and a hidden transcript, and
   speaking with transcript-based criteria where pronunciation is reported as
   not assessed (`docs/listening-speaking.md`).
+- Optional DeepSeek provider for exercise generation, validated by the same
+  rules as the curated bank (`docs/exercise-providers.md`).
 
 ## Deliberately out of scope
 

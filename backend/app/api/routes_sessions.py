@@ -8,6 +8,7 @@ from app.api.serializers import serialize_session
 from app.config import get_settings
 from app.constants import LEVEL_CODES
 from app.db import get_db
+from app.engines.exercise.llm import is_stub_provider
 from app.engines.exercise.llm.stub import bank_index
 from app.models import User
 from app.schemas.session import AdaptiveSessionRequest, CreateSessionRequest
@@ -19,7 +20,7 @@ router = APIRouter(prefix="/sessions", tags=["sessions"])
 
 def _bank_index(level: str) -> dict[str, list[dict[str, str]]] | None:
     settings = get_settings()
-    if settings.llm_provider.lower() != "stub":
+    if not is_stub_provider(settings.llm_provider):
         return None
     return bank_index(settings.examples_dir, level)
 

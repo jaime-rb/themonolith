@@ -281,7 +281,8 @@ that plan:
 
 - **New provider:** implement the `LLMProvider` protocol in
   `engines/exercise/llm/` and add it to `get_provider`. No other module needs to
-  change.- **New exercise type:** add it to `constants.py`, extend the validator and
+  change. The shipped adapters are the offline curated bank and DeepSeek; see
+  `docs/exercise-providers.md` for the contract, error mapping and configuration.- **New exercise type:** add it to `constants.py`, extend the validator and
   corrector, then add a template or provider instruction.
 - **New level:** add JSON files under `data/syllabus/levels/` and run the
   importer.

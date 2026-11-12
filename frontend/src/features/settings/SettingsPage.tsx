@@ -143,7 +143,16 @@ export function SettingsPage() {
               </div>
               <div>
                 <dt>LLM provider</dt>
-                <dd>{healthState.data.llm_provider}</dd>
+                <dd>
+                  {healthState.data.llm_provider}{" "}
+                  <Badge tone={healthState.data.llm_ready ? "success" : "warning"}>
+                    {healthState.data.llm_ready ? "ready" : "missing key"}
+                  </Badge>
+                </dd>
+              </div>
+              <div>
+                <dt>LLM model</dt>
+                <dd>{healthState.data.llm_model}</dd>
               </div>
               <div>
                 <dt>Topics imported</dt>

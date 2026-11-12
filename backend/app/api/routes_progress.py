@@ -9,6 +9,7 @@ from app.api.serializers import serialize_progress
 from app.config import get_settings
 from app.constants import CATEGORIES, LEVEL_CODES
 from app.db import get_db
+from app.engines.exercise.llm import is_stub_provider
 from app.engines.exercise.llm.stub import bank_coverage
 from app.engines.learning.dashboard import build_dashboard
 from app.engines.learning.errors import list_errors, resolve_error
@@ -20,7 +21,7 @@ router = APIRouter(tags=["progress"])
 
 def _available_topic_ids(level: str) -> set[str] | None:
     settings = get_settings()
-    if settings.llm_provider.lower() != "stub":
+    if not is_stub_provider(settings.llm_provider):
         return None
     return set(bank_coverage(settings.examples_dir, level).keys())
 

@@ -13,6 +13,7 @@ from app.constants import CATEGORIES, EXERCISE_TYPES, LEVEL_CODES
 from app.db import get_db
 from app.engines.knowledge.catalog_loader import CatalogError
 from app.engines.knowledge.importer import import_catalog
+from app.engines.exercise.llm import is_stub_provider
 from app.engines.exercise.llm.stub import bank_coverage
 from app.engines.learning.progress import as_utc
 from app.models import ExamType, Exercise, Level, Topic, TopicProgress, TopicRelation, User
@@ -190,7 +191,7 @@ def get_bank_coverage(level: str) -> dict[str, object]:
     if level not in LEVEL_CODES:
         raise HTTPException(status_code=400, detail=f"Unknown level '{level}'")
     settings = get_settings()
-    if settings.llm_provider.lower() != "stub":
+    if not is_stub_provider(settings.llm_provider):
         return {
             "level": level,
             "provider": settings.llm_provider,

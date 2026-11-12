@@ -24,8 +24,10 @@ def generate_exercise(
     if level not in LEVEL_CODES:
         raise HTTPException(status_code=400, detail=f"Unknown level '{payload.level}'")
 
-    generator = ExerciseGenerator(db, get_settings())
+    # Provider construction can fail too (missing key, unknown provider), so it
+    # belongs inside the try block to report a 503 instead of a 500.
     try:
+        generator = ExerciseGenerator(db, get_settings())
         exercise = generator.generate(
             level=level,
             topic_id=payload.topic_id,

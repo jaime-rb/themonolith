@@ -15,7 +15,7 @@ provider interface.
 
 ## Status
 
-- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 106 tests passing.
+- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 134 tests passing.
 - **Frontend:** React + TypeScript + Vite. Production build passing.
 - **Levels:** A2, B1, B2, C1 and C2 with catalogue, exam structure and
   objectives.
@@ -34,6 +34,9 @@ provider interface.
   the transcript hidden until an attempt exists.
 - **Speaking:** self-recording, optional browser transcription and rule-based
   feedback per criterion. Pronunciation is deliberately not scored.
+- **Providers:** the offline curated bank by default; an optional DeepSeek
+  adapter (`deepseek-chat` or `deepseek-reasoner`) whose replies go through the
+  same validator before being shown.
 
 Not yet implemented: mock exams, authentication, PostgreSQL, PDF import and any
 acoustic analysis of speech. Their screens are present and labelled with the
@@ -77,9 +80,13 @@ Defaults work without a `.env`. Copy `.env.example` to `.env` to change them.
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `CAMBRIDGE_DATABASE_URL` | `sqlite:///<repo>/database/cambridge.db` | Database URL |
-| `CAMBRIDGE_LLM_PROVIDER` | `stub` | Exercise provider |
-| `CAMBRIDGE_LLM_MODEL` | `curated-stub-v1` | Model label stored with exercises |
-| `CAMBRIDGE_LLM_API_KEY` | empty | Backend-only key for future providers |
+| `CAMBRIDGE_LLM_PROVIDER` | `stub` | `stub`, `deepseek`, `deepseek-chat` or `deepseek-reasoner` |
+| `CAMBRIDGE_LLM_MODEL` | `curated-stub-v1` | Model label stored with exercises; ignored when the provider alias pins it |
+| `CAMBRIDGE_LLM_API_KEY` | empty | Backend-only key; required by remote providers |
+| `CAMBRIDGE_LLM_BASE_URL` | `https://api.deepseek.com` | Endpoint for DeepSeek or a compatible proxy |
+| `CAMBRIDGE_LLM_TIMEOUT_SECONDS` | `60` | Per-request timeout |
+| `CAMBRIDGE_LLM_TEMPERATURE` | `0.7` | Sampling temperature (ignored by `deepseek-reasoner`) |
+| `CAMBRIDGE_LLM_MAX_TOKENS` | `2000` | Response budget |
 | `CAMBRIDGE_AUTO_CREATE_DB` | `true` | Create tables on startup |
 | `CAMBRIDGE_AUTO_SEED` | `true` | Import catalogue when the DB is empty |
 | `CAMBRIDGE_SESSION_COOKIE_NAME` | `cambridge_profile` | Name of the profile cookie |
@@ -89,6 +96,38 @@ Defaults work without a `.env`. Copy `.env.example` to `.env` to change them.
 | `CAMBRIDGE_CORS_ORIGINS` | localhost Vite origins | Allowed browser origins |
 
 API keys stay in the backend. They are never sent to the browser or committed.
+
+## Using DeepSeek
+
+The default provider is the offline curated bank. To generate exercises with
+DeepSeek instead, add three lines to `.env`:
+
+```bash
+CAMBRIDGE_LLM_PROVIDER=deepseek
+CAMBRIDGE_LLM_MODEL=deepseek-chat
+CAMBRIDGE_LLM_API_KEY=sk-...
+```
+
+Then restart the backend and check `GET /api/health`: it reports
+`llm_provider`, `llm_model` and `llm_ready`. The Settings screen shows the same
+information, including a warning badge when the key is missing.
+
+Notes on behaviour:
+
+- `deepseek-reasoner` can be selected either as the provider alias or as the
+  model. In that case JSON mode and temperature are omitted, because the API
+  rejects `response_format` for reasoning models.
+- Every reply is parsed tolerantly (markdown fences and surrounding prose are
+  stripped) and then validated by the same deterministic validator as the
+  curated bank. Rejected exercises are stored with `status = REJECTED` for
+  traceability and never served.
+- Each exercise records provider, model, finish reason and token usage in
+  `generation_meta`, so cost and provenance can be audited later.
+- Provider failures return `503` with a precise reason (`unauthorized`,
+  `rate_limited`, `timeout`, `network`, `invalid_json`, `http_error`). There is
+  no silent fallback to the bank: a misconfigured key is reported, not hidden.
+- With a remote provider, coverage endpoints report `unrestricted: true`, so
+  recommendations no longer filter topics by the size of the offline bank.
 
 ## What you can do
 
@@ -290,7 +329,8 @@ Backend tests cover normalisation, validation rules, the scheduler, the full
 practice cycle, generation fallback, idempotent catalogue import, profile
 isolation, cookie tampering, deletion cascade, the statistics calculations,
 multilevel coverage, adaptive planning, bank/catalogue consistency, writing
-evaluation and listening/speaking contracts.
+evaluation, listening/speaking contracts and the DeepSeek adapter (request
+shape, error mapping, JSON tolerance and rejection of invalid output).
 
 ## Documentation
 
@@ -303,6 +343,8 @@ evaluation and listening/speaking contracts.
 - `docs/listening-speaking.md` — listening audio, speaking flow, criteria and
   what is deliberately not measured
 - `docs/catalog-format.md` — content files, overlays, validation and bank format
+- `docs/exercise-providers.md` — offline bank, DeepSeek adapter, prompts and
+  failure modes
 - `docs/architecture.md` — engines, flows, data model and extension points
 - `docs/sprint-01-acceptance.md` — sprint checklist and verified acceptance
 - `data/syllabus/schema/topic.schema.json` — formal JSON Schema

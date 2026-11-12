@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app import __version__
 from app.config import get_settings
 from app.db import get_db
+from app.engines.exercise.llm import resolve_model_name
 from app.models import Attempt, Exercise, Topic
 
 router = APIRouter(tags=["health"])
@@ -26,5 +27,7 @@ def health(db: Session = Depends(get_db)) -> dict[str, object]:
         "version": __version__,
         "environment": settings.environment,
         "llm_provider": settings.llm_provider,
+        "llm_model": resolve_model_name(settings.llm_provider, settings.llm_model),
+        "llm_ready": settings.llm_ready,
         "counts": counts,
     }

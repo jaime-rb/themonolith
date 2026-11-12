@@ -475,6 +475,8 @@ export interface Health {
   version: string;
   environment: string;
   llm_provider: string;
+  llm_model: string;
+  llm_ready: boolean;
   counts: { topics: number; exercises: number; attempts: number };
 }
 

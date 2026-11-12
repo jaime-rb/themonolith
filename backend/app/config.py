@@ -7,6 +7,8 @@ from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from app.constants import STUB_PROVIDERS
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -30,6 +32,11 @@ class Settings(BaseSettings):
     llm_provider: str = "stub"
     llm_model: str = "curated-stub-v1"
     llm_api_key: str | None = None
+    # Only used by remote providers; ignored by the offline stub.
+    llm_base_url: str | None = None
+    llm_timeout_seconds: float = 60.0
+    llm_temperature: float = 0.7
+    llm_max_tokens: int = 2000
 
     auto_create_db: bool = True
     auto_seed: bool = True
@@ -51,6 +58,15 @@ class Settings(BaseSettings):
     @property
     def is_sqlite(self) -> bool:
         return self.database_url.startswith("sqlite")
+
+    @property
+    def llm_ready(self) -> bool:
+        """True when the selected provider can be used without further setup."""
+
+        provider = (self.llm_provider or "stub").lower().strip()
+        if provider in STUB_PROVIDERS:
+            return True
+        return bool(self.llm_api_key)
 
     def ensure_directories(self) -> None:
         (REPO_ROOT / "database").mkdir(parents=True, exist_ok=True)

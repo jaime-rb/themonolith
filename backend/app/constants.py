@@ -64,6 +64,17 @@ CORRECTION_CRITERIA_VERSION = "v1"
 VALIDATOR_VERSION = "v1"
 PROMPT_VERSION = "v1"
 
+# Provider names that resolve to the offline curated bank. Everything else is
+# treated as a remote model that needs an API key.
+STUB_PROVIDERS: tuple[str, ...] = ("stub", "curated", "curated-stub-v1")
+
+# DeepSeek aliases accepted by CAMBRIDGE_LLM_PROVIDER. "deepseek" uses the
+# configured model (or the default), while the other aliases pin the model.
+DEEPSEEK_PROVIDER_ALIASES: dict[str, str] = {
+    "deepseek-chat": "deepseek-chat",
+    "deepseek-reasoner": "deepseek-reasoner",
+}
+
 # Score weighting for mastery estimation. The difficulty of an exercise is
 # approximated by its maximum score (1 for standard items).
 MIN_ATTEMPTS_FOR_CONFIDENCE = 4

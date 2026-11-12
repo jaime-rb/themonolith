@@ -480,6 +480,22 @@ Esto permitirá investigar y corregir errores sistemáticos. El tipo de ejercici
 y la dificultad registrados permiten además analizar el rendimiento por formato
 en §20.
 
+### 9.5. Proveedores implementados
+
+| Proveedor | Estado | Notas |
+| --- | --- | --- |
+| `stub` | Implementado | Banco curado offline, sin clave ni red |
+| `deepseek` | Implementado | API compatible con OpenAI; `deepseek-chat` y `deepseek-reasoner` |
+
+El adaptador de DeepSeek vive en `backend/app/engines/exercise/llm/deepseek.py`
+y se selecciona con `CAMBRIDGE_LLM_PROVIDER`. La clave se lee solo en el backend
+(`CAMBRIDGE_LLM_API_KEY`). Las respuestas del modelo nunca se sirven sin pasar
+por el validador determinista, y los errores del proveedor se devuelven como
+`503` con un motivo explícito (`unauthorized`, `rate_limited`, `timeout`,
+`network`, `invalid_json`, `http_error`), sin sustituirlos silenciosamente por
+el banco curado. El uso de tokens y el motivo de finalización quedan en
+`generation_meta`. Detalles en `docs/exercise-providers.md`.
+
 ------------------------------------------------------------------------
 
 ## 10. Sistema de seguimiento del aprendizaje
@@ -700,7 +716,7 @@ Tareas:
 - [x] Definir identificadores y categorías.
 - [x] Crear el esquema JSON del catálogo.
 - [x] Diseñar los primeros prototipos de interfaz.
-- [x] Elegir proveedor y modelo LLM (interfaz; proveedor real pendiente).
+- [x] Elegir proveedor y modelo LLM (interfaz implementada y adaptador DeepSeek).
 - [x] Definir criterios de calidad de ejercicios.
 - [ ] Definir dimensiones y fórmulas de estadísticas (§20.2–20.4).
 - [ ] Definir reglas de creación, cambio y borrado de perfiles (§21.3).
@@ -727,7 +743,7 @@ Tareas:
 - [x] Mostrar explicaciones.
 - [x] Crear historial de actividad.
 - [ ] Implementar Parts 5–8 con textos largos y matching.
-- [ ] Conectar un proveedor LLM real.
+- [x] Conectar un proveedor LLM real (DeepSeek, validado por las mismas reglas).
 - [ ] Medir tiempo por ítem (`time_spent_ms`).
 
 **Criterio de finalización:** poder generar, realizar, corregir y consultar
@@ -1006,7 +1022,9 @@ Antes de comenzar el desarrollo habrá que cerrar estas cuestiones:
 - [x] ¿Los perfiles serán solo locales o también en servidor? → locales, sin contraseña.
 - [x] ¿Se permitirá archivar perfiles además de borrarlos? → sí.
 - [x] ¿Qué granularidad de evolución se ofrece por defecto: día, semana o mes? → automática.
-- [ ] ¿Qué proveedor LLM se utilizará inicialmente?
+- [x] ¿Qué proveedor LLM se utilizará inicialmente? → DeepSeek vía API
+  compatible con OpenAI, con el banco curado como alternativa offline y
+  validación determinista de todas las respuestas (`docs/exercise-providers.md`).
 - [ ] ¿Qué materiales oficiales o licenciados estarán disponibles?
 - [ ] ¿Qué niveles se implementarán primero?
 - [ ] ¿Se permitirá importar PDFs desde la primera versión?
