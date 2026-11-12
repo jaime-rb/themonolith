@@ -619,6 +619,98 @@ def test_define_rejects_an_empty_answer(client):
         _drop_entry(entry_id)
 
 
+def test_session_schedules_a_prefetch_only_for_cards_without_a_meaning(client, monkeypatch):
+    """The meanings are asked for after the reply, so the card is on screen first."""
+
+    seen: list[list[int]] = []
+
+    def fake_due_words(db, user, *, level, limit):
+        return {
+            "level": level,
+            "cards": [
+                {"id": 11, "definition": None},
+                {"id": 12, "definition": "Already here."},
+                {"id": 13, "definition": None},
+            ],
+            "due_count": 0,
+            "new_count": 3,
+            "total_available": 3,
+        }
+
+    monkeypatch.setattr(service, "due_words", fake_due_words)
+    monkeypatch.setattr(
+        service, "prefetch_definitions", lambda ids: seen.append(list(ids)) or 0
+    )
+
+    body = client.get("/api/vocabulary/session", params={"level": "C1"}).json()
+
+    assert body["level"] == "C1"
+    assert seen == [[11, 13]], "the card that already has a meaning is left alone"
+
+
+def test_prefetch_writes_the_meanings_and_never_overwrites_an_existing_one(monkeypatch):
+    bare = _bare_entry()
+    written = _bare_entry()
+    with SessionLocal() as db:
+        entry = db.get(VocabularyEntry, written)
+        entry.definition = "A meaning from the source file."
+        db.commit()
+
+    provider = _FakeProvider({"definition": "A meaning from the model.", "example": "Ex."})
+    monkeypatch.setattr(service, "get_provider", lambda settings: provider)
+    try:
+        assert service.prefetch_definitions([bare, written]) == 1
+        assert service.prefetch_definitions([bare, written]) == 0, "nothing left to write"
+
+        with SessionLocal() as db:
+            assert db.get(VocabularyEntry, bare).definition == "A meaning from the model."
+            assert db.get(VocabularyEntry, bare).definition_source == "ai:fake/fake-v1"
+            assert (
+                db.get(VocabularyEntry, written).definition == "A meaning from the source file."
+            ), "an imported definition is not replaced"
+    finally:
+        _drop_entry(bare)
+        _drop_entry(written)
+
+
+def test_prefetch_keeps_quiet_when_the_provider_cannot_answer(monkeypatch):
+    """A prefetch is an optimisation: it must never break a session or raise."""
+
+    bare = _bare_entry()
+
+    class _ExerciseOnly:
+        name = "exercise-only"
+        model = "v1"
+
+    monkeypatch.setattr(service, "get_provider", lambda settings: _ExerciseOnly())
+    try:
+        assert service.prefetch_definitions([bare]) == 0
+    finally:
+        _drop_entry(bare)
+
+
+def test_prefetch_leaves_alone_a_word_that_is_already_being_written(monkeypatch):
+    """The card asks for its own meaning the moment it appears.
+
+    Without the shared registry the prefetch would start on the same word one
+    moment later and the learner would be charged twice for one definition.
+    """
+
+    bare = _bare_entry()
+    provider = _FakeProvider({"definition": "A meaning.", "example": "Ex."})
+    monkeypatch.setattr(service, "get_provider", lambda settings: provider)
+    try:
+        with service._definition_lock(bare) as owned:
+            assert owned, "the test claims the word first"
+            assert service.prefetch_definitions([bare]) == 0
+
+        assert provider.calls == 0
+        with SessionLocal() as db:
+            assert db.get(VocabularyEntry, bare).definition is None
+    finally:
+        _drop_entry(bare)
+
+
 def test_import_accepts_a_tab_separated_file(tmp_path):
     path = tmp_path / "words.tsv"
     path.write_text("word\tlevel\nmixolydian\tC2\n", encoding="utf-8")

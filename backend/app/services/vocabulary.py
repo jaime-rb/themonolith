@@ -10,13 +10,17 @@ forget it, or want it back soon without having failed it.
 
 from __future__ import annotations
 
+import threading
+import time
+from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
-from typing import Any, Iterable
+from typing import Any, Iterable, Iterator
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.config import Settings
+from app.config import Settings, get_settings
+from app.db import SessionLocal
 from app.engines.exercise.llm import get_provider
 from app.engines.exercise.llm.base import ExerciseGenerationUnavailable
 from app.engines.learning.scheduler import next_review
@@ -36,6 +40,28 @@ DEFINITION_SYSTEM = (
     "You write short, precise dictionary entries for learners of British "
     "English. Answer with JSON only."
 )
+
+# Words whose meaning is being written right now. The card asks for its own
+# definition as soon as it appears and the prefetch works through the whole
+# session behind it, so without this the first card would be paid for twice.
+_INFLIGHT: set[int] = set()
+_INFLIGHT_LOCK = threading.Lock()
+
+
+@contextmanager
+def _definition_lock(entry_id: int) -> Iterator[bool]:
+    """Yield True when this caller is the one that should write the meaning."""
+
+    with _INFLIGHT_LOCK:
+        owned = entry_id not in _INFLIGHT
+        if owned:
+            _INFLIGHT.add(entry_id)
+    try:
+        yield owned
+    finally:
+        if owned:
+            with _INFLIGHT_LOCK:
+                _INFLIGHT.discard(entry_id)
 
 
 class VocabularyError(Exception):
@@ -340,6 +366,44 @@ def describe_word(
         return serialise_entry(entry, _get_state(db, user.id, entry.id))
 
     llm = provider or get_provider(settings)
+    with _definition_lock(entry.id) as owned:
+        if not owned:
+            # Someone else is writing this one (usually the session prefetch),
+            # so wait for the stored answer instead of paying for it twice.
+            if _wait_for_definition(db, entry):
+                return serialise_entry(entry, _get_state(db, user.id, entry.id))
+        _write_definition(db, entry, llm)
+    return serialise_entry(entry, _get_state(db, user.id, entry.id))
+
+
+def _wait_for_definition(
+    db: Session, entry: VocabularyEntry, timeout: float = 20.0
+) -> bool:
+    """Block until another request stores this meaning, or give up."""
+
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        # A rollback ends the read transaction; without it this session keeps its
+        # original snapshot and never sees the row the other request committed.
+        db.rollback()
+        fresh = db.get(VocabularyEntry, entry.id)
+        if fresh is not None and fresh.definition:
+            entry.definition = fresh.definition
+            entry.example = fresh.example
+            entry.definition_source = fresh.definition_source
+            return True
+        time.sleep(0.25)
+    return False
+
+
+def _write_definition(db: Session, entry: VocabularyEntry, llm) -> None:
+    """Ask the model for this sense and store the answer on the row.
+
+    Raises `VocabularyError` for every way this can fail, because the caller is
+    either answering a request and must report it, or prefetching and will
+    swallow it.
+    """
+
     complete = getattr(llm, "complete_json", None)
     if complete is None:
         raise VocabularyError(
@@ -349,9 +413,8 @@ def describe_word(
             code="provider_unsupported",
         )
 
-    prompt = _definition_prompt(entry)
     try:
-        raw = complete(prompt, system=DEFINITION_SYSTEM)
+        raw = complete(_definition_prompt(entry), system=DEFINITION_SYSTEM)
     except ExerciseGenerationUnavailable as exc:
         raise VocabularyError(str(exc), code="provider_error") from exc
     if not isinstance(raw, dict):
@@ -369,10 +432,49 @@ def describe_word(
     entry.definition = definition
     if example:
         entry.example = example
-    entry.definition_source = f"ai:{getattr(llm, 'name', 'unknown')}/{getattr(llm, 'model', 'unknown')}"
+    entry.definition_source = (
+        f"ai:{getattr(llm, 'name', 'unknown')}/{getattr(llm, 'model', 'unknown')}"
+    )
     db.commit()
     db.refresh(entry)
-    return serialise_entry(entry, _get_state(db, user.id, entry.id))
+
+
+def prefetch_definitions(entry_ids: Iterable[int]) -> int:
+    """Write the meanings a session is about to need, after the reply is sent.
+
+    Called in a thread once the cards have gone out. The learner spends a few
+    seconds thinking about the word, which is normally enough for a short
+    definition to arrive, so revealing a card rarely waits. Failures are
+    swallowed on purpose: this is an optimisation, and the card asks for the
+    same definition when it is revealed if this did not manage to write it.
+    """
+
+    ids = list(dict.fromkeys(entry_ids))[:MAX_SESSION]
+    if not ids:
+        return 0
+
+    try:
+        llm = get_provider(get_settings())
+    except Exception:  # a misconfigured provider must not break the session
+        return 0
+    if getattr(llm, "complete_json", None) is None:
+        return 0
+
+    written = 0
+    with SessionLocal() as db:
+        for entry_id in ids:
+            with _definition_lock(entry_id) as owned:
+                if not owned:
+                    continue
+                entry = db.get(VocabularyEntry, entry_id)
+                if entry is None or not entry.active or entry.definition:
+                    continue
+                try:
+                    _write_definition(db, entry, llm)
+                    written += 1
+                except Exception:
+                    db.rollback()
+    return written
 
 
 def _definition_prompt(entry: VocabularyEntry) -> str:

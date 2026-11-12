@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Badge, EmptyState, ErrorPanel, Loading, PageHeader } from "../../components/ui";
 import { useLevel } from "../../context/LevelContext";
 import { useAsync } from "../../hooks/useAsync";
@@ -20,10 +20,15 @@ const STATUS_LABEL: Record<VocabularyWord["status"], string> = {
 /**
  * Vocabulary review.
  *
- * The card hides the word until the learner commits to an answer, because
+ * The card hides the meaning until the learner commits to an answer, because
  * seeing it first turns recall into recognition. Grading is three-way: "known"
  * and "forgot" drive the shared scheduler, while "unsure" schedules a short
  * interval without counting a lapse.
+ *
+ * Meanings are written by the configured model when the imported list has none.
+ * The request starts as soon as the word appears, not when the learner reveals
+ * it, so thinking time is spent writing instead of waiting; the backend also
+ * prefetches the rest of the session once the cards are served.
  */
 export function VocabularyPage() {
   const { level } = useLevel();
@@ -32,11 +37,13 @@ export function VocabularyPage() {
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [defining, setDefining] = useState(false);
+  const [pending, setPending] = useState<number[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [finished, setFinished] = useState(false);
   const [sessionKey, setSessionKey] = useState(0);
+  // Requests already sent, so a re-render cannot ask twice for the same meaning.
+  const requested = useRef<Set<number>>(new Set());
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -44,6 +51,7 @@ export function VocabularyPage() {
     setFinished(false);
     setIndex(0);
     setRevealed(false);
+    requested.current.clear();
     try {
       const session = await api.vocabularySession(level);
       setCards(session.cards);
@@ -92,28 +100,37 @@ export function VocabularyPage() {
   }
 
   /**
-   * Ask the configured model for a meaning when the imported list has none.
+   * Make sure the current card has a meaning to show.
    *
-   * It is deliberately a button and not an automatic request: every definition
-   * costs a model call, and most cards never need one because the learner
-   * already knows the word.
+   * Called as soon as the word appears. It is not awaited by anything: when the
+   * answer arrives the card fills itself in, and if it never does the panel says
+   * so instead of leaving an empty space.
    */
-  async function define() {
-    if (!current) return;
-    setDefining(true);
-    setError(null);
+  const ensureDefinition = useCallback(async (card: VocabularyWord) => {
+    if (card.definition || requested.current.has(card.id)) return;
+    requested.current.add(card.id);
+    setPending((ids) => (ids.includes(card.id) ? ids : [...ids, card.id]));
     try {
-      const updated = await api.defineWord(current.id);
+      const updated = await api.defineWord(card.id);
       setCards((rows) => rows.map((row) => (row.id === updated.id ? updated : row)));
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Could not write a definition");
+      // Let a later visit retry rather than hiding the card behind a failed request.
+      requested.current.delete(card.id);
+      setError(
+        caught instanceof Error ? caught.message : "Could not get the meaning of this word",
+      );
     } finally {
-      setDefining(false);
+      setPending((ids) => ids.filter((id) => id !== card.id));
     }
-  }
+  }, []);
+
+  useEffect(() => {
+    if (current) void ensureDefinition(current);
+  }, [current, ensureDefinition]);
 
   function advance() {
     setRevealed(false);
+    setError(null);
     if (index + 1 >= cards.length) {
       setFinished(true);
       statsState.reload();
@@ -235,25 +252,16 @@ export function VocabularyPage() {
                   <p>{current.definition}</p>
                   {current.definition_source?.startsWith("ai:") && (
                     <p className="muted">
-                      Written by {current.definition_source.slice(3)}. Check it against a
-                      dictionary before trusting it.
+                      Written by {current.definition_source.slice(3)}.
                     </p>
                   )}
                 </>
               ) : (
-                <>
-                  <p className="muted">
-                    No definition was imported for this word. Judge from your own knowledge.
-                  </p>
-                  <button
-                    type="button"
-                    className="button button--secondary"
-                    onClick={() => void define()}
-                    disabled={busy || defining}
-                  >
-                    {defining ? "Writing a definition…" : "Write a definition"}
-                  </button>
-                </>
+                <p className="muted" aria-live="polite">
+                  {pending.includes(current.id)
+                    ? "Writing the meaning…"
+                    : "The meaning could not be written. Use your own knowledge for this one."}
+                </p>
               )}
               {current.example && (
                 <blockquote className="vocab-card__example">{current.example}</blockquote>

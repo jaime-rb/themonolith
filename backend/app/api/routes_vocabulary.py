@@ -6,7 +6,7 @@ never ships a word list of its own. Progress is per profile like everything else
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -41,18 +41,29 @@ class ReviewRequest(BaseModel):
 
 @router.get("/session")
 def session(
+    background: BackgroundTasks,
     level: str | None = Query(default=None),
     limit: int = Query(default=service.MAX_SESSION, ge=1, le=service.MAX_SESSION),
     profile: User = Depends(get_current_profile),
     db: Session = Depends(get_db),
 ) -> dict[str, object]:
-    """Words due now plus a few new ones."""
+    """Words due now plus a few new ones.
+
+    The meanings are written after the reply goes out, so the card is already on
+    screen while a model works on it. The endpoint stays fast even when a dozen
+    definitions have to be written from scratch.
+    """
 
     resolved = (level or profile.preferred_level or "B1").upper()
     try:
-        return service.due_words(db, profile, level=resolved, limit=limit)
+        body = service.due_words(db, profile, level=resolved, limit=limit)
     except service.VocabularyError as exc:
         raise _fail(exc) from exc
+
+    missing = [card["id"] for card in body["cards"] if not card["definition"]]  # type: ignore[index]
+    if missing:
+        background.add_task(service.prefetch_definitions, missing)
+    return body
 
 
 @router.post("/review")

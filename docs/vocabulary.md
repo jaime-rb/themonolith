@@ -158,7 +158,7 @@ never tested.
 | GET | `/api/vocabulary/session?level=&limit=` | Due words plus new ones |
 | POST | `/api/vocabulary/review` | `{entry_id, result}` with `known`, `forgot` or `unsure` |
 | POST | `/api/vocabulary/{id}/dismiss` | Mark known without a review |
-| POST | `/api/vocabulary/{id}/define` | Write a definition for a word that has none |
+| POST | `/api/vocabulary/{id}/define` | Write the meaning of a word that has none (the review calls it for you) |
 | DELETE | `/api/vocabulary/{id}/state` | Reset a word to `new` |
 | GET | `/api/vocabulary/words?level=&status=&topic=&q=` | Browse and search |
 | GET | `/api/vocabulary/stats?level=` | Counts, due total, coverage, accuracy |
@@ -176,18 +176,34 @@ and never shared.
 
 `active = false` hides an entry without deleting the learner's history for it.
 
-## Definitions on demand
+## Definitions written by the model
 
 Import lists often carry only the headword, and a card whose meaning is empty
-teaches nothing. When a revealed card has no definition, the learner can press
-**Write a definition**: one model call produces a definition and an example at
-the entry's own CEFR level, and the text is stored on the row, so it is paid for
-once and shared by every profile using this database.
+teaches nothing. Nothing is asked of the learner here: a word without a meaning
+gets one written for it, and the card simply shows it when revealed.
 
-The result is tagged `definition_source = ai:<provider>/<model>` and the card
-says so, because a meaning written by a model is not a dictionary entry and can
-be wrong. The stub provider cannot answer with JSON, so with it the endpoint
-returns `503 provider_unsupported` instead of inventing text.
+Two things happen, so the text is usually already there by the time it is
+needed:
+
+1. **When the session is served**, the endpoint returns the cards and then, in a
+   background thread, writes the meanings for every card that has none. The
+   reply is not delayed by any of it.
+2. **When a card appears**, the page asks for that one word directly. That covers
+   the first card (the prefetch has barely started) and the case where the
+   prefetch was interrupted.
+
+Both paths share an in-process registry of words being written, so a word is
+never paid for twice: whoever gets there second waits for the stored answer
+instead of calling the model again.
+
+The text is stored on the row, at the entry's own CEFR level, and tagged
+`definition_source = ai:<provider>/<model>`, which the card displays. A meaning
+written by a model is not a dictionary entry and can be wrong, so it is never
+presented as one. An imported definition is never overwritten.
+
+If the provider cannot answer (`CAMBRIDGE_LLM_PROVIDER=stub`, or an API error),
+the card says the meaning could not be written and the learner judges for
+themselves; the review itself still works.
 
 ## Limitations
 
