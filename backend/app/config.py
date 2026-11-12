@@ -23,6 +23,11 @@ class Settings(BaseSettings):
     app_name: str = "Cambridge English Trainer"
     environment: str = "local"
 
+    # Bind address used by `make backend`. 0.0.0.0 publishes the API to the
+    # whole local network; use 127.0.0.1 to keep it on this machine only.
+    host: str = "0.0.0.0"
+    port: int = 8000
+
     database_url: str = f"sqlite:///{REPO_ROOT / 'database' / 'cambridge.db'}"
 
     data_dir: Path = REPO_ROOT / "data"
@@ -58,7 +63,19 @@ class Settings(BaseSettings):
     auto_create_db: bool = True
     auto_seed: bool = True
 
-    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173"
+    # The dev server is opened from other devices on the LAN, so their origin is
+    # this machine's private IP. Allowing the private ranges is narrower than
+    # "*" and still lets a phone or tablet use the app.
+    cors_origin_regex: str | None = (
+        r"^http://("
+        r"localhost|127\.0\.0\.1|\[::1\]|"
+        r"10(?:\.\d{1,3}){3}|"
+        r"192\.168(?:\.\d{1,3}){2}|"
+        r"172\.(?:1[6-9]|2\d|3[01])(?:\.\d{1,3}){2}|"
+        r"100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])(?:\.\d{1,3}){2}"
+        r")(?::\d{1,5})?$"
+    )
 
     # --- Local profiles -----------------------------------------------------
     # The cookie only identifies a profile on this device; it is not a security
@@ -75,6 +92,12 @@ class Settings(BaseSettings):
     @property
     def is_sqlite(self) -> bool:
         return self.database_url.startswith("sqlite")
+
+    @property
+    def is_network_exposed(self) -> bool:
+        """True when the configured bind address is not loopback."""
+
+        return self.host.strip() not in {"127.0.0.1", "localhost", "::1"}
 
     @property
     def llm_ready(self) -> bool:

@@ -15,7 +15,7 @@ provider interface.
 
 ## Status
 
-- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 217 tests passing.
+- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 237 tests passing.
 - **Frontend:** React + TypeScript + Vite. Production build passing.
 - **Levels:** A2, B1, B2, C1 and C2 with catalogue, exam structure and
   objectives.
@@ -105,9 +105,39 @@ Defaults work without a `.env`. Copy `.env.example` to `.env` to change them.
 | `CAMBRIDGE_SESSION_SECRET` | generated | HMAC secret; auto-created in `database/session.secret` |
 | `CAMBRIDGE_SESSION_MAX_AGE_DAYS` | `180` | Cookie lifetime |
 | `CAMBRIDGE_SESSION_COOKIE_SECURE` | `false` | Set `true` behind HTTPS |
-| `CAMBRIDGE_CORS_ORIGINS` | localhost Vite origins | Allowed browser origins |
+| `CAMBRIDGE_CORS_ORIGINS` | localhost Vite origins | Exact allowed browser origins |
+| `CAMBRIDGE_CORS_ORIGIN_REGEX` | private LAN ranges | Origin pattern for `10/8`, `192.168/16`, `172.16/12`, `100.64/10` |
+| `CAMBRIDGE_HOST` | `0.0.0.0` | API bind address; `127.0.0.1` keeps it local |
+| `CAMBRIDGE_PORT` | `8000` | API port |
 
 API keys stay in the backend. They are never sent to the browser or committed.
+
+### Opening the app from another device
+
+Both services bind to every interface, so a phone or tablet on the same network
+can use the app:
+
+```text
+http://192.168.1.155:5173      # the address Vite prints as "Network"
+```
+
+The browser talks to Vite, which proxies `/api` server-side, so CORS is not even
+involved for normal use. The API also accepts browser origins inside the private
+ranges (`10/8`, `192.168/16`, `172.16/12`, `100.64/10`); public origins are still
+refused, and the cookie is sent with credentials.
+
+To keep everything on this machine instead:
+
+```bash
+make backend HOST=127.0.0.1
+CAMBRIDGE_HOST=127.0.0.1 make frontend   # or set CAMBRIDGE_HOST in .env
+```
+
+When the API is exposed, startup logs a warning and `/api/health` reports
+`network_exposed: true`. **Profiles are not authentication:** anyone who can
+reach the app can pick any profile, and every learner's history is visible in
+the profile picker. Only expose it on a network you trust; it is a household or
+classroom tool, not a multi-tenant service.
 
 ## Using DeepSeek
 
@@ -398,8 +428,9 @@ shape, error mapping, JSON tolerance and rejection of invalid output).
 ## Privacy note
 
 Profiles are a local convenience, not security. Anyone with access to this
-computer can open any profile from the picker. Do not use this build to store
-sensitive data. Multi-user deployment requires real authentication.
+computer — or to the network when the API is bound to `0.0.0.0` — can open any
+profile from the picker. Do not use this build to store sensitive data.
+Multi-user deployment requires real authentication.
 
 ## Disclaimer
 

@@ -1,5 +1,10 @@
 .PHONY: setup migrate migration backend frontend test typecheck build import lint clean
 
+# 0.0.0.0 publishes to the whole local network. Override with:
+#   make backend HOST=127.0.0.1
+HOST ?= 0.0.0.0
+PORT ?= 8000
+
 setup:
 	python3 -m venv .venv
 	.venv/bin/pip install --upgrade pip
@@ -13,7 +18,7 @@ migration:
 	cd backend && ../.venv/bin/alembic revision --autogenerate -m "$(m)"
 
 backend:
-	cd backend && ../.venv/bin/uvicorn app.main:app --reload --port 8000
+	cd backend && ../.venv/bin/uvicorn app.main:app --reload --host $(HOST) --port $(PORT)
 
 frontend:
 	cd frontend && npm run dev

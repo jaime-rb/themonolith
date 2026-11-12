@@ -29,6 +29,15 @@ async def lifespan(app: FastAPI):
     app.state.bootstrap = state
     logger.info("Bootstrap state: %s", state)
 
+    if settings.is_network_exposed:
+        logger.warning(
+            "Listening on %s:%s: every device on this network can open the app. "
+            "Profiles are a local convenience, not authentication. Use HOST=127.0.0.1 "
+            "(CAMBRIDGE_HOST) to keep it on this machine only.",
+            settings.host,
+            settings.port,
+        )
+
     # Local transcription queue. The model is heavy and CPU-bound, so the
     # thread only starts when the inline worker is enabled; otherwise run
     # `python -m app.worker` separately.
@@ -55,6 +64,8 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
+    # Private LAN ranges, so a phone or tablet can use the app by IP.
+    allow_origin_regex=settings.cors_origin_regex,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

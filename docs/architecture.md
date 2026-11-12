@@ -190,6 +190,15 @@ and trailing punctuation. Internal punctuation is preserved (`it's` ≠ `its`).
   exposed to the browser.
 - The frontend talks to the backend through `/api`; Vite proxies it in
   development.
+- Both services bind to `0.0.0.0` by default so the app can be opened from a
+  phone on the same network. `CAMBRIDGE_HOST=127.0.0.1` keeps it local.
+- CORS accepts exact origins plus the private ranges `10/8`, `192.168/16`,
+  `172.16/12` and `100.64/10`, with credentials (the profile cookie needs it).
+  Public origins are refused, and a preflight from one returns `400`.
+- Whenever the bind address is not loopback, startup logs a warning and
+  `/api/health` reports `network_exposed: true`. The profile cookie is an
+  identity convenience, not authentication, so an exposed instance lets anyone
+  on the network select any profile.
 - Attempts and generated exercises are stored locally in SQLite.
 - Speaking audio is written to `database/audio/speaking/` only when the learner
   ticks the consent box, and can be deleted at any time. Audio bytes are never
