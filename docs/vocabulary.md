@@ -138,19 +138,28 @@ resets the selection to it.
 The selection is taken literally. `B1,B2,C1` skips A2 and C2; `B1` does not drag
 A1 along. That is deliberate: a learner who asks to review B2 should not have to
 sort through A1 words to find them, and the old "at or below" rule quietly did
-exactly that. The selection is not saved on the profile, so every visit starts
-from the configured level.
+exactly that. The selection is kept in `localStorage` on the device, so finishing
+a session and starting the next one — or leaving the screen and coming back —
+keeps the levels you picked. Changing the header level resets it to that level
+alone, and it is never written to the profile.
 
 ### Three-way grading
 
-| Answer | Effect |
-| --- | --- |
-| **Knew it** | Interval grows via the shared scheduler; after 4 consecutive successes the word is `known` and leaves the queue |
-| **Forgot** | Interval resets to 1 day, `lapses += 1`, ease drops |
-| **Not sure** | Interval 1 day, no lapse, ease drops slightly |
+| Answer | Effect | Accuracy |
+| --- | --- | --- |
+| **Knew it** | Interval grows via the shared scheduler; after 4 consecutive successes the word is `known` and leaves the queue | counts as known |
+| **Forgot** | Interval resets to 1 day, `lapses += 1`, ease drops | counts as not known |
+| **Not sure** | Interval 1 day, no lapse, ease drops slightly | left out |
 
 "Not sure" exists because a two-way answer forces learners to lie. Scheduling it
-soon without punishing the ease is what the answer actually means.
+soon without punishing the ease is what the answer actually means, so it is not
+scored as a miss either: an earlier version counted it in the denominator, which
+meant the screen promised "no penalty" while quietly marking the answer wrong.
+
+**Accuracy is `known answers / verdicts`.** A verdict is a definite answer:
+"Knew it", "Forgot" or "I already know it". It reads as *how often you said you
+knew a word*, an empty figure (`—`) means nothing has been judged yet, and it is
+never silently 0% just because a learner is working through new words.
 
 The intervals come from `engines/learning/scheduler.py`, the same code that
 schedules topic reviews, so "due tomorrow" cannot mean two different things in
@@ -158,9 +167,10 @@ two screens.
 
 ### Skipping
 
-"I already know it" marks the word `known` with a 60-day interval **without**
-counting a review. This keeps the accuracy figure honest: a dismissed word was
-never tested.
+"I already know it" marks the word `known` with a 60-day interval and counts as a
+known verdict, because it is the learner stating they know the word. Without it
+the figure ignored every word a confident learner skipped, which is what made it
+read as a broken 0%.
 
 ## API
 

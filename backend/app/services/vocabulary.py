@@ -322,6 +322,11 @@ def review_word(
     `known` and `forgot` drive the shared scheduler. `unsure` is deliberately
     not a lapse: it schedules a short interval without punishing the ease, which
     is what a learner means when they say "I sort of remember it".
+
+    Accuracy counts verdicts, so only the two definite answers move it. An
+    earlier version counted `unsure` in the denominator, which meant the app
+    promised "no penalty" in the interface while quietly scoring the answer as
+    wrong; a learner who admitted partial knowledge could sit at 0% forever.
     """
 
     entry = db.get(VocabularyEntry, entry_id)
@@ -358,9 +363,12 @@ def review_word(
         state.lapses = update.lapses
         state.last_result = update.last_result
 
-    state.reviews += 1
-    if outcome == "known":
-        state.correct += 1
+    # Only a definite answer is a verdict. "Not sure" reschedules without being
+    # scored either way.
+    if outcome != "unsure":
+        state.reviews += 1
+        if outcome == "known":
+            state.correct += 1
     state.last_seen_at = now
     # "Known" after several consecutive successes stops appearing in sessions.
     state.status = "known" if state.reps >= 4 else "learning"
@@ -370,7 +378,12 @@ def review_word(
 
 
 def dismiss_word(db: Session, user: User, *, entry_id: int) -> dict[str, Any]:
-    """Mark a word as known without quizzing it (it was already familiar)."""
+    """Mark a word as known without quizzing it (it was already familiar).
+
+    "I already know it" is the learner telling us they know the word, so it
+    counts as a known answer: leaving it out made the accuracy figure ignore
+    every word a confident learner dismissed and read as a broken 0%.
+    """
 
     entry = db.get(VocabularyEntry, entry_id)
     if entry is None or not entry.active:
@@ -381,6 +394,8 @@ def dismiss_word(db: Session, user: User, *, entry_id: int) -> dict[str, Any]:
     state.due_at = _now() + timedelta(days=60)
     state.interval_days = 60.0
     state.last_seen_at = _now()
+    state.reviews += 1
+    state.correct += 1
     db.commit()
     return serialise_entry(entry, state)
 

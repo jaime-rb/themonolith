@@ -261,7 +261,7 @@ def test_unsure_schedules_soon_without_a_lapse(client, words):
     assert body["lapses"] == 0, "hesitation is not a failure"
     assert body["interval_days"] == 1.0
     assert body["correct"] == 0
-    assert body["reviews"] == 1
+    assert body["reviews"] == 0, "not a verdict, so it must not be scored either way"
 
 
 def test_four_consecutive_successes_mark_the_word_known(client, words):
@@ -308,12 +308,73 @@ def test_reviewed_words_leave_the_new_queue(client, words, isolated_client):
     assert all(card["id"] != first["id"] for card in again["cards"])
 
 
-def test_dismiss_marks_known_without_a_review(client, words):
+def test_dismiss_marks_known_and_counts_as_a_known_verdict(client, words):
+    """"I already know it" is a claim of knowledge, so it is a known answer.
+
+    Leaving dismissals out of the counters made accuracy ignore every word a
+    confident learner skipped, which read as a broken 0%.
+    """
+
     body = client.post(f"/api/vocabulary/{words[4]}/dismiss").json()
 
     assert body["status"] == "known"
-    assert body["reviews"] == 0, "dismissing is not a review"
+    assert body["reviews"] == 1
+    assert body["correct"] == 1
     assert body["interval_days"] == 60.0
+
+
+def test_accuracy_counts_verdicts_and_ignores_not_sure(client, words, isolated_client):
+    """Only definite answers move accuracy.
+
+    The interface promises that "Not sure" carries no penalty, so it cannot be
+    scored as a miss: a learner who admitted partial knowledge used to be unable
+    to leave 0%.
+    """
+
+    # Entries this test owns, and the same client for the reviews and the figure,
+    # so another test's history cannot shift the percentages.
+    ids = [_bare_entry(level="A1") for _ in range(3)]
+
+    def accuracy() -> float | None:
+        return isolated_client.get(
+            "/api/vocabulary/stats", params={"levels": "A1"}
+        ).json()["accuracy"]
+
+    try:
+        assert accuracy() is None, "nothing judged yet, so there is no figure"
+
+        isolated_client.post(
+            "/api/vocabulary/review", json={"entry_id": ids[0], "result": "unsure"}
+        )
+        assert accuracy() is None, "not sure is not a verdict"
+
+        isolated_client.post(
+            "/api/vocabulary/review", json={"entry_id": ids[1], "result": "known"}
+        )
+        assert accuracy() == 100.0
+
+        isolated_client.post(
+            "/api/vocabulary/review", json={"entry_id": ids[2], "result": "forgot"}
+        )
+        assert accuracy() == 50.0, "one right, one wrong; the unsure answer is left out"
+    finally:
+        for entry_id in ids:
+            _drop_entry(entry_id)
+
+
+def test_accuracy_is_not_zero_for_a_learner_who_dismisses_everything(
+    client, words, isolated_client
+):
+    """The reported bug: the figure sat at 0% for a normal learner."""
+
+    session = _session(isolated_client, "C1")
+    for card in session["cards"][:2]:
+        isolated_client.post(f"/api/vocabulary/{card['id']}/dismiss")
+
+    stats = isolated_client.get("/api/vocabulary/stats", params={"levels": "C1"}).json()
+
+    assert stats["reviews"] == 2
+    assert stats["accuracy"] == 100.0
 
 
 def test_reset_removes_the_progress(client, words):
@@ -593,7 +654,7 @@ class _FakeProvider:
         return self.payload
 
 
-def _bare_entry() -> int:
+def _bare_entry(level: str = "B2", pos: str = "noun") -> int:
     """An imported word with no definition, which is the case this feature exists for."""
 
     word = f"bare-{uuid.uuid4().hex[:8]}"
@@ -601,9 +662,9 @@ def _bare_entry() -> int:
         entry = VocabularyEntry(
             word_key=word,
             display=word,
-            part_of_speech="noun",
+            part_of_speech=pos,
             guideword="",
-            cefr_level="B2",
+            cefr_level=level,
             source="test",
             active=True,
         )

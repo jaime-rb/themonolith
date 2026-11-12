@@ -2059,6 +2059,32 @@ textarea {
   border-color: #8f2e26;
 }
 
+/* The two verdicts in the word review: soft tints, because they are a
+   judgement rather than a destructive action. */
+.button--verdict-no {
+  background: var(--danger-soft);
+  border-color: #e9c3bd;
+  color: var(--danger);
+}
+
+.button--verdict-no:hover:not(:disabled) {
+  background: #f7dcd7;
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.button--verdict-yes {
+  background: var(--success-soft);
+  border-color: #bcdcc7;
+  color: var(--success);
+}
+
+.button--verdict-yes:hover:not(:disabled) {
+  background: #d8ecdf;
+  border-color: var(--success);
+  color: var(--success);
+}
+
 /* ---------- Statistics ---------- */
 
 .statistics-period {

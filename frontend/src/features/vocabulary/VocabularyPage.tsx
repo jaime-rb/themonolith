@@ -20,6 +20,32 @@ const STATUS_LABEL: Record<VocabularyWord["status"], string> = {
 
 /** In CEFR order, so a selection reads as a range however it was clicked. */
 const ALL_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
+const LEVELS_KEY = "cambridge:vocab-levels";
+
+/** The levels this device reviewed last time, if they are still meaningful. */
+function storedLevels(): string[] | null {
+  try {
+    const raw = window.localStorage.getItem(LEVELS_KEY);
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return null;
+    const kept = parsed.filter(
+      (value): value is string =>
+        typeof value === "string" && (ALL_LEVELS as readonly string[]).includes(value),
+    );
+    return kept.length > 0 ? kept : null;
+  } catch {
+    return null;
+  }
+}
+
+function storeLevels(levels: string[]): void {
+  try {
+    window.localStorage.setItem(LEVELS_KEY, JSON.stringify(levels));
+  } catch {
+    // Storage can be unavailable; the selection then simply does not survive.
+  }
+}
 
 /**
  * Vocabulary review.
@@ -27,11 +53,13 @@ const ALL_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
  * The card hides the meaning until the learner commits to an answer, because
  * seeing it first turns recall into recognition. Grading is three-way: "known"
  * and "forgot" drive the shared scheduler, while "unsure" schedules a short
- * interval without counting a lapse.
+ * interval without counting a lapse or a miss.
  *
  * The levels reviewed here are the learner's choice and are independent of the
- * practice level in the header: a session can mix B1, B2 and C1. The default is
- * the configured level alone, and it is what you get back after changing it.
+ * practice level in the header: a session can mix B1, B2 and C1. The selection
+ * is remembered on this device, so finishing a session and starting the next one
+ * does not throw away the levels you just picked; changing the header level
+ * resets it to that level alone.
  *
  * The meaning of a word is written by the configured model only when the learner
  * says they do not know it, and it is stored on the word, so saying so twice
@@ -39,13 +67,15 @@ const ALL_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
  */
 export function VocabularyPage() {
   const { level } = useLevel();
-  const [levels, setLevels] = useState<string[]>(() => [level]);
-  // A header level change resets the selection; returning `current` unchanged
-  // keeps the effect from scheduling a duplicate load on mount.
+  const [levels, setLevels] = useState<string[]>(() => storedLevels() ?? [level]);
+  // Only a deliberate header change resets the selection. Comparing against the
+  // previous value keeps the restored selection from being wiped on mount.
+  const headerLevel = useRef(level);
   useEffect(() => {
-    setLevels((current) =>
-      current.length === 1 && current[0] === level ? current : [level],
-    );
+    if (headerLevel.current === level) return;
+    headerLevel.current = level;
+    setLevels([level]);
+    storeLevels([level]);
   }, [level]);
 
   const selectionKey = levels.join(",");
@@ -116,6 +146,9 @@ export function VocabularyPage() {
     setBusy(true);
     try {
       await api.dismissWord(current.id);
+      // "I already know it" is a positive verdict, so it gets the same sound as
+      // "Knew it" rather than staying silent.
+      playSound("correct");
       statsState.reload();
       advance();
     } catch (caught) {
@@ -136,6 +169,9 @@ export function VocabularyPage() {
     if (!card) return;
     setRevealed(true);
     setError(null);
+    // Saying you do not know it is a verdict too, so it sounds wrong even though
+    // the meaning is about to appear.
+    playSound("incorrect");
     if (card.definition || requested.current.has(card.id)) return;
 
     requested.current.add(card.id);
@@ -163,6 +199,12 @@ export function VocabularyPage() {
       return ALL_LEVELS.filter((value) => current.includes(value) || value === option);
     });
   }
+
+  // Keep the device's choice in step with the screen, so the next session and
+  // the next visit both start from it.
+  useEffect(() => {
+    storeLevels(levels);
+  }, [levels]);
 
   function advance() {
     setRevealed(false);
@@ -252,6 +294,15 @@ export function VocabularyPage() {
             <strong>{stats.accuracy === null ? "—" : `${stats.accuracy}%`}</strong>
           </div>
         </section>
+      )}
+
+      {stats && (
+        <p className="muted">
+          Accuracy counts the words you judged: &quot;I already know it&quot; and &quot;Knew
+          it&quot; count as known, &quot;Forgot&quot; counts as not known, and &quot;Not
+          sure&quot; is left out of the figure because it is not a verdict.
+          {stats.accuracy === null && " It stays empty until you judge one."}
+        </p>
       )}
 
       {stats && stats.total_words === 0 && (
@@ -364,12 +415,16 @@ export function VocabularyPage() {
               <p className="muted">Do you know what this means?</p>
               <h2 className="vocab-card__word">{current.word}</h2>
               <div className="vocab-card__actions">
-                <button type="button" className="button" onClick={() => void reveal()}>
+                <button
+                  type="button"
+                  className="button button--verdict-no"
+                  onClick={() => void reveal()}
+                >
                   I don&apos;t know it
                 </button>
                 <button
                   type="button"
-                  className="button button--secondary"
+                  className="button button--verdict-yes"
                   onClick={() => void dismiss()}
                   disabled={busy}
                 >
