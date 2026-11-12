@@ -52,15 +52,64 @@ statistics and the adaptive plan.
 
 ### Audio
 
-The frontend uses the Web Speech API (`window.speechSynthesis`) at rate `0.95`
-and tries to match `voice_hint`. Consequences:
+Two modes coexist, decided per task:
 
-- Quality depends on the operating system and installed voices.
-- The rate is uniform, so it is easier than a real recording.
-- Where synthesis is unavailable the script is shown instead, clearly labelled,
-  so the listening task becomes a reading task rather than silently failing.
-- A play limit is enforced in the UI; the backend does not meter plays, because
-  a browser client could always bypass it.
+| Mode | When | Playback |
+| --- | --- | --- |
+| `RECORDED` | A file exists in `data/audio/listening/` | Streamed by the backend from a tokenised URL, with `Range` support |
+| `SYNTHESISED` | No file on disk | The browser reads the script with the Web Speech API |
+
+The mode is not stored by hand: the importer resolves `audio.ref` against the
+audio folder and falls back to `SYNTHESISED` with a warning when the file is
+missing, so the UI can never advertise a player with nothing behind it.
+
+Synthesised playback uses `window.speechSynthesis` at rate `0.95` and tries to
+match `voice_hint`. Quality depends on the operating system and installed
+voices, the rate is uniform, and the result is easier than a real recording.
+Where synthesis is unavailable the script is shown instead, clearly labelled.
+
+### Adding your own recordings
+
+The trainer never downloads audio from third-party sites. If you own or have
+licensed a recording, attach it locally:
+
+```bash
+.venv/bin/python scripts/attach_audio.py --list
+.venv/bin/python scripts/attach_audio.py curated-c1-listen-lecture-01 ~/talk.mp3
+.venv/bin/python scripts/attach_audio.py curated-c1-listen-lecture-01 --remove
+```
+
+The file is copied to `data/audio/listening/`, which is gitignored: licensed
+material stays on your machine and never enters the repository. Allowed
+extensions: mp3, m4a, aac, ogg, oga, opus, wav, webm, flac.
+
+When a task has a recording, its script is **not** sent to the browser before
+submission. With synthesised audio the script must be sent, so the transcript is
+necessarily present in the client: the gating is honest for recorded tasks and
+best-effort for synthesised ones.
+
+### The play limit is enforced server-side
+
+This is the one exam rule a browser cannot enforce alone, so it does not live in
+the browser:
+
+1. `POST /api/listening/tasks/{id}/play` registers the play in
+   `listening_plays` and counts the profile's plays for that task.
+2. It returns a short-lived HMAC token (5 minutes) bound to the profile and the
+   task.
+3. `GET /api/listening/tasks/{id}/audio` refuses to stream without a valid
+   token, so knowing the URL is not enough to replay the file.
+4. Past `play_limit`, the play endpoint answers `409` with
+   `code: play_limit_reached`.
+5. After the learner submits an attempt, the limit is lifted: the transcript is
+   already visible and replaying becomes practice.
+
+`practice=true` grants a token without consuming the allowance. The UI uses it
+for the "Allow unlimited replays" checkbox, and the response sets
+`enforced: false` so the client cannot pretend the limit still applies.
+
+Because plays are rows, clearing browser storage grants nothing. This is still
+not DRM: a learner who owns the file can play it outside the app.
 
 ### Transcript gating
 
@@ -176,6 +225,7 @@ The overall band is the mean of the measured criteria, rounded to two decimals.
 | `speaking_tasks` | Imported tasks, prompts, timings and criteria |
 | `speaking_submissions` | Transcript, source, duration and audio metadata |
 | `speaking_evaluations` | Criteria, overall, statistics and provider |
+| `listening_plays` | One row per play started, used to meter the limit |
 | `exercises` | Listening tasks, with `transcript`, `audio_ref`, `audio_mode`, `play_limit`, `voice_hint` |
 
 ## API
@@ -184,6 +234,8 @@ The overall band is the mean of the measured criteria, rounded to two decimals.
 | --- | --- | --- |
 | GET | `/api/listening/tasks?level=` | Listening task summaries |
 | GET | `/api/listening/tasks/{id}` | Task without transcript |
+| POST | `/api/listening/tasks/{id}/play` | Register a play; returns the audio token |
+| GET | `/api/listening/tasks/{id}/audio?token=` | Stream recorded audio (`Range` supported) |
 | GET | `/api/listening/tasks/{id}/transcript` | Script; `409` before an attempt |
 | GET | `/api/speaking/tasks?level=&task_type=` | Speaking tasks |
 | POST | `/api/speaking/submissions` | Multipart: transcript, duration, consent, optional audio |
@@ -203,17 +255,20 @@ All endpoints resolve the profile from the signed cookie.
   browsers; typed transcripts are the reliable fallback.
 - The duration is self-reported when no recording happened, so words per minute
   can be wrong if the learner enters an unrealistic value.
-- Listening audio is synthetic. It cannot assess the ability to understand
-  different accents, background noise or natural speed.
-- The play limit is advisory: a client that ignores it is not blocked.
+- Listening audio is synthetic unless you attach a recording. It cannot assess
+  the ability to understand different accents, background noise or natural
+  speed.
+- The play limit is enforced per profile on the server, but it is not a security
+  boundary: the learner could play their own copy of the file elsewhere.
 - Bands are indicative and are not an official Cambridge mark.
 
 ## Adding real capabilities
 
-- **Real audio:** set `audio.mode = "RECORDED"` and `audio.ref` to a licensed
-  file; `get_listening` then stops exposing the script as a fallback.
+- **Real audio:** copy a licensed file into `data/audio/listening/` and run
+  `scripts/attach_audio.py`, or set `audio.ref` in the catalogue and re-import.
+  The importer decides `RECORDED` only when the file resolves.
 - **Acoustic scoring:** implement an evaluator with the same contract as
   `evaluate_speaking`, fill the `Pronunciation` criterion with a real band and
   set `measured = true`. The service, API and statistics need no change.
-- **Play metering:** persist plays server-side per submission if the limit must
-  be enforced rather than suggested.
+- **Stricter limits:** the play endpoint already refuses past the limit; add
+  per-day quotas or a cooldown by extracting the rule from `start_play`.

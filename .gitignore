@@ -32,5 +32,8 @@ npm-debug.log*
 .vscode/
 
 # Audio / user uploads
+# Listening recordings are licensed material: they stay on this machine.
+data/audio/listening/*
+!data/audio/listening/.gitkeep
 database/audio/
 data/uploads/

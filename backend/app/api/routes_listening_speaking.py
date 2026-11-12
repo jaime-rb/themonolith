@@ -3,14 +3,17 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
+from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_profile
+from app.api.deps import get_current_profile, get_signer
 from app.api.serializers import iso
 from app.constants import LEVEL_CODES
 from app.db import get_db
+from app.engines.knowledge.audio_files import audio_media_type
 from app.models import SpeakingEvaluation, SpeakingSubmission, User
 from app.services import listening as listening_service
+from app.services import listening_audio as playback
 from app.services import speaking as speaking_service
 from app.services.listening import ListeningError, ListeningNotFound
 from app.services.speaking import (
@@ -41,7 +44,7 @@ def listening_tasks(
     db: Session = Depends(get_db),
 ) -> list[dict[str, object]]:
     return listening_service.list_listening(
-        db, profile.id, _level(level, profile.preferred_level)
+        db, profile, _level(level, profile.preferred_level)
     )
 
 
@@ -52,9 +55,58 @@ def listening_task(
     db: Session = Depends(get_db),
 ) -> dict[str, object]:
     try:
-        return listening_service.get_listening(db, profile.id, exercise_id)
+        return listening_service.get_listening(db, profile, exercise_id)
     except ListeningNotFound as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@router.post("/listening/tasks/{exercise_id}/play")
+def listening_play(
+    exercise_id: str,
+    practice: bool = Query(default=False),
+    profile: User = Depends(get_current_profile),
+    db: Session = Depends(get_db),
+) -> dict[str, object]:
+    """Register a play and, for recorded audio, return a playback token."""
+
+    try:
+        exercise = listening_service.load_exercise(db, exercise_id)
+        return playback.start_play(db, get_signer(), profile, exercise, practice=practice)
+    except ListeningNotFound as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except playback.ListeningPlaybackError as exc:
+        raise HTTPException(
+            status_code=409, detail={"message": str(exc), "code": exc.code}
+        ) from exc
+
+
+@router.get("/listening/tasks/{exercise_id}/audio")
+def listening_audio(
+    exercise_id: str,
+    token: str | None = Query(default=None),
+    profile: User = Depends(get_current_profile),
+    db: Session = Depends(get_db),
+) -> FileResponse:
+    """Stream recorded audio. Range requests are supported by FileResponse."""
+
+    try:
+        exercise = listening_service.load_exercise(db, exercise_id)
+        path = playback.authorised_audio(db, get_signer(), profile, exercise, token)
+    except ListeningNotFound as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except playback.ListeningPlaybackError as exc:
+        raise HTTPException(
+            status_code=403, detail={"message": str(exc), "code": exc.code}
+        ) from exc
+
+    return FileResponse(
+        path,
+        media_type=audio_media_type(path),
+        headers={
+            "Cache-Control": "no-store",
+            "Content-Disposition": f'inline; filename="{path.name}"',
+        },
+    )
 
 
 @router.get("/listening/tasks/{exercise_id}/transcript")

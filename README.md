@@ -15,7 +15,7 @@ provider interface.
 
 ## Status
 
-- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 137 tests passing.
+- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 149 tests passing.
 - **Frontend:** React + TypeScript + Vite. Production build passing.
 - **Levels:** A2, B1, B2, C1 and C2 with catalogue, exam structure and
   objectives.
@@ -30,8 +30,9 @@ provider interface.
   content, with independent practice level and exam goal.
 - **Writing:** 15 exam-style tasks, editor with word limits, rule-based feedback
   per criterion with quoted evidence, version comparison and recurring patterns.
-- **Listening:** exam-style tasks with browser-synthesised audio, play limit and
-  the transcript hidden until an attempt exists.
+- **Listening:** exam-style tasks with browser-synthesised audio by default, and
+  real recorded playback when you attach a licensed file. The play limit is
+  counted server-side.
 - **Speaking:** self-recording, optional browser transcription and rule-based
   feedback per criterion. Pronunciation is deliberately not scored.
 - **Providers:** the offline curated bank by default; an optional DeepSeek
@@ -152,8 +153,9 @@ Notes on behaviour:
    explanation for every item.
 8. **Write** a task, get an indicative band per criterion with quoted evidence,
    then revise and compare versions.
-9. **Listen** to a task with synthesised audio, answer the items and reveal the
-   transcript only after submitting.
+9. **Listen** to a task, answer the items and reveal the transcript only after
+   submitting. Tasks with a recording use real streaming; the rest are read
+   aloud by your browser.
 10. **Speak** to a task, review the transcript and receive feedback per
     criterion. Pronunciation is reported as not assessed.
 11. **Review** the error bank, attempt history and mastery per topic.
@@ -201,6 +203,7 @@ Notes on behaviour:
 │   │   ├── shared/
 │   │   └── schema/topic.schema.json
 │   └── examples/exercises/      # curated offline bank
+├── data/audio/listening/        # your licensed recordings (gitignored)
 ├── database/                    # SQLite file and stored speaking audio (gitignored)
 ├── docs/
 ├── scripts/import_catalog.py
@@ -221,6 +224,16 @@ Notes on behaviour:
 | `make typecheck` | TypeScript check |
 | `make build` | Production frontend build |
 | `make import` | Re-import the JSON catalogue |
+
+Listening audio is optional. To attach a recording you own or have licensed:
+
+```bash
+.venv/bin/python scripts/attach_audio.py --list
+.venv/bin/python scripts/attach_audio.py curated-c1-listen-lecture-01 ~/talk.mp3
+```
+
+The file is copied to `data/audio/listening/`, which is gitignored. The trainer
+never downloads audio from third-party sites.
 
 ## API overview
 
@@ -264,6 +277,8 @@ All endpoints are under `/api`.
 | GET | `/writing/stats`, `/writing/insights` | Per-criterion averages and recurring patterns |
 | GET | `/listening/tasks?level=` | Listening tasks with play limit |
 | GET | `/listening/tasks/{id}` | Task without its transcript |
+| POST | `/listening/tasks/{id}/play` | Register a play; returns the audio token |
+| GET | `/listening/tasks/{id}/audio?token=` | Stream recorded audio, `Range` supported |
 | GET | `/listening/tasks/{id}/transcript` | Script, `409` before an attempt |
 | GET | `/speaking/tasks?level=` | Speaking tasks |
 | POST | `/speaking/submissions` | Multipart transcript, duration, consent, audio |

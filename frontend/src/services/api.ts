@@ -12,6 +12,7 @@ import type {
   ExamOption,
   Health,
   Level,
+  ListeningPlayback,
   ListeningTask,
   ListeningTaskSummary,
   Objectives,
@@ -230,6 +231,16 @@ export const api = {
 
   listeningTask: (exerciseId: string) =>
     request<ListeningTask>(`/listening/tasks/${exerciseId}`),
+
+  listeningPlay: (exerciseId: string, practice = false) =>
+    request<ListeningPlayback>(
+      `/listening/tasks/${exerciseId}/play${query({ practice })}`,
+      { method: "POST" },
+    ),
+
+  /** Tokenised stream URL. The token is short-lived and bound to the profile. */
+  listeningAudioUrl: (exerciseId: string, token: string) =>
+    `/api/listening/tasks/${exerciseId}/audio${query({ token })}`,
 
   listeningTranscript: (exerciseId: string) =>
     request<{ exercise_id: string; transcript: string }>(

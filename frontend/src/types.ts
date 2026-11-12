@@ -363,10 +363,27 @@ export interface ListeningTaskSummary {
   item_count: number;
   difficulty: number;
   audio_mode: string;
+  audio_available: boolean;
   audio_ref: string | null;
   voice_hint: string | null;
   play_limit: number;
+  plays_used: number;
+  plays_left: number | null;
+  playback_unlimited: boolean;
   attempted: boolean;
+}
+
+export interface ListeningPlayback {
+  audio_available: boolean;
+  audio_mode: string;
+  play_limit: number;
+  plays_used: number;
+  plays_left: number | null;
+  unlimited: boolean;
+  token: string | null;
+  expires_in: number;
+  enforced: boolean;
+  practice: boolean;
 }
 
 export interface ListeningItem {

@@ -4,7 +4,7 @@ import { Badge, EmptyState, ErrorPanel, Loading, PageHeader } from "../../compon
 import { useLevel } from "../../context/LevelContext";
 import { useAsync } from "../../hooks/useAsync";
 import { api } from "../../services/api";
-import type { ListeningTask, SubmissionResult } from "../../types";
+import type { ListeningPlayback, ListeningTask, SubmissionResult } from "../../types";
 import { categoryLabel } from "../../utils/format";
 
 const LETTERS = "ABCDEFGH";
@@ -12,9 +12,12 @@ const LETTERS = "ABCDEFGH";
 /**
  * Audio playback.
  *
- * The curated tasks ship with a script and no recorded audio, so the browser
- * speaks the script with SpeechSynthesis. The UI says so explicitly. If a
- * task provides `audio_ref`, a real audio element is used instead.
+ * Two modes coexist:
+ * - A task with a real recording is streamed by the backend through a
+ *   tokenised URL, so the play limit is counted server-side and the transcript
+ *   is never shipped early.
+ * - A task without a recording carries a script, which the browser speaks with
+ *   SpeechSynthesis. The UI says so explicitly.
  */
 function useSynthesis() {
   const [speaking, setSpeaking] = useState(false);
@@ -76,13 +79,39 @@ export function ListeningPage() {
   const [task, setTask] = useState<ListeningTask | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [result, setResult] = useState<SubmissionResult | null>(null);
-  const [plays, setPlays] = useState(0);
+  const [playsUsed, setPlaysUsed] = useState(0);
+  const [playsLeft, setPlaysLeft] = useState<number | null>(null);
+  const [unlimited, setUnlimited] = useState(false);
   const [examMode, setExamMode] = useState(true);
   const [elapsed, setElapsed] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [playBusy, setPlayBusy] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [audioSrc, setAudioSrc] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [transcript, setTranscript] = useState<string | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const synthesis = useSynthesis();
+
+  function applyPlayback(playback: ListeningPlayback) {
+    setPlaysUsed(playback.plays_used);
+    setPlaysLeft(playback.plays_left);
+    setUnlimited(playback.unlimited);
+  }
+
+  useEffect(() => {
+    if (!audioSrc) return;
+    const element = audioRef.current;
+    if (!element) return;
+    element.currentTime = 0;
+    void element
+      .play()
+      .then(() => setPlaying(true))
+      .catch(() => {
+        setPlaying(false);
+        setError("The browser blocked playback. Press play again to start the audio.");
+      });
+  }, [audioSrc]);
 
   useEffect(() => {
     if (!task || result) return;
@@ -95,12 +124,18 @@ export function ListeningPage() {
     setError(null);
     setAnswers({});
     setResult(null);
-    setPlays(0);
+    setPlaysUsed(0);
+    setPlaysLeft(null);
+    setUnlimited(false);
     setElapsed(0);
     setTranscript(null);
+    setAudioSrc(null);
     try {
       const detail = await api.listeningTask(id);
       setTask(detail);
+      setPlaysUsed(detail.plays_used);
+      setPlaysLeft(detail.plays_left);
+      setUnlimited(detail.playback_unlimited);
       if (detail.transcript) setTranscript(detail.transcript);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not open the task");
@@ -109,34 +144,66 @@ export function ListeningPage() {
     }
   }
 
-  function playAudio() {
+  function stopAudio() {
+    synthesis.stop();
+    const element = audioRef.current;
+    if (element) {
+      element.pause();
+      element.currentTime = 0;
+    }
+    setPlaying(false);
+    setAudioSrc(null);
+  }
+
+  async function playAudio() {
     if (!task) return;
-    if (examMode && plays >= task.play_limit) return;
-    if (task.audio_mode === "SYNTHESISED" && task.script) {
-      if (!synthesis.supported) {
-        setError(
-          "This browser has no speech synthesis, and the offline task ships without recorded audio.",
-        );
+    setPlayBusy(true);
+    setError(null);
+    try {
+      // The server decides whether this play is allowed and counts it. In
+      // practice mode it grants a token without consuming the allowance.
+      const playback = await api.listeningPlay(task.id, !examMode);
+      applyPlayback(playback);
+
+      if (playback.audio_available) {
+        if (!playback.token) {
+          setError("The server did not return a playback token. Press play again.");
+          return;
+        }
+        const url = api.listeningAudioUrl(task.id, playback.token);
+        setAudioSrc(url);
         return;
       }
-      synthesis.play(task.script, task.voice_hint, () => undefined);
-      setPlays((value) => value + 1);
-      return;
+
+      if (task.script && synthesis.supported) {
+        stopAudio();
+        synthesis.play(task.script, task.voice_hint, () => undefined);
+        return;
+      }
+
+      setError(
+        "This browser has no speech synthesis, and this task ships without recorded audio.",
+      );
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Could not start playback");
+    } finally {
+      setPlayBusy(false);
     }
-    setError("This task has no audio reference configured.");
   }
 
   async function submit() {
     if (!task) return;
     setBusy(true);
     setError(null);
-    synthesis.stop();
+    stopAudio();
     try {
       const submission = await api.submitAttempts(
         task.id,
         task.items.map((item) => ({ item_id: item.id, answer: answers[item.id] ?? "" })),
       );
       setResult(submission);
+      setUnlimited(true);
+      setPlaysLeft(null);
       const revealed = await api.listeningTranscript(task.id).catch(() => null);
       if (revealed) setTranscript(revealed.transcript);
       tasksState.reload();
@@ -148,18 +215,21 @@ export function ListeningPage() {
   }
 
   function closeTask() {
-    synthesis.stop();
+    stopAudio();
     setTask(null);
     setResult(null);
     setAnswers({});
     setTranscript(null);
+    setPlaysLeft(null);
+    setUnlimited(false);
     setError(null);
   }
 
   const allAnswered = Boolean(
     task && task.items.every((item) => (answers[item.id] ?? "").trim().length > 0),
   );
-  const playsLeft = task ? Math.max(0, task.play_limit - plays) : 0;
+  const isPlaying = playing || synthesis.speaking;
+  const canPlay = Boolean(task) && (unlimited || !examMode || (playsLeft ?? 0) > 0);
 
   if (tasksState.loading && !tasksState.data) return <Loading label="Loading listening tasks…" />;
   if (tasksState.error) return <ErrorPanel message={tasksState.error} onRetry={tasksState.reload} />;
@@ -170,7 +240,7 @@ export function ListeningPage() {
     <div className="stack">
       <PageHeader
         title="Listening"
-        subtitle={`Original ${level} listening tasks. Playback uses your browser's voice because the offline tasks ship with a script rather than recorded audio.`}
+        subtitle={`${level} listening tasks. Tasks with a recording are streamed by the server; the others are read aloud by your browser so the offline catalogue still works.`}
         actions={
           task ? (
             <button type="button" className="button button--secondary" onClick={closeTask}>
@@ -243,33 +313,55 @@ export function ListeningPage() {
               <button
                 type="button"
                 className="button"
-                onClick={playAudio}
-                disabled={synthesis.speaking || (examMode && playsLeft === 0) || Boolean(result)}
+                onClick={() => void playAudio()}
+                disabled={isPlaying || playBusy || !canPlay || Boolean(result)}
               >
-                {synthesis.speaking ? "Playing…" : plays === 0 ? "Play" : "Play again"}
+                {isPlaying ? "Playing…" : playsUsed === 0 ? "Play" : "Play again"}
               </button>
-              {synthesis.speaking && (
-                <button type="button" className="button button--secondary" onClick={synthesis.stop}>
+              {isPlaying && (
+                <button type="button" className="button button--secondary" onClick={stopAudio}>
                   Stop
                 </button>
               )}
               <span className="muted">
-                {examMode ? `${playsLeft} of ${task.play_limit} plays left` : "Unlimited plays"}
+                {unlimited
+                  ? "Unlimited replays after submitting"
+                  : examMode
+                    ? `${playsLeft ?? 0} of ${task.play_limit} plays left`
+                    : "Practice mode · replays not counted"}
               </span>
               <label className="checkbox">
                 <input
                   type="checkbox"
                   checked={!examMode}
                   onChange={(event) => setExamMode(!event.target.checked)}
-                  disabled={Boolean(result)}
+                  disabled={Boolean(result) || unlimited}
                 />
                 <span>Allow unlimited replays</span>
               </label>
             </div>
+            {task.audio_available && (
+              <audio
+                ref={audioRef}
+                src={audioSrc ?? undefined}
+                preload="none"
+                onEnded={() => {
+                  setPlaying(false);
+                  setAudioSrc(null);
+                }}
+                onPause={() => setPlaying(false)}
+                onPlay={() => setPlaying(true)}
+                onError={() => {
+                  setPlaying(false);
+                  setError("The audio could not be loaded. Press play to request it again.");
+                }}
+              />
+            )}
             <p className="muted">
-              In exam mode you cannot replay beyond the limit and the transcript stays hidden until
-              you submit. The voice is generated locally by your browser, so pronunciation and accent
-              are not exam-authentic.
+              {task.audio_available
+                ? "Recorded audio streamed by the server. The play limit is counted server-side, so reloading the page does not grant extra plays."
+                : "The voice is generated locally by your browser, so pronunciation and accent are not exam-authentic."}{" "}
+              In exam mode the transcript stays hidden until you submit.
             </p>
           </section>
 

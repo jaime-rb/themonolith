@@ -28,6 +28,9 @@ class Settings(BaseSettings):
     data_dir: Path = REPO_ROOT / "data"
     syllabus_dir: Path = REPO_ROOT / "data" / "syllabus"
     examples_dir: Path = REPO_ROOT / "data" / "examples"
+    # Recorded listening audio is optional and usually licensed, so it is not
+    # committed. Tasks whose file is missing fall back to browser synthesis.
+    listening_audio_dir: Path = REPO_ROOT / "data" / "audio" / "listening"
 
     llm_provider: str = "stub"
     llm_model: str = "curated-stub-v1"
@@ -70,6 +73,7 @@ class Settings(BaseSettings):
 
     def ensure_directories(self) -> None:
         (REPO_ROOT / "database").mkdir(parents=True, exist_ok=True)
+        self.listening_audio_dir.mkdir(parents=True, exist_ok=True)
 
 
 @lru_cache

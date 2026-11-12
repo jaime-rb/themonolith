@@ -48,6 +48,14 @@ class ProfileSigner:
         payload = f"{user_id}.{timestamp}"
         return f"{payload}.{self._signature(payload)}"
 
+    def sign_message(self, message: str) -> str:
+        """Sign an arbitrary ASCII message, e.g. a playback authorisation."""
+
+        return self._signature(message)
+
+    def verify_message(self, message: str, signature: str) -> bool:
+        return hmac.compare_digest(signature, self._signature(message))
+
     def unsign(self, token: str | None, *, max_age_seconds: int) -> ProfileToken | None:
         if not token:
             return None

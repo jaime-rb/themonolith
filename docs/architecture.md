@@ -165,6 +165,7 @@ sequenceDiagram
 | `review_schedule` | Due dates, interval, ease and lapses |
 | `writing_tasks` / `writing_submissions` / `writing_evaluations` | Writing prompts, immutable versions and criteria |
 | `speaking_tasks` / `speaking_submissions` / `speaking_evaluations` | Speaking prompts, transcripts and criteria |
+| `listening_plays` | Play registrations that meter the listening limit |
 
 Mock-exam and AI-evaluation tables are deferred to later phases. The
 migrations are in `backend/alembic/versions/`.
@@ -242,8 +243,12 @@ and `voice_hint`. Consequences:
 
 - Correction, errors, mastery, statistics and adaptive plans work unchanged.
 - The transcript is withheld by `services/listening.py` until an attempt exists.
-- Audio is synthesised in the browser; `audio_ref` is reserved for licensed
-  recordings.
+- `audio_mode` is derived, not declared: the importer resolves `audio_ref`
+  against `data/audio/listening/` and falls back to `SYNTHESISED` when the file
+  is missing, so the UI never offers a dead player.
+- Play metering lives in `services/listening_audio.py` and the `listening_plays`
+  table: a play is a row, and the audio endpoint only streams to a valid
+  short-lived HMAC token bound to the profile and the task.
 
 Speaking has its own engine (`engines/speaking/evaluator.py`) and service
 (`services/speaking.py`):

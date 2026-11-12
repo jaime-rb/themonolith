@@ -159,7 +159,7 @@ def import_catalog(db: Session, syllabus_dir: Path) -> ImportReport:
 
     report.objectives = _import_objectives(db, catalog)
     report.writing_tasks = _import_writing_tasks(db, catalog)
-    report.listening_tasks = _import_listening_tasks(db, catalog)
+    report.listening_tasks = _import_listening_tasks(db, catalog, report)
     report.speaking_tasks = _import_speaking_tasks(db, catalog)
 
     seed_local_user(db)
@@ -267,19 +267,38 @@ def _import_speaking_tasks(db: Session, catalog) -> int:
     return len(incoming)
 
 
-def _import_listening_tasks(db: Session, catalog) -> int:
+def _import_listening_tasks(db: Session, catalog, report: ImportReport) -> int:
     """Import listening tasks as curated exercises with skill=LISTENING.
 
     The id is stable and prefixed so a curated listening exercise can never
     collide with a generated one. Items and answer keys are rebuilt on each
     import, which keeps the deterministic corrector as the only source of truth.
+
+    Recorded audio is optional: a task that declares a file which is not on disk
+    is imported as synthesised audio and reported as a warning, so the UI never
+    offers a player with nothing behind it.
     """
+
+    from app.engines.knowledge.audio_files import resolve_audio_file
 
     incoming: set[str] = set()
     for level, tasks in catalog.listening_tasks.items():
         exam = db.scalar(select(ExamType).where(ExamType.level_code == level))
         for raw in tasks:
             exercise_id = f"curated-{raw['id']}".lower()
+            declared_ref = raw.get("audio_ref")
+            audio_path = resolve_audio_file(declared_ref) if declared_ref else None
+            if declared_ref and audio_path is None:
+                report.warnings.append(
+                    {
+                        "severity": "warning",
+                        "code": "audio_missing",
+                        "message": (
+                            f"{exercise_id}: audio file '{declared_ref}' was not found; "
+                            "the task uses synthesised audio instead."
+                        ),
+                    }
+                )
             exercise = db.get(Exercise, exercise_id)
             if exercise is None:
                 # level_code is NOT NULL, so build the row completely before
@@ -298,8 +317,8 @@ def _import_listening_tasks(db: Session, catalog) -> int:
             exercise.topic_ids = list(raw.get("topics", []))
             exercise.objective_ids = []
             exercise.transcript = str(raw["transcript"])
-            exercise.audio_ref = raw.get("audio_ref")
-            exercise.audio_mode = str(raw.get("audio_mode", "SYNTHESISED"))
+            exercise.audio_ref = str(declared_ref) if audio_path is not None else None
+            exercise.audio_mode = "RECORDED" if audio_path is not None else "SYNTHESISED"
             exercise.voice_hint = raw.get("voice_hint")
             exercise.play_limit = int(raw.get("play_limit", 2))
             exercise.status = "VALIDATED"
