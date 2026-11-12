@@ -16,6 +16,7 @@ Usage:
     python scripts/import_wordlist.py --file mylist.csv --source "my school licence"
     python scripts/import_wordlist.py --file list.tsv --delimiter tab --dry-run
     python scripts/import_wordlist.py --file list.csv --deactivate-missing
+    python scripts/import_wordlist.py --file list.csv --source "EVP Online" --replace
 """
 
 from __future__ import annotations
@@ -28,10 +29,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 
-from sqlalchemy import select  # noqa: E402
+from sqlalchemy import delete, select  # noqa: E402
 
 from app.db import SessionLocal  # noqa: E402
-from app.models import VocabularyEntry  # noqa: E402
+from app.models import VocabularyEntry, VocabularyState  # noqa: E402
 
 LEVELS = {"A1", "A2", "B1", "B2", "C1", "C2"}
 REQUIRED = ("word", "level")
@@ -84,6 +85,7 @@ def import_rows(
     source_ref: str | None,
     dry_run: bool,
     deactivate_missing: bool,
+    replace: bool = False,
 ) -> dict[str, object]:
     accepted: list[dict[str, str]] = []
     skipped = 0
@@ -119,12 +121,49 @@ def import_rows(
         "created": 0,
         "updated": 0,
         "deactivated": 0,
+        "deleted": 0,
+        "deleted_states": 0,
+        "carried_over": 0,
         "by_level": dict(Counter(row["cefr_level"] for row in unique.values())),
     }
     if dry_run:
         return report
 
     with SessionLocal() as db:
+        carried: dict[tuple[str, str, str, str], dict[str, str | None]] = {}
+        if replace:
+            # A definition is content, not part of the list's identity: the CSV
+            # may carry no meaning at all while the row has one that was already
+            # written (or paid for). Keep those, keyed by the sense that
+            # survives, and re-apply them below.
+            carried = {
+                (
+                    entry.word_key,
+                    entry.part_of_speech,
+                    entry.guideword,
+                    entry.cefr_level,
+                ): {
+                    "definition": entry.definition,
+                    "example": entry.example,
+                    "definition_source": entry.definition_source,
+                }
+                for entry in db.scalars(
+                    select(VocabularyEntry).where(
+                        VocabularyEntry.definition.is_not(None)
+                    )
+                ).all()
+            }
+
+            # Overwrite means overwrite: everything goes, whatever its source,
+            # and the learner's progress for those words with it. Doing it in
+            # this same transaction means a failure below leaves the old list
+            # intact instead of an empty table.
+            report["deleted_states"] = int(
+                db.execute(delete(VocabularyState)).rowcount or 0
+            )
+            report["deleted"] = int(db.execute(delete(VocabularyEntry)).rowcount or 0)
+            db.flush()
+
         existing = {
             (
                 entry.word_key,
@@ -139,6 +178,17 @@ def import_rows(
         for key, row in unique.items():
             seen.add(key)
             entry = existing.get(key)
+            # A definition from the file wins; otherwise a meaning the row
+            # already had is carried over rather than lost with the old row.
+            remembered = carried.get(key, {})
+            definition = row["definition"] or remembered.get("definition")
+            example = row["example"] or remembered.get("example")
+            definition_source = (
+                None if row["definition"] else remembered.get("definition_source")
+            )
+            if not row["definition"] and remembered.get("definition"):
+                report["carried_over"] = int(report["carried_over"]) + 1
+
             if entry is None:
                 entry = VocabularyEntry(
                     word_key=row["word_key"],
@@ -147,8 +197,9 @@ def import_rows(
                     guideword=row["guideword"],
                     cefr_level=row["cefr_level"],
                     topic=row["topic"],
-                    definition=row["definition"],
-                    example=row["example"],
+                    definition=definition,
+                    example=example,
+                    definition_source=definition_source,
                     source=source,
                     source_ref=source_ref,
                     active=True,
@@ -158,8 +209,8 @@ def import_rows(
             else:
                 entry.display = row["display"]
                 entry.topic = row["topic"]
-                entry.definition = row["definition"]
-                entry.example = row["example"]
+                entry.definition = definition
+                entry.example = example
                 entry.source = source
                 entry.source_ref = source_ref
                 entry.active = True
@@ -205,6 +256,15 @@ def main(argv: list[str] | None = None) -> int:
             "Entries imported from other sources are never touched."
         ),
     )
+    parser.add_argument(
+        "--replace",
+        action="store_true",
+        help=(
+            "Delete every existing word (and the learner progress attached to "
+            "those words) before importing, so the list in the database is "
+            "exactly this file. Back up database/cambridge.db first."
+        ),
+    )
     args = parser.parse_args(argv)
 
     if not args.file.is_file():
@@ -226,10 +286,18 @@ def main(argv: list[str] | None = None) -> int:
         source_ref=args.source_ref,
         dry_run=args.dry_run,
         deactivate_missing=args.deactivate_missing,
+        replace=args.replace,
     )
 
     verb = "Would import" if args.dry_run else "Imported"
     print(f"{verb} {report['accepted']} entries from {args.file.name}")
+    if args.replace:
+        if args.dry_run:
+            print("  --replace: every existing word would be deleted first")
+        else:
+            print(f"  deleted: {report['deleted']} words, {report['deleted_states']} progress rows")
+        if report["carried_over"]:
+            print(f"  definitions kept from the replaced rows: {report['carried_over']}")
     print(f"  created: {report['created']}   updated: {report['updated']}")
     if report["duplicates"]:
         print(f"  duplicate senses collapsed: {report['duplicates']}")

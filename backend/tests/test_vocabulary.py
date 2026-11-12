@@ -13,7 +13,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from app.config import get_settings
 from app.db import SessionLocal
@@ -830,6 +830,117 @@ def test_describe_word_leaves_the_writing_to_a_request_that_already_started(
         assert provider.calls == 0
     finally:
         _drop_entry(entry_id)
+
+
+def test_import_replace_wipes_every_source_and_its_progress(tmp_path, client):
+    """--replace is an overwrite: other sources and their progress go too.
+
+    ``--deactivate-missing`` deliberately leaves other sources alone, so it
+    cannot be used to make the database match one file. That needs an explicit
+    destroy, and the learner's progress on those words goes with them.
+    """
+
+    mine = f"test-{uuid.uuid4().hex[:8]}"
+    other = f"other-{uuid.uuid4().hex[:8]}"
+    first, _ = importer.read_rows(
+        _write(
+            tmp_path,
+            [
+                {"word": f"{mine}-a", "level": "B1", "pos": "noun"},
+                {"word": f"{mine}-b", "level": "B1", "pos": "noun"},
+            ],
+        ),
+        ",",
+    )
+    importer.import_rows(
+        first, source=mine, source_ref=None, dry_run=False, deactivate_missing=False
+    )
+    foreign, _ = importer.read_rows(
+        _write(tmp_path, [{"word": f"{other}-a", "level": "C1", "pos": "noun"}]), ","
+    )
+    importer.import_rows(
+        foreign, source=other, source_ref=None, dry_run=False, deactivate_missing=False
+    )
+
+    with SessionLocal() as db:
+        victim_id = db.scalar(
+            select(VocabularyEntry.id).where(VocabularyEntry.word_key == f"{mine}-a")
+        )
+        total_before = int(db.scalar(select(func.count(VocabularyEntry.id))) or 0)
+    assert total_before >= 3
+
+    # Progress exactly as the app records it, so the state row is real.
+    client.post("/api/vocabulary/review", json={"entry_id": victim_id, "result": "known"})
+
+    replacement, _ = importer.read_rows(
+        _write(tmp_path, [{"word": f"{mine}-c", "level": "B2", "pos": "noun"}]), ","
+    )
+    report = importer.import_rows(
+        replacement,
+        source=mine,
+        source_ref=None,
+        dry_run=False,
+        deactivate_missing=False,
+        replace=True,
+    )
+
+    assert report["created"] == 1
+    assert int(report["deleted"]) == total_before
+    assert int(report["deleted_states"]) >= 1
+
+    with SessionLocal() as db:
+        remaining = db.scalars(select(VocabularyEntry)).all()
+        assert [entry.word_key for entry in remaining] == [f"{mine}-c"]
+        assert db.scalars(select(VocabularyState)).all() == []
+        for entry in remaining:
+            db.delete(entry)
+        db.commit()
+
+
+def test_import_replace_keeps_a_meaning_that_was_already_written(tmp_path):
+    """Replacing the list must not throw away definitions it never carried.
+
+    The CSV has no definition column, so a meaning can only have come from
+    somewhere else, and wiping it would make the learner pay for the same words
+    again.
+    """
+
+    word = f"keep-{uuid.uuid4().hex[:8]}"
+    seeded, _ = importer.read_rows(
+        _write(tmp_path, [{"word": word, "level": "B2", "pos": "noun"}]), ","
+    )
+    importer.import_rows(
+        seeded, source="seed", source_ref=None, dry_run=False, deactivate_missing=False
+    )
+    with SessionLocal() as db:
+        entry = db.scalar(
+            select(VocabularyEntry).where(VocabularyEntry.word_key == word)
+        )
+        entry.definition = "A meaning already written."
+        entry.example = "An example."
+        entry.definition_source = "ai:fake/fake-v1"
+        db.commit()
+
+    again, _ = importer.read_rows(
+        _write(tmp_path, [{"word": word, "level": "B2", "pos": "noun"}]), ","
+    )
+    report = importer.import_rows(
+        again,
+        source="seed",
+        source_ref=None,
+        dry_run=False,
+        deactivate_missing=False,
+        replace=True,
+    )
+
+    assert report["carried_over"] == 1
+    with SessionLocal() as db:
+        kept = db.scalar(select(VocabularyEntry).where(VocabularyEntry.word_key == word))
+        assert kept.definition == "A meaning already written."
+        assert kept.example == "An example."
+        assert kept.definition_source == "ai:fake/fake-v1"
+        db.delete(kept)
+        db.commit()
 
 
 def test_import_accepts_a_tab_separated_file(tmp_path):

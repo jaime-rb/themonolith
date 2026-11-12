@@ -97,6 +97,7 @@ Useful flags:
 | `--dry-run` | Parse and report without writing |
 | `--source` | Recorded on every row; required for `--deactivate-missing` to mean anything |
 | `--deactivate-missing` | Retires entries **from the same source** that are absent from this file |
+| `--replace` | Deletes every word (all sources) and the learner progress on them, then imports this file |
 | `--delimiter tab` | Overrides the automatic `.tsv` detection |
 
 A sense is identified by `(word, pos, guideword, level)`, so `abandon` as a B2 verb
@@ -118,6 +119,19 @@ pool for later.
 
 `--deactivate-missing` only touches rows whose `source` matches the current
 import. Otherwise importing a second list would silently retire the first.
+
+`--replace` is the opposite: it makes the database match one file by deleting
+everything else, whatever its source. Use it to swap one word list for another,
+not to refresh a list you are maintaining: it destroys the learner's progress on
+those words, because a schedule means nothing once the word is gone. Two things
+survive it:
+
+- **Definitions already written.** The CSV usually carries no meaning column, so
+  a definition on a row can only have come from an import that had one or from a
+  model call the learner paid for. Those are re-applied to the matching sense
+  (word, part of speech, guideword, level) instead of being thrown away.
+- **Nothing else.** Back up `database/cambridge.db` first; the command prints how
+  many words and progress rows it removed so the loss is never silent.
 
 ## Review model
 
