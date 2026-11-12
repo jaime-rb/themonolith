@@ -11,13 +11,20 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_profile
+from app.config import get_settings
 from app.db import get_db
 from app.models import User
 from app.services import vocabulary as service
 
 router = APIRouter(prefix="/vocabulary", tags=["vocabulary"])
 
-_STATUS_FOR = {"not_found": 404, "unknown_level": 400, "invalid_result": 400}
+_STATUS_FOR = {
+    "not_found": 404,
+    "unknown_level": 400,
+    "invalid_result": 400,
+    "provider_unsupported": 503,
+    "provider_error": 502,
+}
 
 
 def _fail(exc: service.VocabularyError) -> HTTPException:
@@ -57,6 +64,26 @@ def review(
     try:
         return service.review_word(
             db, profile, entry_id=payload.entry_id, result=payload.result
+        )
+    except service.VocabularyError as exc:
+        raise _fail(exc) from exc
+
+
+@router.post("/{entry_id}/define")
+def define(
+    entry_id: int,
+    profile: User = Depends(get_current_profile),
+    db: Session = Depends(get_db),
+) -> dict[str, object]:
+    """Write a definition for a word the imported list left blank.
+
+    The result is stored on the entry, so it is paid for once and shared by every
+    profile using this database.
+    """
+
+    try:
+        return service.describe_word(
+            db, profile, entry_id=entry_id, settings=get_settings()
         )
     except service.VocabularyError as exc:
         raise _fail(exc) from exc

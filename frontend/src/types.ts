@@ -543,6 +543,8 @@ export interface VocabularyWord {
   topic: string | null;
   definition: string | null;
   example: string | null;
+  /** "ai:<provider>/<model>" when a model wrote the meaning, null when imported. */
+  definition_source: string | null;
   source: string;
   status: "new" | "learning" | "known";
   due_at: string | null;

@@ -6,11 +6,57 @@ licensed source.
 
 ## Why there is no bundled word list
 
-The English Vocabulary Profile (English Profile Online) is a Cambridge product
-and its own footer carries the copyright. Copying its 15,696 entries into this
-repository would be redistribution of a licensed database, so the app provides
-the *engine* and expects the *content* to come from a source you may use: an
-institutional licence, an open academic list, or your own syllabus.
+The English Vocabulary Profile (English Profile Online) is a Cambridge product.
+Its terms allow material to be **downloaded, viewed and printed for personal,
+non-commercial research and teaching**, provided no copyright notice is removed.
+That permits one person to pull the list for their own study; it does **not**
+permit redistribution, so nothing scraped from it is committed to this
+repository. `data/vocabulary/evp-*.csv` is gitignored and a `.NOTICE.txt` is
+written next to the data.
+
+If you need a list you can ship, use one you authored or one whose licence
+allows redistribution.
+
+### Downloading the EVP list (personal use)
+
+`scripts/scrape_evp.py` drives a real browser because the EVP site is a Bubble
+single-page app: plain HTTP returns an empty shell, and the list grows by
+infinite scroll.
+
+```bash
+.venv/bin/pip install playwright          # Chrome is used, no browser download
+.venv/bin/python scripts/scrape_evp.py --limit 40 --headed   # smoke test
+.venv/bin/python scripts/scrape_evp.py                       # full list
+```
+
+Details that matter:
+
+- **One tab, sequential scrolls.** No parallelism, a configurable `--delay`
+  (default 1.2 s) and a descriptive user agent. The site is small; there is no
+  reason to hurry.
+- **`Display = All` then scroll.** The list starts at 20 rows and appends as you
+  scroll; the script scrolls until the count stops growing, and gives up after
+  12 idle scrolls rather than looping forever.
+- **Rows arrive duplicated.** The virtualised list re-renders some items, so the
+  script de-duplicates on `(word, level, pos, guideword, topic)`. Rows that
+  differ in any of those are genuinely different senses and are kept.
+- **Definitions are not harvested.** Each sense has a *Details* panel with a
+  definition and example, but that would mean one request per sense (~15,700).
+  The list columns are what the page load already delivers. Definitions are
+  written on demand instead, by the configured model: see [Definitions on
+demand](#definitions-on-demand).
+- **`--limit N`** stops early, which is how you verify parsing before committing
+  to the full run.
+
+Then import it:
+
+```bash
+.venv/bin/python scripts/import_wordlist.py --file data/vocabulary/evp-british.csv \
+  --source "EVP Online" --source-ref "https://englishprofile.org"
+```
+
+Every imported row keeps `source` and `source_ref`, which is how the "do not
+strip the notice" condition is honoured inside the database as well as on disk.
 
 ## Getting content in
 
@@ -53,9 +99,22 @@ Useful flags:
 | `--deactivate-missing` | Retires entries **from the same source** that are absent from this file |
 | `--delimiter tab` | Overrides the automatic `.tsv` detection |
 
-A sense is identified by `(word, pos, guideword)`, so `abandon` as a B2 verb and
-`abandon` as C1 are two entries. Duplicates inside one file collapse to the last
-occurrence, and the report says how many.
+A sense is identified by `(word, pos, guideword, level)`, so `abandon` as a B2 verb
+and `abandon` as C1 are two entries. Duplicates inside one file collapse to the
+last occurrence, and the report says how many.
+
+The level is part of the key because the EVP lists the same phrase at several
+levels as different senses: `at least` is A2, B1 and B2, and `a bit` is A2 and
+B2. Without the level in the key the import kept one row per phrase and silently
+threw the others away — 43 senses in the British list, including three of `at
+least`. Because a level change now reads as a new sense, moving an entry from B2
+to C1 creates the C1 row and retires the B2 one rather than editing the level in
+place.
+
+A review session still shows **one card per surface form**: the card hides the
+meaning, so an A2 and a B2 `at least` side by side look like a duplicate. The
+sense closest to the learner's level is the one drawn, and the others stay in
+the pool for later.
 
 `--deactivate-missing` only touches rows whose `source` matches the current
 import. Otherwise importing a second list would silently retire the first.
@@ -99,6 +158,7 @@ never tested.
 | GET | `/api/vocabulary/session?level=&limit=` | Due words plus new ones |
 | POST | `/api/vocabulary/review` | `{entry_id, result}` with `known`, `forgot` or `unsure` |
 | POST | `/api/vocabulary/{id}/dismiss` | Mark known without a review |
+| POST | `/api/vocabulary/{id}/define` | Write a definition for a word that has none |
 | DELETE | `/api/vocabulary/{id}/state` | Reset a word to `new` |
 | GET | `/api/vocabulary/words?level=&status=&topic=&q=` | Browse and search |
 | GET | `/api/vocabulary/stats?level=` | Counts, due total, coverage, accuracy |
@@ -116,14 +176,28 @@ and never shared.
 
 `active = false` hides an entry without deleting the learner's history for it.
 
+## Definitions on demand
+
+Import lists often carry only the headword, and a card whose meaning is empty
+teaches nothing. When a revealed card has no definition, the learner can press
+**Write a definition**: one model call produces a definition and an example at
+the entry's own CEFR level, and the text is stored on the row, so it is paid for
+once and shared by every profile using this database.
+
+The result is tagged `definition_source = ai:<provider>/<model>` and the card
+says so, because a meaning written by a model is not a dictionary entry and can
+be wrong. The stub provider cannot answer with JSON, so with it the endpoint
+returns `503 provider_unsupported` instead of inventing text.
+
 ## Limitations
 
-- **The starter list is thin and uneven.** About 170 terms harvested from a
-  grammar-and-vocabulary catalogue, with definitions only where the catalogue had
-  them. Many cards show "no definition was imported", which is honest but less
-  useful than a real learner's dictionary.
-- **Levels are approximated.** A harvested term inherits the level of the topic
-  it came from, which is a proxy, not a CEFR judgement of that word.
+- **The EVP list has no definitions.** All 14,586 imported rows arrive with the
+  headword, level, part of speech, guideword and topic only; the scraper does not
+  open the per-sense *Details* panel. Either write definitions on demand, or
+  import a licensed list that includes them.
+- **Levels are the publisher's.** An EVP level is a judgement about the sense, not
+  about the word in every context, and the starter list instead inherits the
+  level of the topic a term came from.
 - **No audio, no images, no quiz formats.** This is a flashcard loop, not a
   vocabulary exercise generator.
 - **No bulk import from a live site.** By design: see the note above.

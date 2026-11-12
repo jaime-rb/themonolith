@@ -32,6 +32,7 @@ export function VocabularyPage() {
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [defining, setDefining] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [finished, setFinished] = useState(false);
@@ -87,6 +88,27 @@ export function VocabularyPage() {
       setError(caught instanceof Error ? caught.message : "Could not skip the word");
     } finally {
       setBusy(false);
+    }
+  }
+
+  /**
+   * Ask the configured model for a meaning when the imported list has none.
+   *
+   * It is deliberately a button and not an automatic request: every definition
+   * costs a model call, and most cards never need one because the learner
+   * already knows the word.
+   */
+  async function define() {
+    if (!current) return;
+    setDefining(true);
+    setError(null);
+    try {
+      const updated = await api.defineWord(current.id);
+      setCards((rows) => rows.map((row) => (row.id === updated.id ? updated : row)));
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Could not write a definition");
+    } finally {
+      setDefining(false);
     }
   }
 
@@ -209,11 +231,29 @@ export function VocabularyPage() {
             <>
               <h2 className="vocab-card__word">{current.word}</h2>
               {current.definition ? (
-                <p>{current.definition}</p>
+                <>
+                  <p>{current.definition}</p>
+                  {current.definition_source?.startsWith("ai:") && (
+                    <p className="muted">
+                      Written by {current.definition_source.slice(3)}. Check it against a
+                      dictionary before trusting it.
+                    </p>
+                  )}
+                </>
               ) : (
-                <p className="muted">
-                  No definition was imported for this word. Judge from your own knowledge.
-                </p>
+                <>
+                  <p className="muted">
+                    No definition was imported for this word. Judge from your own knowledge.
+                  </p>
+                  <button
+                    type="button"
+                    className="button button--secondary"
+                    onClick={() => void define()}
+                    disabled={busy || defining}
+                  >
+                    {defining ? "Writing a definition…" : "Write a definition"}
+                  </button>
+                </>
               )}
               {current.example && (
                 <blockquote className="vocab-card__example">{current.example}</blockquote>

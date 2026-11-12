@@ -333,6 +333,9 @@ export const api = {
   dismissWord: (entryId: number) =>
     request<VocabularyWord>(`/vocabulary/${entryId}/dismiss`, { method: "POST" }),
 
+  defineWord: (entryId: number) =>
+    request<VocabularyWord>(`/vocabulary/${entryId}/define`, { method: "POST" }),
+
   resetWord: (entryId: number) =>
     request<VocabularyWord>(`/vocabulary/${entryId}/state`, { method: "DELETE" }),
 
