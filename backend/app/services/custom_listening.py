@@ -50,7 +50,10 @@ from app.services.objectives import objectives_for_topics
 
 MAX_AUDIO_BYTES = 40 * 1024 * 1024
 MIN_TRANSCRIPT_WORDS = 80
-MAX_TRANSCRIPT_CHARS = 20000
+# A whole listening paper is much longer than a single task: 40 minutes of
+# speech is roughly 6000 words, so the ceiling has to accommodate it.
+PAPER_MIN_TRANSCRIPT_WORDS = 400
+MAX_TRANSCRIPT_CHARS = 60000
 # Item types this build can present and correct exactly as the exam does.
 GENERATABLE_TYPES: tuple[str, ...] = ("MULTIPLE_CHOICE", "OPEN_CLOZE")
 MAX_TOPIC_CHOICES = 40
@@ -161,12 +164,12 @@ def _normalise_payload(
     }
 
 
-def generate_task(
+def build_part(
     db: Session,
     settings: Settings,
     *,
     level: str,
-    transcript: str,
+    transcript: str | None,
     part: int,
     exercise_type: str | None = None,
     item_count: int | None = None,
@@ -176,17 +179,21 @@ def generate_task(
     audio: tuple[bytes, str | None] | None = None,
     existing_audio_ref: str | None = None,
     provider=None,
-) -> Exercise:
-    """Create one listening exercise from an owned recording or transcript.
+    commit: bool = True,
+    paper_id: str | None = None,
+    paper_parts: int = 1,
+    min_words: int = MIN_TRANSCRIPT_WORDS,
+) -> tuple[Exercise, Any]:
+    """Stage one part of a listening paper. Commits only when asked.
 
-    The part decides the item type and the number of items, exactly as in the
-    real paper. Callers may omit both, or pass them and be refused when they
-    contradict the exam format: a "part 3 gap fill" is not a Cambridge task.
+    Keeping the commit out of this function is what lets a whole paper be built
+    as one unit: either every part is written, or none is.
     """
 
     level = level.upper()
     if level not in LEVEL_CODES:
         raise CustomListeningError(f"Unknown level '{level}'", code="unknown_level")
+
 
     try:
         spec = find_part(db, level, part)
@@ -208,9 +215,9 @@ def generate_task(
 
     transcript = (transcript or "").strip()
     words = count_words(transcript)
-    if words < MIN_TRANSCRIPT_WORDS:
+    if words < min_words:
         raise CustomListeningError(
-            f"The transcript needs at least {MIN_TRANSCRIPT_WORDS} words so the items "
+            f"The transcript needs at least {min_words} words so the items "
             f"have something to test (got {words}).",
             code="transcript_too_short",
         )
@@ -321,6 +328,7 @@ def generate_task(
             "expected_items": spec.item_count,
             "part_name": spec.name,
             "transcript_words": words,
+            **({"paper_id": paper_id, "paper_parts": paper_parts} if paper_id else {}),
         },
         validation=validation.as_dict(),
     )
@@ -353,15 +361,56 @@ def generate_task(
         exercise.items.append(item)
 
     db.add(exercise)
-    db.commit()
+    if commit:
+        db.commit()
+    return exercise, validation
 
+
+def generate_task(
+    db: Session,
+    settings: Settings,
+    *,
+    level: str,
+    transcript: str,
+    part: int,
+    exercise_type: str | None = None,
+    item_count: int | None = None,
+    play_limit: int = 2,
+    title: str | None = None,
+    instruction: str | None = None,
+    audio: tuple[bytes, str | None] | None = None,
+    existing_audio_ref: str | None = None,
+    provider=None,
+) -> Exercise:
+    """Create one listening exercise from an owned recording or transcript.
+
+    The part decides the item type and the number of items, exactly as in the
+    real paper. Callers may omit both, or pass them and be refused when they
+    contradict the exam format: a "part 3 gap fill" is not a Cambridge task.
+    """
+
+    exercise, validation = build_part(
+        db,
+        settings,
+        level=level,
+        transcript=transcript,
+        part=part,
+        exercise_type=exercise_type,
+        item_count=item_count,
+        play_limit=play_limit,
+        title=title,
+        instruction=instruction,
+        audio=audio,
+        existing_audio_ref=existing_audio_ref,
+        provider=provider,
+        commit=True,
+    )
     if not validation.valid:
         issues = "; ".join(issue.message for issue in validation.errors[:3])
         raise CustomListeningError(
             f"The generated task failed validation and was not published: {issues}",
             code="validation_failed",
         )
-
     return exercise
 
 

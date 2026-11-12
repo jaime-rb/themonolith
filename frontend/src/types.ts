@@ -353,6 +353,34 @@ export interface WritingInsights {
   disclaimer: string;
 }
 
+export interface PaperPartOutcome {
+  part: number;
+  name: string;
+  status: "CREATED" | "SKIPPED" | "FAILED";
+  exercise_id: string | null;
+  reason: string | null;
+}
+
+export interface ListeningPaper {
+  paper_id: string;
+  title: string;
+  level: string;
+  theme: string | null;
+  transcript_words: number;
+  parts: PaperPartOutcome[];
+  tasks: ListeningTask[];
+  created: number;
+  failed: number;
+  skipped: number;
+}
+
+export interface PaperParts {
+  level: string;
+  generatable: ListeningPart[];
+  skipped: PaperPartOutcome[];
+  total_items: number;
+}
+
 export interface TranscriptionInfo {
   engine: string;
   model_size: string;

@@ -15,7 +15,7 @@ provider interface.
 
 ## Status
 
-- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 200 tests passing.
+- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 217 tests passing.
 - **Frontend:** React + TypeScript + Vite. Production build passing.
 - **Levels:** A2, B1, B2, C1 and C2 with catalogue, exam structure and
   objectives.
@@ -37,6 +37,8 @@ provider interface.
 - **Transcription:** local faster-whisper with a persistent job queue. No cloud
   speech-to-text, no API key. Transcription and question generation are separate
   actions so recognition errors can be fixed first.
+- **Papers:** generate every part of a listening paper at once, either from a
+  finished transcription or from nothing but a level and an optional theme.
 - **Speaking:** self-recording, optional browser transcription and rule-based
   feedback per criterion. Pronunciation is deliberately not scored.
 - **Providers:** the offline curated bank by default; an optional DeepSeek
@@ -292,6 +294,9 @@ All endpoints are under `/api`.
 | GET | `/listening/transcriptions`, `/{id}` | Queue status, progress and transcript |
 | PATCH | `/listening/transcriptions/{id}` | Edit the transcript before generating |
 | POST | `/listening/transcriptions/{id}/generate` | Generate questions from a ready transcript |
+| POST | `/listening/transcriptions/{id}/generate-paper` | Build a whole paper from that transcript |
+| GET | `/listening/papers/parts?level=` | Parts that can be generated, and those that cannot |
+| POST | `/listening/papers/auto` | Write a whole paper from a level and an optional theme |
 | POST | `/listening/custom` | Build a task from a transcript you paste |
 | DELETE | `/listening/tasks/{id}` | Delete a task you created |
 | GET | `/listening/tasks/{id}` | Task without its transcript |

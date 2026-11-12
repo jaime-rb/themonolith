@@ -13,10 +13,12 @@ import type {
   Health,
   Level,
   ListeningPart,
+  ListeningPaper,
   ListeningPlayback,
   ListeningTask,
   ListeningTaskSummary,
   Objectives,
+  PaperParts,
   Profile,
   Recommendation,
   RetentionStats,
@@ -267,6 +269,16 @@ export const api = {
 
   generateFromTranscription: (jobId: string, form: FormData) =>
     upload<ListeningTask>(`/listening/transcriptions/${jobId}/generate`, form),
+
+  // --- Papers (all parts at once) -----------------------------------------
+
+  paperParts: (level: string) =>
+    request<PaperParts>(`/listening/papers/parts${query({ level })}`),
+
+  generatePaperFromTranscription: (jobId: string, form: FormData) =>
+    upload<ListeningPaper>(`/listening/transcriptions/${jobId}/generate-paper`, form),
+
+  generateAutoPaper: (form: FormData) => upload<ListeningPaper>("/listening/papers/auto", form),
 
   listeningTask: (exerciseId: string) =>
     request<ListeningTask>(`/listening/tasks/${exerciseId}`),

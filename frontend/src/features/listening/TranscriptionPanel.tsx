@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Badge, ErrorPanel } from "../../components/ui";
 import { api } from "../../services/api";
-import type { ListeningPart, ListeningTask, TranscriptionInfo, TranscriptionJob } from "../../types";
+import type {
+  ListeningPaper,
+  ListeningPart,
+  ListeningTask,
+  TranscriptionInfo,
+  TranscriptionJob,
+} from "../../types";
 
 const STATUS_TONE: Record<TranscriptionJob["status"], "neutral" | "info" | "success" | "danger" | "warning"> = {
   PENDING: "neutral",
@@ -35,6 +41,7 @@ interface Props {
   level: string;
   parts: ListeningPart[];
   onCreated: (task: ListeningTask) => void;
+  onPaper: (paper: ListeningPaper) => void;
   onClose: () => void;
 }
 
@@ -45,7 +52,7 @@ interface Props {
  * reviewed transcript into questions. They are separate requests on purpose:
  * transcription errors should be fixed before they become wrong questions.
  */
-export function TranscriptionPanel({ level, parts, onCreated, onClose }: Props) {
+export function TranscriptionPanel({ level, parts, onCreated, onPaper, onClose }: Props) {
   const [info, setInfo] = useState<TranscriptionInfo | null>(null);
   const [job, setJob] = useState<TranscriptionJob | null>(null);
   const [jobs, setJobs] = useState<TranscriptionJob[]>([]);
@@ -62,6 +69,7 @@ export function TranscriptionPanel({ level, parts, onCreated, onClose }: Props) 
   const [playLimit, setPlayLimit] = useState(2);
   const [generating, setGenerating] = useState(false);
   const [generateError, setGenerateError] = useState<string | null>(null);
+  const [wholePaper, setWholePaper] = useState(false);
   const pollRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -146,13 +154,24 @@ export function TranscriptionPanel({ level, parts, onCreated, onClose }: Props) 
   }
 
   async function generate() {
-    if (!job || !selectedPart) {
+    if (!job) return;
+    if (!wholePaper && !selectedPart) {
       setGenerateError("Choose the part of the exam you want to practise.");
       return;
     }
     setGenerating(true);
     setGenerateError(null);
     try {
+      if (wholePaper) {
+        const form = new FormData();
+        form.set("level", level);
+        form.set("play_limit", String(playLimit));
+        if (title.trim()) form.set("title", title.trim());
+        const paper = await api.generatePaperFromTranscription(job.id, form);
+        onPaper(paper);
+        return;
+      }
+
       const form = new FormData();
       form.set("level", level);
       form.set("part", String(selectedPart));
@@ -277,6 +296,7 @@ export function TranscriptionPanel({ level, parts, onCreated, onClose }: Props) 
                   <span>Exam part</span>
                   <select
                     value={selectedPart ?? ""}
+                    disabled={wholePaper}
                     onChange={(event) =>
                       setSelectedPart(event.target.value ? Number(event.target.value) : null)
                     }
@@ -301,6 +321,18 @@ export function TranscriptionPanel({ level, parts, onCreated, onClose }: Props) 
                 </label>
               </div>
 
+              <label className="checkbox">
+                <input
+                  type="checkbox"
+                  checked={wholePaper}
+                  onChange={(event) => setWholePaper(event.target.checked)}
+                />
+                <span>
+                  Build the whole paper: every part that can be generated, from this same
+                  transcript
+                </span>
+              </label>
+
               <label className="field">
                 <span>Title (optional)</span>
                 <input
@@ -311,7 +343,7 @@ export function TranscriptionPanel({ level, parts, onCreated, onClose }: Props) 
                 />
               </label>
 
-              {part && (
+              {part && !wholePaper && (
                 <p className="muted">
                   {part.name}: {part.item_count} questions · {part.instructions}
                 </p>
@@ -323,9 +355,13 @@ export function TranscriptionPanel({ level, parts, onCreated, onClose }: Props) 
                   type="button"
                   className="button"
                   onClick={() => void generate()}
-                  disabled={generating || !selectedPart || words < minWords}
+                  disabled={generating || (!wholePaper && !selectedPart) || words < minWords}
                 >
-                  {generating ? "Writing questions…" : "Generate questions"}
+                  {generating
+                    ? "Writing questions…"
+                    : wholePaper
+                      ? "Generate every part"
+                      : "Generate questions"}
                 </button>
               </div>
             </>

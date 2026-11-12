@@ -933,6 +933,45 @@ textarea {
   padding-left: 18px;
 }
 
+/* Listening papers */
+.paper-parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 8px;
+}
+
+.paper-skipped p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0;
+}
+
+.paper-result,
+.paper-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.paper-result ul,
+.paper-summary ul {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.paper-summary {
+  margin-bottom: 18px;
+}
+
+
 .field > span {
   font-size: 0.68rem;
   text-transform: uppercase;

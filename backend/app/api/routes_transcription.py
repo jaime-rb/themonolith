@@ -20,7 +20,12 @@ from app.api.deps import get_current_profile
 from app.config import get_settings
 from app.db import get_db
 from app.models import User
-from app.services import custom_listening, listening as listening_service, transcription
+from app.services import (
+    custom_listening,
+    listening as listening_service,
+    listening_paper,
+    transcription,
+)
 from app.services.whisper_engine import get_engine
 
 router = APIRouter(prefix="/listening", tags=["listening", "transcription"])
@@ -35,6 +40,10 @@ _CLIENT_ERRORS = {
     "not_ready",
     "not_retryable",
     "transcript_too_long",
+    "transcript_too_short",
+    "invalid_part",
+    "format_not_generatable",
+    "theme_too_long",
 }
 
 
@@ -206,3 +215,141 @@ def generate_from_transcription(
         ) from exc
 
     return listening_service.get_listening(db, profile, exercise.id)
+
+
+def _paper_payload(summary: dict[str, object], db: Session, profile: User) -> dict[str, object]:
+    """Serialise a paper summary with each created task ready for the UI."""
+
+    exercises = summary.pop("exercises", []) or []
+    summary["tasks"] = [
+        listening_service.get_listening(db, profile, exercise.id) for exercise in exercises
+    ]
+    return summary
+
+
+@router.post("/transcriptions/{job_id}/generate-paper", status_code=201)
+def generate_paper_from_transcription(
+    job_id: str,
+    level: str = Form(...),
+    parts: str | None = Form(None),
+    play_limit: int = Form(2),
+    title: str | None = Form(None),
+    profile: User = Depends(get_current_profile),
+    db: Session = Depends(get_db),
+) -> dict[str, object]:
+    """Build every part of a paper from one finished transcription.
+
+    `parts` is an optional comma-separated list; without it every part that can
+    be generated faithfully is included.
+    """
+
+    try:
+        job = transcription.get_job(db, profile.id, job_id)
+    except transcription.TranscriptionError as exc:
+        raise HTTPException(
+            status_code=_status_for(exc.code), detail={"message": str(exc), "code": exc.code}
+        ) from exc
+
+    if job.status != "READY" or not job.transcript:
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "message": "The transcription is not ready yet.",
+                "code": "not_ready",
+                "status": job.status,
+            },
+        )
+
+    selected = _parse_parts(parts)
+    try:
+        summary = listening_paper.generate_paper(
+            db,
+            get_settings(),
+            level=level,
+            transcript=job.transcript,
+            parts=selected,
+            play_limit=play_limit,
+            title=title or job.original_name or None,
+            existing_audio_ref=job.audio_ref,
+        )
+    except custom_listening.CustomListeningError as exc:
+        raise HTTPException(
+            status_code=_status_for(exc.code), detail={"message": str(exc), "code": exc.code}
+        ) from exc
+
+    return _paper_payload(summary, db, profile)
+
+
+def _parse_parts(raw: str | None) -> list[int] | None:
+    if not raw or not raw.strip():
+        return None
+    values: list[int] = []
+    for chunk in raw.split(","):
+        chunk = chunk.strip()
+        if not chunk:
+            continue
+        try:
+            values.append(int(chunk))
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=400,
+                detail={
+                    "message": f"'{chunk}' is not a part number. Use a comma-separated list.",
+                    "code": "invalid_part",
+                },
+            ) from exc
+    return values or None
+
+
+@router.post("/papers/auto", status_code=201)
+def generate_auto_paper(
+    level: str = Form(...),
+    parts: str | None = Form(None),
+    theme: str | None = Form(None),
+    play_limit: int = Form(2),
+    title: str | None = Form(None),
+    profile: User = Depends(get_current_profile),
+    db: Session = Depends(get_db),
+) -> dict[str, object]:
+    """Write a complete listening paper from scratch.
+
+    No audio and no transcript are needed: the model writes an original script
+    for each part and the questions about it. `theme` optionally steers the
+    subject ("urban planning", "a job interview", …).
+    """
+
+    selected = _parse_parts(parts)
+    try:
+        summary = listening_paper.generate_auto_paper(
+            db,
+            get_settings(),
+            level=level,
+            parts=selected,
+            theme=theme,
+            play_limit=play_limit,
+            title=title,
+        )
+    except custom_listening.CustomListeningError as exc:
+        raise HTTPException(
+            status_code=_status_for(exc.code), detail={"message": str(exc), "code": exc.code}
+        ) from exc
+
+    return _paper_payload(summary, db, profile)
+
+
+@router.get("/papers/parts")
+def paper_parts(
+    level: str = Query(...),
+    profile: User = Depends(get_current_profile),
+    db: Session = Depends(get_db),
+) -> dict[str, object]:
+    """Which parts of a paper can be generated, and which are left out."""
+
+    level = level.upper()
+    generatable, skipped = listening_paper.available_paper_parts(db, level)
+    return {
+        "level": level,
+        "generatable": [spec.as_dict() for spec in generatable],
+        "skipped": [outcome.as_dict() for outcome in skipped],
+        "total_items": sum(spec.item_count for spec in generatable),
+    }

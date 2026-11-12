@@ -61,6 +61,39 @@ they cannot drift apart. Curated tasks are validated against the same table at
 import time: a wrong part or type is an error, a shortened item count is a
 warning.
 
+### Full papers
+
+A paper is every generatable part built together, from one of two sources:
+
+| Endpoint | Source | Script comes from |
+| --- | --- | --- |
+| `POST /api/listening/transcriptions/{id}/generate-paper` | A finished transcription | Your audio, transcribed locally |
+| `POST /api/listening/papers/auto` | Nothing but a level | The model writes it |
+
+`GET /api/listening/papers/parts?level=` reports which parts can be generated
+and which are left out, so the UI can show the gap instead of hiding it.
+
+Rules that apply to both:
+
+- **The exam format is exact.** Each part keeps its own item type and item
+  count; a part whose format cannot be rendered faithfully (matching) is
+  reported as `SKIPPED` with a reason, never approximated.
+- **Each part is independent.** A failure is reported per part and the
+  successful parts are kept: one bad model answer does not throw away the rest.
+- **Parts share one `paper_id`** in `generation_meta`, so a paper can be
+  identified later even though each part is an ordinary exercise.
+- **The transcript goes to every part request.** Without diarisation or
+  per-part timing there is no faithful way to slice one continuous recording,
+  so part 2 is generated from the whole text and can overlap with part 1. This
+  is a real limitation, not a hidden one.
+
+The automatic paper needs no material at all: the model writes an original
+script per part and the questions about it, which are then validated exactly
+like everything else. A theme ("urban transport", "a job interview") steers the
+situation; the level still governs the language. Because there is no audio file,
+the script is what the browser reads aloud, so those tasks behave like the
+curated ones.
+
 ### Tasks from your own recordings
 
 Three ways to add audio content:
@@ -294,6 +327,9 @@ The overall band is the mean of the measured criteria, rounded to two decimals.
 | --- | --- | --- |
 | GET | `/api/listening/tasks?level=` | Listening task summaries |
 | GET | `/api/listening/parts?level=` | Cambridge part catalogue: type and item count |
+| GET | `/api/listening/papers/parts?level=` | Which parts can be generated for a paper |
+| POST | `/api/listening/papers/auto` | Write a whole paper from a level (and an optional theme) |
+| POST | `/api/listening/transcriptions/{id}/generate-paper` | Build a paper from a finished transcript |
 | POST | `/api/listening/custom` | Build a task from your transcript and optional audio |
 | DELETE | `/api/listening/tasks/{id}` | Delete a task you created (refused with attempts) |
 | GET | `/api/listening/tasks/{id}` | Task without transcript |
@@ -326,6 +362,12 @@ All endpoints resolve the profile from the signed cookie.
   reason, and generation is a separate step you trigger after reviewing it.
 - Matching parts (A2 part 5, B2 part 3, C1 part 4, C2 part 4) cannot be
   generated yet; the API says so instead of producing a look-alike.
+- A paper sends the whole transcript to every part, so two parts can test the
+  same passage. Without speaker separation it is the honest option, but it is
+  not what a real recording contains.
+- Automatic papers are original model writing, reviewed only by the
+  deterministic validator. They are practice material, not exam-authentic
+  scripts.
 - The play limit is enforced per profile on the server, but it is not a security
   boundary: the learner could play their own copy of the file elsewhere.
 - Bands are indicative and are not an official Cambridge mark.

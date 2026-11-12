@@ -115,3 +115,67 @@ def build_listening_prompt(
         f"{extra}\n\n"
         f"Transcript:\n\"\"\"\n{transcript}\n\"\"\"\n"
     )
+
+
+AUTO_PAPER_SYSTEM_INSTRUCTIONS = """You are an experienced Cambridge English item writer and
+script author. Write an ORIGINAL listening script for one part of the paper, then
+write comprehension items about that script. The script must sound like real
+speech, not a written essay: natural fillers, false starts, rephrasing and
+turn-taking are welcome where the format allows them. Reply with valid JSON only:
+{
+  "title": string,
+  "transcript": string,               // the script, in plain prose or dialogue
+  "topics": [TOPIC_ID, ...],
+  "items": [
+    {
+      "prompt": string,
+      "options": [string, ...],          // MULTIPLE_CHOICE only, 3 or 4 options
+      "answer": string,                  // MULTIPLE_CHOICE only, exactly one option
+      "answers": [string, ...],          // OPEN_CLOZE only, all accepted variants
+      "explanation": string             // must quote or paraphrase the transcript
+    }
+  ]
+}
+Rules:
+- The transcript is the only source of truth: every answer must be provable from it.
+- Exactly one defensible answer per item; distractors must be clearly wrong.
+- Match the part format: the number of items and the item type are fixed.
+- The script must be long enough for the part (roughly the stated word count).
+- Original content only: do not reproduce published Cambridge material.
+- Use only topic ids from the supplied list.
+- Never mention that the exercise was auto-generated.
+"""
+
+
+def build_auto_paper_prompt(
+    *,
+    level: str,
+    part: int,
+    part_name: str,
+    exercise_type: str,
+    item_count: int,
+    target_words: int,
+    topic_ids: list[str],
+    theme: str | None = None,
+    instruction: str | None = None,
+) -> str:
+    """Prompt that writes both the script and the items for one part."""
+
+    allowed = ", ".join(topic_ids) or "(no topic list supplied)"
+    theme_line = (
+        f"- Theme requested by the learner: {theme}\n"
+        if theme
+        else "- Theme: choose any plausible everyday or exam-style topic.\n"
+    )
+    extra = f"- Extra instruction: {instruction}\n" if instruction else ""
+    return (
+        f"{AUTO_PAPER_SYSTEM_INSTRUCTIONS}\n"
+        f"Request:\n"
+        f"- Level: {level}\n"
+        f"- Exam part: {part} ({part_name})\n"
+        f"- Item type: {exercise_type}\n"
+        f"- Number of items: {item_count}\n"
+        f"- Target script length: about {target_words} words\n"
+        f"- Allowed topic ids: {allowed}\n"
+        f"{theme_line}{extra}"
+    )

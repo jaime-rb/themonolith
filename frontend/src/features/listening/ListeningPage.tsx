@@ -4,8 +4,14 @@ import { Badge, EmptyState, ErrorPanel, Loading, PageHeader } from "../../compon
 import { useLevel } from "../../context/LevelContext";
 import { useAsync } from "../../hooks/useAsync";
 import { api } from "../../services/api";
-import type { ListeningPlayback, ListeningTask, SubmissionResult } from "../../types";
+import type {
+  ListeningPaper,
+  ListeningPlayback,
+  ListeningTask,
+  SubmissionResult,
+} from "../../types";
 import { categoryLabel } from "../../utils/format";
+import { AutoPaperPanel } from "./AutoPaperPanel";
 import { TranscriptionPanel } from "./TranscriptionPanel";
 
 const LETTERS = "ABCDEFGH";
@@ -98,6 +104,8 @@ export function ListeningPage() {
   // --- Create a task from a recording the learner provides -----------------
   const [creatorOpen, setCreatorOpen] = useState(false);
   const [transcribeOpen, setTranscribeOpen] = useState(false);
+  const [autoPaperOpen, setAutoPaperOpen] = useState(false);
+  const [lastPaper, setLastPaper] = useState<ListeningPaper | null>(null);
   const [selectedPart, setSelectedPart] = useState<number | null>(null);
   const [creatorTranscript, setCreatorTranscript] = useState("");
   const [creatorTitle, setCreatorTitle] = useState("");
@@ -331,8 +339,20 @@ export function ListeningPage() {
                 type="button"
                 className="button button--secondary button--small"
                 onClick={() => {
+                  setAutoPaperOpen((open) => !open);
+                  setTranscribeOpen(false);
+                  setCreatorOpen(false);
+                }}
+              >
+                {autoPaperOpen ? "Cancel" : "Generate full paper"}
+              </button>
+              <button
+                type="button"
+                className="button button--secondary button--small"
+                onClick={() => {
                   setTranscribeOpen((open) => !open);
                   setCreatorOpen(false);
+                  setAutoPaperOpen(false);
                 }}
               >
                 {transcribeOpen ? "Cancel" : "Transcribe audio"}
@@ -343,6 +363,7 @@ export function ListeningPage() {
                 onClick={() => {
                   setCreatorOpen((open) => !open);
                   setTranscribeOpen(false);
+                  setAutoPaperOpen(false);
                   setCreatorError(null);
                 }}
               >
@@ -351,11 +372,62 @@ export function ListeningPage() {
             </div>
           </div>
 
+          {autoPaperOpen && (
+            <AutoPaperPanel
+              level={level}
+              onClose={() => setAutoPaperOpen(false)}
+              onCreated={(paper) => {
+                setLastPaper(paper);
+                tasksState.reload();
+              }}
+            />
+          )}
+
+          {lastPaper && (
+            <div className="paper-summary">
+              <div className="exercise-intro__meta">
+                <Badge tone="success">{lastPaper.created} part(s) ready</Badge>
+                {lastPaper.failed > 0 && <Badge tone="danger">{lastPaper.failed} failed</Badge>}
+                {lastPaper.skipped > 0 && <Badge tone="warning">{lastPaper.skipped} skipped</Badge>}
+                <span className="muted">{lastPaper.title}</span>
+              </div>
+              <ul>
+                {lastPaper.parts
+                  .filter((entry) => entry.status === "CREATED")
+                  .map((entry) => {
+                    const task = lastPaper.tasks.find((item) => item.id === entry.exercise_id);
+                    return (
+                      <li key={entry.part}>
+                        Part {entry.part} · {entry.name}
+                        {task && (
+                          <>
+                            {" — "}
+                            <button
+                              type="button"
+                              className="text-link"
+                              onClick={() => void openTask(task.id)}
+                            >
+                              {task.title}
+                            </button>
+                          </>
+                        )}
+                      </li>
+                    );
+                  })}
+              </ul>
+            </div>
+          )}
+
           {transcribeOpen && (
             <TranscriptionPanel
               level={level}
               parts={parts}
               onClose={() => setTranscribeOpen(false)}
+              onPaper={(paper) => {
+                setLastPaper(paper);
+                setTranscribeOpen(false);
+                tasksState.reload();
+              }}
               onCreated={(created) => {
                 setTranscribeOpen(false);
                 void openTask(created.id);
