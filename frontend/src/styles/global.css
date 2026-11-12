@@ -976,6 +976,91 @@ textarea {
   margin-bottom: 18px;
 }
 
+/* Mock exams */
+.mock-timer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 16px 20px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+.mock-timer--low {
+  border-color: #d97706;
+  background: #fff7ed;
+}
+
+.mock-timer__label {
+  display: block;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.mock-timer__value {
+  font-size: 1.9rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.mock-timer__meta {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.mock-parts {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mock-parts__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.mock-parts__tab.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+.mock-review {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.delta {
+  font-weight: 600;
+}
+
+.delta--up {
+  color: #15803d;
+}
+
+.delta--down {
+  color: #b91c1c;
+}
+
 
 .field > span {
   font-size: 0.68rem;

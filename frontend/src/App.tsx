@@ -8,6 +8,7 @@ import { ErrorBankPage } from "./features/errors/ErrorBankPage";
 import { PracticePage } from "./features/exercises/PracticePage";
 import { HistoryPage } from "./features/history/HistoryPage";
 import { ListeningPage } from "./features/listening/ListeningPage";
+import { MockExamsPage } from "./features/mock-exams/MockExamsPage";
 import { ProfilePickerPage } from "./features/profiles/ProfilePickerPage";
 import { ProgressPage } from "./features/progress/ProgressPage";
 import { AdaptiveSessionPage } from "./features/sessions/AdaptiveSessionPage";
@@ -16,7 +17,7 @@ import { SpeakingPage } from "./features/speaking/SpeakingPage";
 import { TopicDetailPage } from "./features/topics/TopicDetailPage";
 import { TopicsPage } from "./features/topics/TopicsPage";
 import { WritingPage } from "./features/writing/WritingPage";
-import { ComingSoonPage, NotFoundPage } from "./pages/ComingSoonPage";
+import { NotFoundPage } from "./pages/ComingSoonPage";
 
 // Recharts is only needed on the Statistics screen, so it is loaded on demand.
 const StatisticsPage = lazy(() =>
@@ -48,16 +49,7 @@ export default function App() {
           <Route path="listening" element={<ListeningPage />} />
           <Route path="speaking" element={<SpeakingPage />} />
           <Route path="profiles" element={<ProfilePickerPage manage />} />
-        <Route
-          path="mock-exams"
-          element={
-            <ComingSoonPage
-              title="Mock Exams"
-              phase="Phase 5"
-              description="Timed full-exam simulations with per-part results and historical comparison."
-            />
-          }
-        />
+        <Route path="mock-exams" element={<MockExamsPage />} />
         <Route path="errors" element={<ErrorBankPage />} />
         <Route path="progress" element={<ProgressPage />} />
         <Route path="settings" element={<SettingsPage />} />

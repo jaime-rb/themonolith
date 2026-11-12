@@ -163,6 +163,7 @@ sequenceDiagram
 | `errors` | Classified incorrect attempts |
 | `topic_progress` | Derived mastery, accuracy and confidence |
 | `review_schedule` | Due dates, interval, ease and lapses |
+| `mock_exams` | Timed attempts, saved answers, plan snapshot and report |
 | `writing_tasks` / `writing_submissions` / `writing_evaluations` | Writing prompts, immutable versions and criteria |
 | `speaking_tasks` / `speaking_submissions` / `speaking_evaluations` | Speaking prompts, transcripts and criteria |
 | `listening_plays` | Play registrations that meter the listening limit |
@@ -242,8 +243,41 @@ Guarantees:
   attempts.
 - The profile always comes from the cookie.
 
-## Listening and Speaking
+## Mock exams
 
+`services/mock_exams.py` assembles a section from what the build can produce,
+it stores the plan as a snapshot, and it keeps the clock on the server:
+
+```mermaid
+sequenceDiagram
+    participant UI
+    participant API
+    participant Mock as mock_exams
+    participant DB
+    UI->>API: POST /api/mock-exams (level, skill)
+    API->>Mock: section_availability + plan
+    Mock->>DB: INSERT mock (started_at, expires_at, plan)
+    API-->>UI: items without answer keys
+    UI->>API: PATCH /{id} (autosave answers)
+    UI->>API: POST /{id}/submit
+    Mock->>Mock: corrector per item + attempts
+    Mock->>DB: score, scale_score, report, results
+    API-->>UI: report with keys
+```
+
+Guarantees:
+
+- Answer keys are absent from the API until the exam is graded.
+- `remaining_seconds` is derived from `expires_at`, so the client cannot extend
+  the exam; late saves are refused with `409`.
+- Parts that cannot be produced are recorded as skipped with a reason, and the
+  time limit is scaled by coverage.
+- Every marked item writes an `attempt`, so mastery, the error bank and the
+  statistics keep working unchanged.
+
+See `docs/mock-exams.md`.
+
+## Listening and Speaking
 Listening does not add an engine. `catalog_loader` validates each
 `listening_tasks.json` entry with the same validator used for generated
 exercises, and `importer` stores it as `Exercise(id="curated-<task>")` with

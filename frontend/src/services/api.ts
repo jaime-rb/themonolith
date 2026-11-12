@@ -17,6 +17,10 @@ import type {
   ListeningPlayback,
   ListeningTask,
   ListeningTaskSummary,
+  MockExam,
+  MockExamHistory,
+  MockExamReadiness,
+  MockExamSection,
   Objectives,
   PaperParts,
   Profile,
@@ -279,6 +283,38 @@ export const api = {
     upload<ListeningPaper>(`/listening/transcriptions/${jobId}/generate-paper`, form),
 
   generateAutoPaper: (form: FormData) => upload<ListeningPaper>("/listening/papers/auto", form),
+
+  // --- Mock exams ---------------------------------------------------------
+
+  mockSections: (level: string) =>
+    request<MockExamSection[]>(`/mock-exams/sections${query({ level })}`),
+
+  startMockExam: (level: string, skill: string) =>
+    request<MockExam>("/mock-exams", {
+      method: "POST",
+      body: JSON.stringify({ level, skill }),
+    }),
+
+  mockExam: (id: string) => request<MockExam>(`/mock-exams/${id}`),
+
+  saveMockAnswers: (id: string, answers: Record<string, string>) =>
+    request<MockExam>(`/mock-exams/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ answers }),
+    }),
+
+  submitMockExam: (id: string, answers: Record<string, string>) =>
+    request<MockExam>(`/mock-exams/${id}/submit`, {
+      method: "POST",
+      body: JSON.stringify({ answers }),
+    }),
+
+  mockExamHistory: () => request<MockExamHistory>("/mock-exams/history"),
+
+  mockExamReadiness: (level: string) =>
+    request<MockExamReadiness>(`/mock-exams/readiness${query({ level })}`),
+
+  deleteMockExam: (id: string) => request<void>(`/mock-exams/${id}`, { method: "DELETE" }),
 
   listeningTask: (exerciseId: string) =>
     request<ListeningTask>(`/listening/tasks/${exerciseId}`),

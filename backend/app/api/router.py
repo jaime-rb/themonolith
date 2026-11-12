@@ -6,6 +6,7 @@ from app.api import (
     routes_exercises,
     routes_health,
     routes_listening_speaking,
+    routes_mock_exams,
     routes_profiles,
     routes_progress,
     routes_sessions,
@@ -26,3 +27,4 @@ api_router.include_router(routes_stats.router)
 api_router.include_router(routes_writing.router)
 api_router.include_router(routes_listening_speaking.router)
 api_router.include_router(routes_transcription.router)
+api_router.include_router(routes_mock_exams.router)

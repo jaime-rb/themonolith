@@ -381,6 +381,158 @@ export interface PaperParts {
   total_items: number;
 }
 
+export interface MockExamSectionPart {
+  part: number;
+  name: string;
+  task_type: string;
+  item_count: number;
+  available: boolean;
+  source: "existing" | "generate" | null;
+  reason: string | null;
+}
+
+export interface MockExamSection {
+  level: string;
+  skill: string;
+  name: string;
+  duration_minutes: number;
+  parts: MockExamSectionPart[];
+  available_items: number;
+  total_items: number;
+  coverage: number;
+  available: boolean;
+  supported: boolean;
+  reason?: string;
+}
+
+export interface MockExamItem {
+  id: string;
+  position: number;
+  prompt: string;
+  options: string[];
+  max_score: number;
+}
+
+export interface MockExamBlock {
+  part: number;
+  name: string;
+  exercise_id: string;
+  title: string;
+  instructions: string;
+  context: string | null;
+  exercise_type: string;
+  part_audio: string | null;
+  audio_mode: string;
+  items: MockExamItem[];
+}
+
+export interface MockExamPlanEntry {
+  part: number;
+  name: string;
+  exercise_id: string | null;
+  item_count: number;
+  task_type: string;
+  skipped_reason: string | null;
+}
+
+export interface MockExamResultRow {
+  item_id: string;
+  part: number;
+  position: number;
+  prompt: string;
+  options: string[];
+  user_answer: string;
+  is_correct: boolean;
+  score: number;
+  max_score: number;
+  feedback: string;
+  explanation: string;
+  correct_answers: string[];
+}
+
+export interface MockExamReportPart {
+  part: number;
+  name: string;
+  correct: number;
+  total: number;
+  score: number;
+  max_score: number;
+  percentage: number;
+}
+
+export interface MockExamReport {
+  coverage?: number;
+  available_items?: number;
+  total_items?: number;
+  skipped_parts?: Array<{ part: number; reason: string }>;
+  parts?: MockExamReportPart[];
+  weakest_part?: { part: number; name: string } | null;
+  answers_given?: number;
+  items_marked?: number;
+  timed_out?: boolean;
+  time_limit_seconds?: number;
+  time_used_seconds?: number;
+  scale_band?: [number, number] | null;
+  disclaimer?: string;
+}
+
+export interface MockExam {
+  id: string;
+  level: string;
+  skill: string;
+  status: "IN_PROGRESS" | "SUBMITTED" | "EXPIRED";
+  duration_seconds: number;
+  official_duration_seconds: number;
+  remaining_seconds: number;
+  started_at: string | null;
+  expires_at: string | null;
+  submitted_at: string | null;
+  plan: MockExamPlanEntry[];
+  answers: Record<string, string>;
+  score: number;
+  max_score: number;
+  percentage: number;
+  scale_score: number | null;
+  graded: boolean;
+  report: MockExamReport;
+  results: MockExamResultRow[];
+  content?: MockExamBlock[];
+}
+
+export interface MockExamHistoryRow {
+  id: string;
+  level: string;
+  skill: string;
+  status: string;
+  percentage: number;
+  scale_score: number | null;
+  score: number;
+  max_score: number;
+  submitted_at: string | null;
+  timed_out: boolean;
+  delta: number | null;
+  previous_id: string | null;
+  previous_percentage: number | null;
+}
+
+export interface MockExamHistory {
+  mocks: MockExamHistoryRow[];
+  count: number;
+  best: { id: string; percentage: number; level: string; skill: string } | null;
+}
+
+export interface MockExamReadiness {
+  level: string;
+  label: "unknown" | "not_ready" | "borderline" | "likely_ready";
+  score: number | null;
+  confidence: string;
+  mocks_used: number;
+  practice_attempts?: number;
+  mock_average?: number | null;
+  practice_accuracy?: number | null;
+  note: string;
+}
+
 export interface TranscriptionInfo {
   engine: string;
   model_size: string;

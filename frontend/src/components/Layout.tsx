@@ -11,7 +11,7 @@ const navigation = [
   { to: "/writing", label: "Writing" },
   { to: "/listening", label: "Listening" },
   { to: "/speaking", label: "Speaking" },
-  { to: "/mock-exams", label: "Mock Exams", soon: "Phase 5" },
+  { to: "/mock-exams", label: "Mock Exams" },
   { to: "/errors", label: "Error Bank" },
   { to: "/progress", label: "Progress" },
   { to: "/statistics", label: "Statistics" },
@@ -49,7 +49,6 @@ export function Layout() {
                   className={({ isActive }) => `nav-link ${isActive ? "is-active" : ""}`}
                 >
                   <span>{item.label}</span>
-                  {item.soon && <span className="nav-link__tag">{item.soon}</span>}
                 </NavLink>
               </li>
             ))}
