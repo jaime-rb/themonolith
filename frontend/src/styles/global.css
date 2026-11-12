@@ -789,6 +789,50 @@ textarea {
   gap: 8px;
 }
 
+.vocab-levels__hint {
+  margin: 4px 0 0;
+}
+
+/* The total for the current selection, kept in the panel's margin. */
+.vocab-levels__total {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  margin-left: auto;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.vocab-levels__total-value {
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-dark);
+  line-height: 1.2;
+}
+
+.vocab-levels__total-label {
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+/* How many words sit behind each level, inside the chip. */
+.chip__count {
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+}
+
+.chip--on .chip__count {
+  color: var(--accent-dark);
+  opacity: 0.8;
+}
+
 .bar-list li {
   padding: 10px 0;
 }

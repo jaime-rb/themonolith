@@ -174,3 +174,13 @@ def topics(
     db: Session = Depends(get_db),
 ) -> list[dict[str, object]]:
     return service.topics(db)
+
+
+@router.get("/levels")
+def levels(
+    profile: User = Depends(get_current_profile),
+    db: Session = Depends(get_db),
+) -> list[dict[str, object]]:
+    """Words available per level, so the picker can total a selection itself."""
+
+    return service.level_counts(db)

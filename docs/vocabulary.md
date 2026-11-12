@@ -60,21 +60,22 @@ strip the notice" condition is honoured inside the database as well as on disk.
 
 ## Getting content in
 
-Two scripts, both run from the repository root:
+The app ships **no word list**. Everything in the review comes from a file you
+import, so the repository carries no vocabulary data of its own:
 
 ```bash
-# 1. Build a starter list from this repo's own catalogue (no external data)
-.venv/bin/python scripts/build_starter_vocabulary.py
-
-# 2. Import it, or any list you are licensed to use
-.venv/bin/python scripts/import_wordlist.py --file data/vocabulary/starter.csv \
-  --source "catalogue-derived" --source-ref "data/syllabus"
+.venv/bin/python scripts/import_wordlist.py --file data/vocabulary/evp-british.csv \
+  --source "EVP Online" --source-ref "https://englishprofile.org"
 ```
 
-`build_starter_vocabulary.py` harvests the `focus` fields and lexical subtopics
-already authored in `data/syllabus/`, so the words are the ones the app already
-teaches. It is **not** a CEFR frequency list, and every entry records
-`source = catalogue-derived` so nobody can mistake it for one later.
+`scripts/build_starter_vocabulary.py` still exists as a fallback: it harvests the
+`focus` fields and lexical subtopics already authored in `data/syllabus/` and
+writes `data/vocabulary/starter.csv`, so the review works with no external file
+at all. That output is gitignored — running it must not quietly add a list to the
+repository. It is **not** a CEFR frequency list, and every entry records
+`source = catalogue-derived` so nobody can mistake it for one later. The starter
+list was the original default and has been retired in favour of the imported EVP
+list, which is bigger and carries a real level for each sense.
 
 ### Import file format
 
@@ -167,6 +168,14 @@ a session and starting the next one — or leaving the screen and coming back �
 keeps the levels you picked. Changing the header level resets it to that level
 alone, and it is never written to the profile.
 
+The panel also says how big the selection is: each chip shows the number of words
+behind its level, and the total for everything selected sits in the panel's
+margin, so adding a level reports how much material it brings before any card is
+served. Those numbers come from `GET /api/vocabulary/levels`, fetched once and
+summed in the browser, which is why the total updates the instant a chip is
+clicked instead of after another request. A level with nothing imported shows a
+zero rather than vanishing from the picker.
+
 ### Three-way grading
 
 | Answer | Effect | Accuracy |
@@ -208,6 +217,8 @@ read as a broken 0%.
 | GET | `/api/vocabulary/words?level=&status=&topic=&q=` | Browse and search |
 | GET | `/api/vocabulary/stats?levels=` | Counts, due total, coverage, accuracy |
 | GET | `/api/vocabulary/topics` | Topic facets with counts |
+| GET | `/api/vocabulary/levels` | Words available per level, always all six |
+| GET | `/api/vocabulary/levels` | Words available per level, always all six |
 
 `levels` is a comma-separated list (`B1,B2,C1`) and repeats are ignored. A single
 `level=` is still accepted for old callers and behaves as a one-item selection.

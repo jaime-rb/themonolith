@@ -351,6 +351,9 @@ export const api = {
   vocabularyTopics: () =>
     request<Array<{ topic: string; count: number }>>("/vocabulary/topics"),
 
+  vocabularyLevelCounts: () =>
+    request<Array<{ level: string; count: number }>>("/vocabulary/levels"),
+
   listeningTask: (exerciseId: string) =>
     request<ListeningTask>(`/listening/tasks/${exerciseId}`),
 

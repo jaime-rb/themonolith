@@ -81,6 +81,20 @@ export function VocabularyPage() {
   const selectionKey = levels.join(",");
   const selectedLevels = useMemo(() => selectionKey.split(","), [selectionKey]);
 
+  // Counts for every level, fetched once: the total for a selection is then a
+  // sum in the browser, so clicking a level updates the number immediately
+  // instead of after another request.
+  const countsState = useAsync(() => api.vocabularyLevelCounts(), []);
+  const countByLevel = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const entry of countsState.data ?? []) map.set(entry.level, entry.count);
+    return map;
+  }, [countsState.data]);
+  const selectedTotal = useMemo(
+    () => levels.reduce((sum, level) => sum + (countByLevel.get(level) ?? 0), 0),
+    [levels, countByLevel],
+  );
+
   const statsState = useAsync(
     () => api.vocabularyStats(selectedLevels),
     [selectionKey],
@@ -246,16 +260,29 @@ export function VocabularyPage() {
 
       <section className="panel vocab-levels" aria-label="Levels to review">
         <div className="vocab-levels__head">
-          <span className="vocab-stats__label">Levels to review</span>
-          <span className="muted">
-            {levels.length === 1
-              ? `Only ${levels[0]}. Add another level to mix them in the same session.`
-              : `${levels.length} levels mixed in this session.`}
-          </span>
+          <div>
+            <span className="vocab-stats__label">Levels to review</span>
+            <p className="muted vocab-levels__hint">
+              {levels.length === 1
+                ? `Only ${levels[0]}. Add another level to mix them in the same session.`
+                : `${levels.length} levels mixed in this session.`}
+            </p>
+          </div>
+          <div className="vocab-levels__total">
+            <span className="vocab-levels__total-value">
+              {countsState.loading && !countsState.data
+                ? "…"
+                : selectedTotal.toLocaleString("en-GB")}
+            </span>
+            <span className="vocab-levels__total-label">
+              {selectedTotal === 1 ? "word in total" : "words in total"}
+            </span>
+          </div>
         </div>
         <div className="chip-row">
           {ALL_LEVELS.map((option) => {
             const active = levels.includes(option);
+            const count = countByLevel.get(option);
             return (
               <button
                 key={option}
@@ -263,8 +290,16 @@ export function VocabularyPage() {
                 className={active ? "chip chip--on" : "chip"}
                 aria-pressed={active}
                 onClick={() => toggleLevel(option)}
+                title={
+                  count === undefined
+                    ? undefined
+                    : `${count.toLocaleString("en-GB")} words at ${option}`
+                }
               >
                 {option}
+                {count !== undefined && (
+                  <span className="chip__count">{count.toLocaleString("en-GB")}</span>
+                )}
               </button>
             );
           })}
@@ -308,17 +343,14 @@ export function VocabularyPage() {
       {stats && stats.total_words === 0 && (
         <section className="panel">
           <EmptyState title="No words imported yet" />
-          <p className="muted">
-            Build the starter list from this repository&apos;s catalogue, or import your own:
-          </p>
+          <p className="muted">Import a word list you are allowed to use:</p>
           <pre className="code-block">
-            {".venv/bin/python scripts/build_starter_vocabulary.py\n" +
-              ".venv/bin/python scripts/import_wordlist.py --file data/vocabulary/starter.csv \\\n" +
-              "  --source \"catalogue-derived\""}
+            {".venv/bin/python scripts/import_wordlist.py --file data/vocabulary/your-list.csv \\\n" +
+              "  --source \"where it came from\""}
           </pre>
           <p className="muted">
             The importer reads any CSV or TSV with a <code>word</code> and <code>level</code>
-            {" "}column. The app ships no third-party word list.
+            {" "}column. The app ships no word list of its own.
           </p>
         </section>
       )}

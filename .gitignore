@@ -41,8 +41,11 @@ database/audio/
 data/uploads/
 
 # Vocabulary data
-# The starter list is generated from this repo's own catalogue and is tracked.
-# Anything scraped from a licensed source stays local: see data/vocabulary/*.NOTICE.txt
+# Word lists are supplied by the operator, not shipped: anything scraped from a
+# licensed source stays local, see data/vocabulary/*.NOTICE.txt. The starter list
+# is generated on demand by scripts/build_starter_vocabulary.py and is ignored
+# too, so running it cannot quietly add a list to the repository.
 data/vocabulary/evp-*.csv
 data/vocabulary/evp-*.NOTICE.txt
 data/vocabulary/*-import.csv
+data/vocabulary/starter.csv

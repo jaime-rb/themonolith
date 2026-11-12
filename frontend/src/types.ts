@@ -564,6 +564,11 @@ export interface VocabularySession {
   total_available: number;
 }
 
+export interface VocabularyLevelCount {
+  level: string;
+  count: number;
+}
+
 export interface VocabularyStats {
   levels: string[] | null;
   total_words: number;

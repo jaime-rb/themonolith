@@ -1009,6 +1009,47 @@ def test_a_mixed_selection_still_covers_every_level_it_draws_from(client, words,
     assert levels == {"B2", "C1"}, "random order must not collapse the mix to one level"
 
 
+def test_level_counts_report_every_level_in_order(client, words):
+    """The picker totals a selection from these counts, so none may be missing."""
+
+    rows = client.get("/api/vocabulary/levels").json()
+
+    assert [row["level"] for row in rows] == ["A1", "A2", "B1", "B2", "C1", "C2"]
+    assert all(isinstance(row["count"], int) for row in rows)
+    # The fixture has one B2 noun, so that level can never be empty here.
+    by_level = {row["level"]: row["count"] for row in rows}
+    assert by_level["B2"] >= 1
+
+    total = sum(by_level.values())
+    all_levels = client.get(
+        "/api/vocabulary/stats", params={"levels": "A1,A2,B1,B2,C1,C2"}
+    ).json()
+    assert total == all_levels["total_words"], "the parts must add up to the whole"
+
+
+def test_level_counts_ignore_retired_entries(client):
+    """A level's count must match what a session could actually serve."""
+
+    entry_id = _bare_entry(level="A1", pos="noun")
+    try:
+        before = {
+            row["level"]: row["count"]
+            for row in client.get("/api/vocabulary/levels").json()
+        }
+        with SessionLocal() as db:
+            entry = db.get(VocabularyEntry, entry_id)
+            entry.active = False
+            db.commit()
+
+        after = {
+            row["level"]: row["count"]
+            for row in client.get("/api/vocabulary/levels").json()
+        }
+        assert after["A1"] == before["A1"] - 1
+    finally:
+        _drop_entry(entry_id)
+
+
 def test_import_accepts_a_tab_separated_file(tmp_path):
     path = tmp_path / "words.tsv"
     path.write_text("word\tlevel\nmixolydian\tC2\n", encoding="utf-8")

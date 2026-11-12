@@ -677,3 +677,23 @@ def topics(db: Session) -> list[dict[str, Any]]:
         .order_by(func.count(VocabularyEntry.id).desc())
     ).all()
     return [{"topic": topic, "count": int(count)} for topic, count in rows if topic]
+
+
+def level_counts(db: Session) -> list[dict[str, Any]]:
+    """How many words each level holds, in CEFR order.
+
+    Returned for every level in one call so the review screen can add up a
+    selection as soon as a chip is clicked, without waiting for another request.
+    Levels with nothing imported are included with a zero, because a level that
+    silently disappears from the picker looks like a bug.
+    """
+
+    rows = db.execute(
+        select(VocabularyEntry.cefr_level, func.count(VocabularyEntry.id))
+        .where(VocabularyEntry.active.is_(True))
+        .group_by(VocabularyEntry.cefr_level)
+    ).all()
+    counted = {str(level): int(count) for level, count in rows}
+    return [
+        {"level": level, "count": counted.get(level, 0)} for level in LEVEL_ORDER
+    ]
