@@ -15,8 +15,9 @@ from pathlib import Path
 import pytest
 from sqlalchemy import select
 
+from app.config import get_settings
 from app.db import SessionLocal
-from app.models import VocabularyEntry, VocabularyState
+from app.models import User, VocabularyEntry, VocabularyState
 from app.services import vocabulary as service
 
 import importlib.util
@@ -76,6 +77,49 @@ def words():
 
 def _session(client, level="C1"):
     return client.get("/api/vocabulary/session", params={"level": level}).json()
+
+
+def test_session_shows_one_card_per_phrase_across_levels(client):
+    """The same phrase at two levels is two senses but must not be two cards.
+
+    The card hides the meaning, so an A2 and a B2 ``at least`` side by side look
+    like a duplicate. The sense closest to the learner's level is the one shown.
+    """
+
+    word = f"dup-{uuid.uuid4().hex[:8]}"
+    with SessionLocal() as db:
+        ids = []
+        for level in ("A1", "B1", "C2"):
+            entry = VocabularyEntry(
+                word_key=word,
+                display=word,
+                part_of_speech="phrase",
+                guideword="",
+                cefr_level=level,
+                source="test",
+                active=True,
+            )
+            db.add(entry)
+            db.flush()
+            ids.append(entry.id)
+        db.commit()
+
+    try:
+        body = _session(client, "B1")
+        cards = [card for card in body["cards"] if card["word_key"] == word]
+
+        assert len(cards) == 1, "one card, not one per level"
+        assert cards[0]["level"] == "B1", "the sense closest to the learner's level"
+    finally:
+        with SessionLocal() as db:
+            for entry_id in ids:
+                db.query(VocabularyState).filter(
+                    VocabularyState.entry_id == entry_id
+                ).delete()
+                db.query(VocabularyEntry).filter(
+                    VocabularyEntry.id == entry_id
+                ).delete()
+            db.commit()
 
 
 def test_session_returns_cards_without_revealing_progress(client, words):
@@ -346,6 +390,50 @@ def test_import_dry_run_writes_nothing(tmp_path, words):
         )
 
 
+def test_import_keeps_the_same_sense_at_different_levels(tmp_path):
+    """A phrase listed at two levels is two senses, not one row to overwrite.
+
+    ``at least`` is A2, B1 and B2 in the EVP, and ``a bit`` is A2 and B2. When the
+    unique key left the level out, the import kept only the last level and the
+    learner never saw the others.
+    """
+
+    source = f"test-{uuid.uuid4().hex[:8]}"
+    word = f"{source}-phrase"
+    rows, _ = importer.read_rows(
+        _write(
+            tmp_path,
+            [
+                {"word": word, "level": "A2", "pos": "phrase"},
+                {"word": word, "level": "B1", "pos": "phrase"},
+                {"word": word, "level": "B2", "pos": "phrase"},
+            ],
+        ),
+        ",",
+    )
+
+    report = importer.import_rows(
+        rows, source=source, source_ref=None, dry_run=False, deactivate_missing=False
+    )
+
+    assert report["created"] == 3, "same word, same pos, three levels"
+    assert report["duplicates"] == 0
+
+    with SessionLocal() as db:
+        levels = sorted(
+            db.scalars(
+                select(VocabularyEntry.cefr_level).where(VocabularyEntry.word_key == word)
+            ).all()
+        )
+        assert levels == ["A2", "B1", "B2"]
+
+        for entry in db.scalars(
+            select(VocabularyEntry).where(VocabularyEntry.word_key == word)
+        ).all():
+            db.delete(entry)
+        db.commit()
+
+
 def test_import_creates_updates_and_deactivates(tmp_path, words):
     # A unique source per run: leftovers from a previous failed run must not be
     # counted as "missing from this file".
@@ -375,15 +463,20 @@ def test_import_creates_updates_and_deactivates(tmp_path, words):
     updated = importer.import_rows(
         second, source=source, source_ref="y", dry_run=False, deactivate_missing=True
     )
-    assert updated["updated"] == 1
-    assert updated["deactivated"] == 1, "only entries from the same source are retired"
+    # The level belongs to the identity of a sense, so moving an entry from B2 to
+    # C1 adds the C1 sense and retires the B2 one. Editing the level in place
+    # would be the same bug that merged "at least" A2, B1 and B2 into one row.
+    assert updated["created"] == 1
+    assert updated["deactivated"] == 2, "the old B2 sense and the dropped C1 verb"
 
     with SessionLocal() as db:
-        promoted = db.scalar(
-            select(VocabularyEntry).where(VocabularyEntry.word_key == f"{source}-one")
-        )
-        assert promoted.cefr_level == "C1"
-        assert promoted.active is True
+        live = db.scalars(
+            select(VocabularyEntry).where(
+                VocabularyEntry.word_key == f"{source}-one",
+                VocabularyEntry.active.is_(True),
+            )
+        ).all()
+        assert [entry.cefr_level for entry in live] == ["C1"], "the level moved"
 
         retired = db.scalar(
             select(VocabularyEntry).where(VocabularyEntry.word_key == f"{source}-two")
@@ -394,9 +487,136 @@ def test_import_creates_updates_and_deactivates(tmp_path, words):
         fixture_entry = db.get(VocabularyEntry, words[0])
         assert fixture_entry.active is True
 
-        for entry in (promoted, retired):
+        for entry in db.scalars(
+            select(VocabularyEntry).where(
+                VocabularyEntry.word_key.in_([f"{source}-one", f"{source}-two"])
+            )
+        ).all():
             db.delete(entry)
         db.commit()
+
+
+class _FakeProvider:
+    """Stands in for a model that can answer with JSON."""
+
+    name = "fake"
+    model = "fake-v1"
+
+    def __init__(self, payload: dict[str, object]) -> None:
+        self.payload = payload
+        self.calls = 0
+
+    def complete_json(self, prompt: str, *, system: str | None = None) -> dict[str, object]:
+        self.calls += 1
+        assert "Headword:" in prompt, "the prompt must carry the word being defined"
+        return self.payload
+
+
+def _bare_entry() -> int:
+    """An imported word with no definition, which is the case this feature exists for."""
+
+    word = f"bare-{uuid.uuid4().hex[:8]}"
+    with SessionLocal() as db:
+        entry = VocabularyEntry(
+            word_key=word,
+            display=word,
+            part_of_speech="noun",
+            guideword="",
+            cefr_level="B2",
+            source="test",
+            active=True,
+        )
+        db.add(entry)
+        db.commit()
+        return entry.id
+
+
+def _drop_entry(entry_id: int) -> None:
+    with SessionLocal() as db:
+        db.query(VocabularyState).filter(VocabularyState.entry_id == entry_id).delete()
+        db.query(VocabularyEntry).filter(VocabularyEntry.id == entry_id).delete()
+        db.commit()
+
+
+def test_define_writes_a_definition_once_and_reuses_it(client):
+    entry_id = _bare_entry()
+    provider = _FakeProvider(
+        {"definition": "A tax paid by companies.", "example": "The firm paid the levy."}
+    )
+    try:
+        with SessionLocal() as db:
+            user = db.get(User, _profile_id(client))
+            first = service.describe_word(
+                db, user, entry_id=entry_id, settings=get_settings(), provider=provider
+            )
+            # Second call: the stored text is returned without paying for another
+            # request, which is the whole point of storing it on the row.
+            second = service.describe_word(
+                db, user, entry_id=entry_id, settings=get_settings(), provider=provider
+            )
+
+        assert provider.calls == 1
+        assert first["definition"] == "A tax paid by companies."
+        assert second["definition"] == first["definition"]
+        assert first["definition_source"] == "ai:fake/fake-v1"
+
+        with SessionLocal() as db:
+            stored = db.get(VocabularyEntry, entry_id)
+            assert stored.definition == "A tax paid by companies."
+            assert stored.example == "The firm paid the levy."
+    finally:
+        _drop_entry(entry_id)
+
+
+def test_define_refuses_a_provider_that_cannot_answer_with_json(client):
+    entry_id = _bare_entry()
+
+    class _ExerciseOnly:
+        name = "exercise-only"
+        model = "v1"
+
+    try:
+        with SessionLocal() as db:
+            user = db.get(User, _profile_id(client))
+            with pytest.raises(service.VocabularyError) as error:
+                service.describe_word(
+                    db,
+                    user,
+                    entry_id=entry_id,
+                    settings=get_settings(),
+                    provider=_ExerciseOnly(),
+                )
+        assert error.value.code == "provider_unsupported"
+    finally:
+        _drop_entry(entry_id)
+
+
+def test_define_endpoint_reports_the_stub_provider_as_unsupported(client):
+    entry_id = _bare_entry()
+    try:
+        response = client.post(f"/api/vocabulary/{entry_id}/define")
+        assert response.status_code == 503
+        assert response.json()["detail"]["code"] == "provider_unsupported"
+    finally:
+        _drop_entry(entry_id)
+
+
+def test_define_rejects_an_empty_answer(client):
+    entry_id = _bare_entry()
+    provider = _FakeProvider({"definition": "   ", "example": "x"})
+    try:
+        with SessionLocal() as db:
+            user = db.get(User, _profile_id(client))
+            with pytest.raises(service.VocabularyError) as error:
+                service.describe_word(
+                    db, user, entry_id=entry_id, settings=get_settings(), provider=provider
+                )
+        assert error.value.code == "provider_error"
+
+        with SessionLocal() as db:
+            assert db.get(VocabularyEntry, entry_id).definition is None, "nothing is stored"
+    finally:
+        _drop_entry(entry_id)
 
 
 def test_import_accepts_a_tab_separated_file(tmp_path):

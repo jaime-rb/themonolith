@@ -36,9 +36,14 @@ class VocabularyEntry(Base, TimestampMixin):
 
     __tablename__ = "vocabulary_entries"
     __table_args__ = (
-        # A sense is identified by the surface form plus its part of speech and
-        # guideword, which is how the CEFR word lists distinguish them.
-        UniqueConstraint("word_key", "part_of_speech", "guideword", name="uq_vocab_sense"),
+        # A sense is the surface form plus its part of speech and guideword, and
+        # the level is part of the identity: "at least" is listed at A2, B1 and
+        # B2 as three different senses. Leaving the level out merged them and
+        # lost two of the three.
+        UniqueConstraint(
+            "word_key", "part_of_speech", "guideword", "cefr_level",
+            name="uq_vocab_sense_level",
+        ),
         Index("ix_vocab_level_pos", "cefr_level", "part_of_speech"),
     )
 
@@ -53,6 +58,10 @@ class VocabularyEntry(Base, TimestampMixin):
     topic: Mapped[str | None] = mapped_column(String(120), nullable=True, index=True)
     definition: Mapped[str | None] = mapped_column(Text, nullable=True)
     example: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # Who wrote the definition: NULL/"imported" for a source file, otherwise
+    # "ai:<provider>/<model>". A meaning written by a model must be visible as
+    # such, because it is not a dictionary entry and can be wrong.
+    definition_source: Mapped[str | None] = mapped_column(String(120), nullable=True)
 
     # Where the row came from. Free text so an operator can record their own
     # licence reference; the app never claims a list it did not import.

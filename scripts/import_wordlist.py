@@ -95,11 +95,18 @@ def import_rows(
         accepted.append(cleaned)
 
     # Later duplicates of the same sense win: a file with two edits of one entry
-    # should end with the last one, not with an arbitrary row.
-    unique: dict[tuple[str, str, str], dict[str, str]] = {}
+    # should end with the last one, not with an arbitrary row. The key matches the
+    # database constraint, level included, because "at least" is a different
+    # entry at A2, B1 and B2.
+    unique: dict[tuple[str, str, str, str], dict[str, str]] = {}
     duplicates = 0
     for row in accepted:
-        key = (row["word_key"], row["part_of_speech"], row["guideword"])
+        key = (
+            row["word_key"],
+            row["part_of_speech"],
+            row["guideword"],
+            row["cefr_level"],
+        )
         if key in unique:
             duplicates += 1
         unique[key] = row
@@ -119,10 +126,15 @@ def import_rows(
 
     with SessionLocal() as db:
         existing = {
-            (entry.word_key, entry.part_of_speech, entry.guideword): entry
+            (
+                entry.word_key,
+                entry.part_of_speech,
+                entry.guideword,
+                entry.cefr_level,
+            ): entry
             for entry in db.scalars(select(VocabularyEntry)).all()
         }
-        seen: set[tuple[str, str, str]] = set()
+        seen: set[tuple[str, str, str, str]] = set()
 
         for key, row in unique.items():
             seen.add(key)
@@ -145,7 +157,6 @@ def import_rows(
                 report["created"] = int(report["created"]) + 1
             else:
                 entry.display = row["display"]
-                entry.cefr_level = row["cefr_level"]
                 entry.topic = row["topic"]
                 entry.definition = row["definition"]
                 entry.example = row["example"]

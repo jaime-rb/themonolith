@@ -16,6 +16,9 @@ from typing import Any, Iterable
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.config import Settings
+from app.engines.exercise.llm import get_provider
+from app.engines.exercise.llm.base import ExerciseGenerationUnavailable
 from app.engines.learning.scheduler import next_review
 from app.models import User, VocabularyEntry, VocabularyState
 
@@ -25,6 +28,14 @@ NEW_PER_SESSION = 10
 MAX_SESSION = 40
 MIN_EASE = 1.3
 MAX_EASE = 2.8
+LEVEL_ORDER = ["A1", "A2", "B1", "B2", "C1", "C2"]
+MAX_DEFINITION_CHARS = 400
+MAX_EXAMPLE_CHARS = 400
+
+DEFINITION_SYSTEM = (
+    "You write short, precise dictionary entries for learners of British "
+    "English. Answer with JSON only."
+)
 
 
 class VocabularyError(Exception):
@@ -57,6 +68,7 @@ def serialise_entry(entry: VocabularyEntry, state: VocabularyState | None = None
         "topic": entry.topic,
         "definition": entry.definition,
         "example": entry.example,
+        "definition_source": entry.definition_source,
         "source": entry.source,
         "status": state.status if state else "new",
         "due_at": due.isoformat() if due else None,
@@ -83,10 +95,29 @@ def _states_for(db: Session, user_id: int, entry_ids: Iterable[int]) -> dict[int
 def levels_for_level(db: Session, level: str) -> list[str]:
     """Words at or below a level, which is what a learner can usefully review."""
 
-    order = ["A1", "A2", "B1", "B2", "C1", "C2"]
-    if level not in order:
+    if level not in LEVEL_ORDER:
         raise VocabularyError(f"Unknown level '{level}'", code="unknown_level")
-    return order[: order.index(level) + 1]
+    return LEVEL_ORDER[: LEVEL_ORDER.index(level) + 1]
+
+
+def _one_card_per_word(cards: list[dict[str, Any]], level: str) -> list[dict[str, Any]]:
+    """Keep a single card per surface form, closest to the learner's level.
+
+    The word lists hold ``at least`` as an A2, a B1 and a B2 sense, and the review
+    shows the word with the meaning hidden, so two identical cards in one session
+    read as a duplicate rather than as two senses. The other levels stay in the
+    pool and come up once the chosen one has been graded, so nothing is lost.
+    """
+
+    target = LEVEL_ORDER.index(level)
+    chosen: dict[str, dict[str, Any]] = {}
+    for card in cards:
+        current = chosen.get(card["word_key"])
+        if current is None or abs(LEVEL_ORDER.index(card["level"]) - target) < abs(
+            LEVEL_ORDER.index(current["level"]) - target
+        ):
+            chosen[card["word_key"]] = card
+    return [card for card in cards if chosen.get(card["word_key"]) is card]
 
 
 def due_words(
@@ -157,6 +188,8 @@ def due_words(
             if entry.id not in seen_ids
         ][: min(remaining, NEW_PER_SESSION)]
         cards.extend(serialise_entry(entry) for entry in new_entries)
+
+    cards = _one_card_per_word(cards, level)
 
     return {
         "level": level,
@@ -281,6 +314,92 @@ def reset_word(db: Session, user: User, *, entry_id: int) -> dict[str, Any]:
     if entry is None:
         raise VocabularyError("Vocabulary entry not found.", code="not_found")
     return serialise_entry(entry)
+
+
+def describe_word(
+    db: Session,
+    user: User,
+    *,
+    entry_id: int,
+    settings: Settings,
+    provider=None,
+) -> dict[str, Any]:
+    """Write a definition and an example for a word that has none.
+
+    Imported lists frequently carry only the headword, and a card whose meaning
+    is empty teaches nothing. The text is written by the configured model,
+    stored on the row so the next learner gets it for free, and tagged with
+    `definition_source = ai:<provider>/<model>` so it is never mistaken for a
+    dictionary entry. A definition that already exists is returned untouched.
+    """
+
+    entry = db.get(VocabularyEntry, entry_id)
+    if entry is None or not entry.active:
+        raise VocabularyError("Vocabulary entry not found.", code="not_found")
+    if entry.definition:
+        return serialise_entry(entry, _get_state(db, user.id, entry.id))
+
+    llm = provider or get_provider(settings)
+    complete = getattr(llm, "complete_json", None)
+    if complete is None:
+        raise VocabularyError(
+            "The configured provider cannot write definitions. Set "
+            "CAMBRIDGE_LLM_PROVIDER to deepseek, or import a list that includes "
+            "definitions.",
+            code="provider_unsupported",
+        )
+
+    prompt = _definition_prompt(entry)
+    try:
+        raw = complete(prompt, system=DEFINITION_SYSTEM)
+    except ExerciseGenerationUnavailable as exc:
+        raise VocabularyError(str(exc), code="provider_error") from exc
+    if not isinstance(raw, dict):
+        raise VocabularyError(
+            "The provider did not return a JSON object.", code="provider_error"
+        )
+
+    definition = _clean_text(raw.get("definition"), MAX_DEFINITION_CHARS)
+    if not definition:
+        raise VocabularyError(
+            "The provider returned no definition for this word.", code="provider_error"
+        )
+    example = _clean_text(raw.get("example"), MAX_EXAMPLE_CHARS)
+
+    entry.definition = definition
+    if example:
+        entry.example = example
+    entry.definition_source = f"ai:{getattr(llm, 'name', 'unknown')}/{getattr(llm, 'model', 'unknown')}"
+    db.commit()
+    db.refresh(entry)
+    return serialise_entry(entry, _get_state(db, user.id, entry.id))
+
+
+def _definition_prompt(entry: VocabularyEntry) -> str:
+    sense = " / ".join(
+        part
+        for part in (entry.part_of_speech, entry.guideword and f"({entry.guideword})")
+        if part
+    )
+    return (
+        f"Headword: {entry.display}\n"
+        f"Part of speech: {sense or 'unknown'}\n"
+        f"CEFR level: {entry.cefr_level}\n\n"
+        "Write a definition a learner at that level can understand: one sentence, "
+        "British English, no examples inside the definition, no repetition of the "
+        "headword. Then write one natural example sentence that shows the word in "
+        "use at that level. Answer as "
+        '{"definition": "...", "example": "..."}.'
+    )
+
+
+def _clean_text(value: Any, limit: int) -> str | None:
+    if not isinstance(value, str):
+        return None
+    text = " ".join(value.split())
+    if not text:
+        return None
+    return text[:limit]
 
 
 def list_words(

@@ -37,3 +37,10 @@ data/audio/listening/*
 !data/audio/listening/.gitkeep
 database/audio/
 data/uploads/
+
+# Vocabulary data
+# The starter list is generated from this repo's own catalogue and is tracked.
+# Anything scraped from a licensed source stays local: see data/vocabulary/*.NOTICE.txt
+data/vocabulary/evp-*.csv
+data/vocabulary/evp-*.NOTICE.txt
+data/vocabulary/*-import.csv
