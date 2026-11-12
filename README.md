@@ -15,7 +15,7 @@ provider interface.
 
 ## Status
 
-- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 276 tests passing.
+- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 301 tests passing.
 - **Frontend:** React + TypeScript + Vite. Production build passing.
 - **Levels:** A2, B1, B2, C1 and C2 with catalogue, exam structure and
   objectives.
@@ -42,6 +42,8 @@ provider interface.
 - **Mock exams:** timed section simulations with a server-owned clock, autosaved
   progress, deterministic marking, a per-part report, history comparison and an
   indicative readiness estimate.
+- **Vocabulary:** word-level spaced repetition on a list you import yourself. No
+  third-party word list is bundled.
 - **Speaking:** self-recording, optional browser transcription and rule-based
   feedback per criterion. Pronunciation is deliberately not scored.
 - **Providers:** the offline curated bank by default; an optional DeepSeek
@@ -347,6 +349,9 @@ All endpoints are under `/api`.
 | PATCH | `/mock-exams/{id}` | Autosave answers |
 | POST | `/mock-exams/{id}/submit` | Mark the exam and build the report |
 | GET | `/mock-exams/history`, `/readiness` | Comparison and preparation estimate |
+| GET | `/vocabulary/session?level=` | Due words plus new ones |
+| POST | `/vocabulary/review` | Grade a word: known, forgot or unsure |
+| GET | `/vocabulary/words`, `/stats`, `/topics` | Browse, metrics and facets |
 
 Interactive documentation: <http://127.0.0.1:8000/docs>.
 
@@ -428,6 +433,7 @@ shape, error mapping, JSON tolerance and rejection of invalid output).
 - `docs/transcription.md` — local faster-whisper, the job queue and its failure
   modes
 - `docs/mock-exams.md` — timed mocks, coverage, marking and the readiness model
+- `docs/vocabulary.md` — word review, the import format and why no list is bundled
 - `docs/catalog-format.md` — content files, overlays, validation and bank format
 - `docs/exercise-providers.md` — offline bank, DeepSeek adapter, prompts and
   failure modes

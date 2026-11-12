@@ -39,6 +39,9 @@ import type {
   TopicSummary,
   TranscriptionInfo,
   TranscriptionJob,
+  VocabularySession,
+  VocabularyStats,
+  VocabularyWord,
   WritingComparison,
   WritingInsights,
   WritingStats,
@@ -315,6 +318,33 @@ export const api = {
     request<MockExamReadiness>(`/mock-exams/readiness${query({ level })}`),
 
   deleteMockExam: (id: string) => request<void>(`/mock-exams/${id}`, { method: "DELETE" }),
+
+  // --- Vocabulary ---------------------------------------------------------
+
+  vocabularySession: (level: string, limit?: number) =>
+    request<VocabularySession>(`/vocabulary/session${query({ level, limit })}`),
+
+  reviewWord: (entryId: number, result: "known" | "forgot" | "unsure") =>
+    request<VocabularyWord>("/vocabulary/review", {
+      method: "POST",
+      body: JSON.stringify({ entry_id: entryId, result }),
+    }),
+
+  dismissWord: (entryId: number) =>
+    request<VocabularyWord>(`/vocabulary/${entryId}/dismiss`, { method: "POST" }),
+
+  resetWord: (entryId: number) =>
+    request<VocabularyWord>(`/vocabulary/${entryId}/state`, { method: "DELETE" }),
+
+  vocabularyWords: (
+    params: { level?: string; status?: string; topic?: string; q?: string; limit?: number; offset?: number } = {},
+  ) => request<{ words: VocabularyWord[]; count: number; total: number }>(`/vocabulary/words${query(params)}`),
+
+  vocabularyStats: (level: string) =>
+    request<VocabularyStats>(`/vocabulary/stats${query({ level })}`),
+
+  vocabularyTopics: () =>
+    request<Array<{ topic: string; count: number }>>("/vocabulary/topics"),
 
   listeningTask: (exerciseId: string) =>
     request<ListeningTask>(`/listening/tasks/${exerciseId}`),

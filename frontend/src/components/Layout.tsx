@@ -8,6 +8,7 @@ const navigation = [
   { to: "/session", label: "Adaptive session" },
   { to: "/practice", label: "Practice" },
   { to: "/grammar-vocabulary", label: "Grammar & Vocabulary" },
+  { to: "/vocabulary", label: "Word review" },
   { to: "/writing", label: "Writing" },
   { to: "/listening", label: "Listening" },
   { to: "/speaking", label: "Speaking" },

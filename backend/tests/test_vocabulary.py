@@ -1,0 +1,419 @@
+"""Vocabulary review: importing, session building, grading and statistics.
+
+The suite creates its own entries so it never depends on what was imported into
+the developer's database. The importer is exercised through its function, not the
+CLI, so a broken argument parser cannot hide a broken import.
+"""
+
+from __future__ import annotations
+
+import csv
+import uuid
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+import pytest
+from sqlalchemy import select
+
+from app.db import SessionLocal
+from app.models import VocabularyEntry, VocabularyState
+from app.services import vocabulary as service
+
+import importlib.util
+
+_SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "import_wordlist.py"
+_spec = importlib.util.spec_from_file_location("import_wordlist", _SCRIPT)
+importer = importlib.util.module_from_spec(_spec)
+assert _spec and _spec.loader
+_spec.loader.exec_module(importer)
+
+
+def _profile_id(client) -> int:
+    return client.get("/api/profiles/me").json()["profile"]["id"]
+
+
+@pytest.fixture()
+def words():
+    """Five entries across two levels, removed afterwards."""
+
+    created: list[int] = []
+    with SessionLocal() as db:
+        samples = [
+            ("climate", "B2", "noun", "vocabulary"),
+            ("subsidy", "C1", "noun", "vocabulary"),
+            ("pressing", "C1", "adjective", "vocabulary"),
+            ("renewable energy", "B2", "phrase", "vocabulary"),
+            ("abolish", "C2", "verb", "vocabulary"),
+        ]
+        for index, (word, level, pos, topic) in enumerate(samples):
+            entry = VocabularyEntry(
+                word_key=word,
+                display=word,
+                part_of_speech=pos,
+                guideword="",
+                cefr_level=level,
+                topic=topic,
+                source="test",
+                active=True,
+            )
+            db.add(entry)
+            db.flush()
+            created.append(entry.id)
+        db.commit()
+    yield created
+    with SessionLocal() as db:
+        for entry_id in created:
+            state = db.scalar(
+                select(VocabularyState).where(VocabularyState.entry_id == entry_id)
+            )
+            if state:
+                db.delete(state)
+            entry = db.get(VocabularyEntry, entry_id)
+            if entry:
+                db.delete(entry)
+        db.commit()
+
+
+def _session(client, level="C1"):
+    return client.get("/api/vocabulary/session", params={"level": level}).json()
+
+
+def test_session_returns_cards_without_revealing_progress(client, words):
+    body = _session(client, "C1")
+
+    assert body["level"] == "C1"
+    assert body["cards"], "there should be cards at C1"
+    card = body["cards"][0]
+    assert {"id", "word", "level", "status", "reviews"} <= set(card)
+    assert card["status"] == "new"
+    assert card["reviews"] == 0
+
+
+def test_session_respects_the_level_ceiling(client, words):
+    b1 = _session(client, "B1")
+    c1 = _session(client, "C1")
+
+    assert b1["cards"] == [], "no A1/A2/B1 entries exist in this fixture"
+    assert {card["level"] for card in c1["cards"]} <= {"A1", "A2", "B1", "B2", "C1"}
+    assert all(card["level"] in {"B2", "C1"} for card in c1["cards"])
+
+
+def test_known_word_gets_a_future_due_date(client, words):
+    entry_id = words[0]
+
+    reviewed = client.post(
+        "/api/vocabulary/review", json={"entry_id": entry_id, "result": "known"}
+    )
+
+    assert reviewed.status_code == 200, reviewed.text
+    body = reviewed.json()
+    assert body["status"] == "learning"
+    assert body["reviews"] == 1
+    assert body["correct"] == 1
+    assert body["interval_days"] >= 1
+    due = datetime.fromisoformat(body["due_at"])
+    assert due > datetime.now(UTC), "a known word must not be due immediately"
+
+
+def test_forgot_word_returns_tomorrow_and_counts_a_lapse(client, words):
+    entry_id = words[1]
+    client.post("/api/vocabulary/review", json={"entry_id": entry_id, "result": "known"})
+
+    body = client.post(
+        "/api/vocabulary/review", json={"entry_id": entry_id, "result": "forgot"}
+    ).json()
+
+    assert body["lapses"] == 1
+    assert body["reps"] == 0
+    assert body["interval_days"] == 1.0
+    assert body["correct"] == 1
+
+
+def test_unsure_schedules_soon_without_a_lapse(client, words):
+    entry_id = words[2]
+
+    body = client.post(
+        "/api/vocabulary/review", json={"entry_id": entry_id, "result": "unsure"}
+    ).json()
+
+    assert body["lapses"] == 0, "hesitation is not a failure"
+    assert body["interval_days"] == 1.0
+    assert body["correct"] == 0
+    assert body["reviews"] == 1
+
+
+def test_four_consecutive_successes_mark_the_word_known(client, words):
+    entry_id = words[3]
+
+    for _ in range(4):
+        body = client.post(
+            "/api/vocabulary/review", json={"entry_id": entry_id, "result": "known"}
+        ).json()
+
+    assert body["status"] == "known"
+    assert body["reps"] == 4
+    assert body["reviews"] == 4
+
+
+def test_invalid_result_is_refused(client, words):
+    response = client.post(
+        "/api/vocabulary/review", json={"entry_id": words[0], "result": "maybe"}
+    )
+
+    assert response.status_code == 400
+    assert response.json()["detail"]["code"] == "invalid_result"
+
+
+def test_unknown_word_is_refused(client):
+    response = client.post(
+        "/api/vocabulary/review", json={"entry_id": 10**9, "result": "known"}
+    )
+
+    assert response.status_code == 404
+    assert response.json()["detail"]["code"] == "not_found"
+
+
+def test_reviewed_words_leave_the_new_queue(client, words, isolated_client):
+    """A reviewed word must not come back as 'new' in the next session."""
+
+    session = _session(isolated_client, "C1")
+    first = session["cards"][0]
+    isolated_client.post(
+        "/api/vocabulary/review", json={"entry_id": first["id"], "result": "known"}
+    )
+
+    again = _session(isolated_client, "C1")
+    assert all(card["id"] != first["id"] for card in again["cards"])
+
+
+def test_dismiss_marks_known_without_a_review(client, words):
+    body = client.post(f"/api/vocabulary/{words[4]}/dismiss").json()
+
+    assert body["status"] == "known"
+    assert body["reviews"] == 0, "dismissing is not a review"
+    assert body["interval_days"] == 60.0
+
+
+def test_reset_removes_the_progress(client, words):
+    entry_id = words[0]
+    client.post("/api/vocabulary/review", json={"entry_id": entry_id, "result": "known"})
+
+    body = client.delete(f"/api/vocabulary/{entry_id}/state").json()
+
+    assert body["status"] == "new"
+    assert body["reviews"] == 0
+
+
+def test_stats_count_statuses_and_due_words(client, words, isolated_client):
+    session = _session(isolated_client, "C1")
+    known_id = session["cards"][0]["id"]
+    isolated_client.post(
+        "/api/vocabulary/review", json={"entry_id": known_id, "result": "known"}
+    )
+
+    stats = isolated_client.get("/api/vocabulary/stats", params={"level": "C1"}).json()
+
+    # The fixture has four entries at or below C1; the C2 one is excluded.
+    assert stats["total_words"] >= 4
+    assert stats["learning"] >= 1
+    assert stats["due_now"] == 0, "a reviewed word is due in the future"
+    assert stats["coverage"] > 0
+
+
+def test_due_word_appears_once_its_date_passes(client, words, isolated_client):
+    session = _session(isolated_client, "C1")
+    entry_id = session["cards"][0]["id"]
+    isolated_client.post(
+        "/api/vocabulary/review", json={"entry_id": entry_id, "result": "forgot"}
+    )
+
+    with SessionLocal() as db:
+        state = db.scalar(
+            select(VocabularyState).where(VocabularyState.entry_id == entry_id)
+        )
+        state.due_at = datetime.now(UTC) - timedelta(days=1)
+        db.commit()
+
+    again = _session(isolated_client, "C1")
+    due_ids = [card["id"] for card in again["cards"] if card["status"] == "learning"]
+    assert entry_id in due_ids
+    assert again["due_count"] >= 1
+
+
+def test_words_list_filters_by_level_and_status(client, words):
+    by_level = client.get("/api/vocabulary/words", params={"level": "C2"}).json()
+
+    assert by_level["words"], "C2 has entries in the fixture"
+    assert all(word["level"] == "C2" for word in by_level["words"])
+
+    learning = client.get("/api/vocabulary/words", params={"status": "known"}).json()
+    assert all(word["status"] == "known" for word in learning["words"])
+
+
+def test_words_list_supports_search(client, words):
+    body = client.get("/api/vocabulary/words", params={"q": "clim"}).json()
+    assert any("clim" in word["word"] for word in body["words"])
+
+
+def test_invalid_status_filter_is_refused(client):
+    response = client.get("/api/vocabulary/words", params={"status": "maybe"})
+    assert response.status_code == 400
+
+
+def test_unknown_level_in_session_is_refused(client):
+    response = client.get("/api/vocabulary/session", params={"level": "Z9"})
+    assert response.status_code == 400
+    assert response.json()["detail"]["code"] == "unknown_level"
+
+
+def test_progress_is_per_profile(client, words, other_profile_client, isolated_client):
+    session = _session(isolated_client, "C1")
+    entry_id = session["cards"][0]["id"]
+    isolated_client.post(
+        "/api/vocabulary/review", json={"entry_id": entry_id, "result": "known"}
+    )
+
+    other = other_profile_client.get("/api/vocabulary/words", params={"q": ""}).json()
+    matching = [word for word in other["words"] if word["id"] == entry_id]
+    assert matching and matching[0]["status"] == "new", "progress must not leak"
+
+
+# ---------------------------------------------------------------------------
+# Importer
+# ---------------------------------------------------------------------------
+
+
+def _write(tmp_path: Path, rows: list[dict[str, str]], delimiter: str = ",") -> Path:
+    path = tmp_path / "words.csv"
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    return path
+
+
+def test_import_needs_word_and_level_columns(tmp_path):
+    path = tmp_path / "bad.csv"
+    path.write_text("term,category\nfoo,B1\n", encoding="utf-8")
+
+    with pytest.raises(SystemExit) as error:
+        importer.read_rows(path, ",")
+    assert "word" in str(error.value)
+
+
+def test_import_reports_skipped_and_duplicate_rows(tmp_path):
+    rows, unknown = importer.read_rows(
+        _write(
+            tmp_path,
+            [
+                {"word": "climate", "level": "B2", "pos": "noun"},
+                {"word": "", "level": "B2", "pos": "noun"},
+                {"word": "quiet", "level": "Q9", "pos": "adjective"},
+                {"word": "climate", "level": "B2", "pos": "noun"},
+            ],
+        ),
+        ",",
+    )
+
+    report = importer.import_rows(
+        rows, source="test", source_ref=None, dry_run=True, deactivate_missing=False
+    )
+
+    assert report["rows"] == 4
+    assert report["accepted"] == 1, "one usable sense after cleaning and de-duplication"
+    assert report["skipped"] == 2
+    assert report["duplicates"] == 1
+    assert report["by_level"] == {"B2": 1}
+
+
+def test_import_dry_run_writes_nothing(tmp_path, words):
+    rows, _ = importer.read_rows(
+        _write(tmp_path, [{"word": "dryrun-test-word", "level": "B2", "pos": "noun"}]), ","
+    )
+
+    importer.import_rows(
+        rows, source="test", source_ref=None, dry_run=True, deactivate_missing=False
+    )
+
+    with SessionLocal() as db:
+        assert (
+            db.scalar(
+                select(VocabularyEntry).where(
+                    VocabularyEntry.word_key == "dryrun-test-word"
+                )
+            )
+            is None
+        )
+
+
+def test_import_creates_updates_and_deactivates(tmp_path, words):
+    # A unique source per run: leftovers from a previous failed run must not be
+    # counted as "missing from this file".
+    source = f"test-{uuid.uuid4().hex[:8]}"
+    first, _ = importer.read_rows(
+        _write(
+            tmp_path,
+            [
+                {"word": f"{source}-one", "level": "B2", "pos": "noun"},
+                {"word": f"{source}-two", "level": "C1", "pos": "verb"},
+            ],
+        ),
+        ",",
+    )
+    created = importer.import_rows(
+        first, source=source, source_ref="x", dry_run=False, deactivate_missing=False
+    )
+    assert created["created"] == 2
+
+    second, _ = importer.read_rows(
+        _write(
+            tmp_path,
+            [{"word": f"{source}-one", "level": "C1", "pos": "noun"}],
+        ),
+        ",",
+    )
+    updated = importer.import_rows(
+        second, source=source, source_ref="y", dry_run=False, deactivate_missing=True
+    )
+    assert updated["updated"] == 1
+    assert updated["deactivated"] == 1, "only entries from the same source are retired"
+
+    with SessionLocal() as db:
+        promoted = db.scalar(
+            select(VocabularyEntry).where(VocabularyEntry.word_key == f"{source}-one")
+        )
+        assert promoted.cefr_level == "C1"
+        assert promoted.active is True
+
+        retired = db.scalar(
+            select(VocabularyEntry).where(VocabularyEntry.word_key == f"{source}-two")
+        )
+        assert retired.active is False
+
+        # Entries from another source must survive untouched.
+        fixture_entry = db.get(VocabularyEntry, words[0])
+        assert fixture_entry.active is True
+
+        for entry in (promoted, retired):
+            db.delete(entry)
+        db.commit()
+
+
+def test_import_accepts_a_tab_separated_file(tmp_path):
+    path = tmp_path / "words.tsv"
+    path.write_text("word\tlevel\nmixolydian\tC2\n", encoding="utf-8")
+
+    rows, _ = importer.read_rows(path, "\t")
+    assert rows[0]["word"] == "mixolydian"
+
+
+def test_session_never_exceeds_the_limit(client):
+    body = client.get("/api/vocabulary/session", params={"level": "C2", "limit": 3}).json()
+    assert len(body["cards"]) <= 3
+
+
+def test_new_words_per_session_are_capped(client, isolated_client):
+    body = isolated_client.get(
+        "/api/vocabulary/session", params={"level": "C2", "limit": service.MAX_SESSION}
+    ).json()
+    assert body["new_count"] <= service.NEW_PER_SESSION

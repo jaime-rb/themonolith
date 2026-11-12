@@ -533,6 +533,46 @@ export interface MockExamReadiness {
   note: string;
 }
 
+export interface VocabularyWord {
+  id: number;
+  word: string;
+  word_key: string;
+  part_of_speech: string;
+  guideword: string;
+  level: string;
+  topic: string | null;
+  definition: string | null;
+  example: string | null;
+  source: string;
+  status: "new" | "learning" | "known";
+  due_at: string | null;
+  interval_days: number;
+  reps: number;
+  lapses: number;
+  reviews: number;
+  correct: number;
+}
+
+export interface VocabularySession {
+  level: string;
+  cards: VocabularyWord[];
+  due_count: number;
+  new_count: number;
+  total_available: number;
+}
+
+export interface VocabularyStats {
+  level: string | null;
+  total_words: number;
+  new: number;
+  learning: number;
+  known: number;
+  due_now: number;
+  reviews: number;
+  accuracy: number | null;
+  coverage: number;
+}
+
 export interface TranscriptionInfo {
   engine: string;
   model_size: string;

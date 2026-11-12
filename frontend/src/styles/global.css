@@ -1061,6 +1061,80 @@ textarea {
   color: #b91c1c;
 }
 
+/* Vocabulary review */
+.vocab-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+  padding: 16px 20px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.vocab-stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.vocab-stats__label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.vocab-stats strong {
+  font-size: 1.4rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.vocab-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.vocab-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.vocab-card__word {
+  font-size: 2rem;
+  margin: 6px 0;
+  letter-spacing: -0.01em;
+}
+
+.vocab-card__example {
+  margin: 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: 0 10px 10px 0;
+  font-style: italic;
+}
+
+.vocab-card__actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.code-block {
+  overflow-x: auto;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #1f2937;
+  color: #e5e7eb;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
 
 .field > span {
   font-size: 0.68rem;

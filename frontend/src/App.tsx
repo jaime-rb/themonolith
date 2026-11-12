@@ -16,6 +16,7 @@ import { SettingsPage } from "./features/settings/SettingsPage";
 import { SpeakingPage } from "./features/speaking/SpeakingPage";
 import { TopicDetailPage } from "./features/topics/TopicDetailPage";
 import { TopicsPage } from "./features/topics/TopicsPage";
+import { VocabularyPage } from "./features/vocabulary/VocabularyPage";
 import { WritingPage } from "./features/writing/WritingPage";
 import { NotFoundPage } from "./pages/ComingSoonPage";
 
@@ -42,6 +43,7 @@ export default function App() {
           <Route path="practice" element={<TopicsPage />} />
           <Route path="practice/:topicId" element={<PracticePage />} />
           <Route path="grammar-vocabulary" element={<TopicsPage variant="catalog" />} />
+          <Route path="vocabulary" element={<VocabularyPage />} />
           <Route path="topics/:topicId" element={<TopicDetailPage />} />
           <Route path="history" element={<HistoryPage />} />
           <Route path="statistics" element={<StatisticsPage />} />

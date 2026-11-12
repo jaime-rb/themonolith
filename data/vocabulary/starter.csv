@@ -1,0 +1,174 @@
+word,level,pos,guideword,topic
+ages,A2,,vocabulary,family and friends
+appearance,A2,,vocabulary,family and friends
+character,A2,,vocabulary,family and friends
+clothes,A2,,vocabulary,clothes and shopping
+colours,A2,,vocabulary,clothes and shopping
+daily activities,A2,phrase,vocabulary,daily routine
+days of the week,A2,phrase,vocabulary,daily routine
+drinks,A2,,vocabulary,food and drink
+entertainment,A2,,vocabulary,free time and hobbies
+evening routine,A2,phrase,vocabulary,daily routine
+family members,A2,phrase,vocabulary,family and friends
+food,A2,,vocabulary,food and drink
+food groups,A2,phrase,vocabulary,food and drink
+forecasts,A2,,vocabulary,weather and seasons
+frequency,A2,,vocabulary,daily routine
+friends,A2,,vocabulary,family and friends
+furniture,A2,,vocabulary,home and furniture
+going out,A2,phrase,vocabulary,free time and hobbies
+hobbies,A2,,vocabulary,free time and hobbies
+household objects,A2,phrase,vocabulary,home and furniture
+in a shop,A2,phrase,vocabulary,clothes and shopping
+kitchen objects,A2,phrase,vocabulary,home and furniture
+meals,A2,,vocabulary,food and drink
+meaning in context,A2,phrase,phrasal_verbs,phrasal verbs
+morning routine,A2,phrase,vocabulary,daily routine
+opinions about activities,A2,phrase,vocabulary,free time and hobbies
+ordering food,A2,phrase,vocabulary,food and drink
+prices,A2,,vocabulary,clothes and shopping
+relationships,A2,,vocabulary,family and friends
+rooms,A2,,vocabulary,home and furniture
+seasons,A2,,vocabulary,weather and seasons
+separable and inseparable,A2,phrase,phrasal_verbs,phrasal verbs
+sizes,A2,,vocabulary,clothes and shopping
+sizes and colours,A2,phrase,vocabulary,clothes and shopping
+sports,A2,,vocabulary,free time and hobbies
+temperature,A2,,vocabulary,weather and seasons
+times,A2,,vocabulary,daily routine
+weather,A2,,vocabulary,weather and seasons
+weather conditions,A2,phrase,vocabulary,weather and seasons
+weekend activities,A2,phrase,vocabulary,daily routine
+accommodation,B1,,vocabulary,travel and holidays
+application processes,B1,phrase,vocabulary,work and study
+applying for a job,B1,phrase,vocabulary,work and study
+apps,B1,,vocabulary,technology (b1)
+devices,B1,,vocabulary,technology (b1)
+diet,B1,,vocabulary,health and lifestyle
+digital problems,B1,phrase,vocabulary,technology (b1)
+education,B1,,vocabulary,work and study
+exercise,B1,,vocabulary,health and lifestyle
+fitness,B1,,vocabulary,health and lifestyle
+food and diet,B1,phrase,vocabulary,health and lifestyle
+health,B1,,vocabulary,health and lifestyle
+healthy habits,B1,phrase,vocabulary,health and lifestyle
+holiday activities,B1,phrase,vocabulary,travel and holidays
+illness and treatment,B1,phrase,vocabulary,health and lifestyle
+jobs,B1,,vocabulary,work and study
+jobs and duties,B1,phrase,vocabulary,work and study
+online communication,B1,phrase,vocabulary,technology (b1)
+paying,B1,,vocabulary,shopping and money
+payments,B1,,vocabulary,shopping and money
+personal finance,B1,phrase,vocabulary,shopping and money
+prices,B1,,vocabulary,shopping and money
+saving and spending,B1,phrase,vocabulary,shopping and money
+school and university,B1,phrase,vocabulary,work and study
+shops,B1,,vocabulary,shopping and money
+shops and products,B1,phrase,vocabulary,shopping and money
+social media,B1,phrase,vocabulary,technology (b1)
+transport,B1,,vocabulary,travel and holidays
+travel problems,B1,phrase,vocabulary,travel and holidays
+work routines,B1,phrase,vocabulary,work and study
+applying for a job,B2,phrase,vocabulary,work and careers
+binomials,B2,,vocabulary,idioms and fixed expressions
+career change,B2,phrase,vocabulary,work and careers
+career development,B2,phrase,vocabulary,work and careers
+city life,B2,phrase,vocabulary,cities and transport
+city services,B2,phrase,vocabulary,cities and transport
+climate,B2,,vocabulary,environment (b2)
+conditions,B2,,vocabulary,work and careers
+conservation,B2,,vocabulary,environment (b2)
+digital services,B2,phrase,vocabulary,media and technology
+education systems,B2,phrase,vocabulary,education and training
+exams and qualifications,B2,phrase,vocabulary,education and training
+health services,B2,phrase,vocabulary,health and medicine
+higher education,B2,phrase,vocabulary,education and training
+job search,B2,phrase,vocabulary,work and careers
+learning styles,B2,phrase,vocabulary,education and training
+metaphorical language,B2,phrase,vocabulary,idioms and fixed expressions
+news and journalism,B2,phrase,vocabulary,media and technology
+news media,B2,phrase,vocabulary,media and technology
+online privacy,B2,phrase,vocabulary,media and technology
+pollution,B2,,vocabulary,environment (b2)
+prevention,B2,,vocabulary,health and medicine
+privacy,B2,,vocabulary,media and technology
+public health,B2,phrase,vocabulary,health and medicine
+public transport,B2,phrase,vocabulary,cities and transport
+recycling,B2,,vocabulary,environment (b2)
+school system,B2,phrase,vocabulary,education and training
+social media,B2,phrase,vocabulary,media and technology
+symptoms,B2,,vocabulary,health and medicine
+symptoms and diagnosis,B2,phrase,vocabulary,health and medicine
+traffic,B2,,vocabulary,cities and transport
+traffic and congestion,B2,phrase,vocabulary,cities and transport
+training,B2,,vocabulary,education and training
+treatment,B2,,vocabulary,health and medicine
+urban services,B2,phrase,vocabulary,cities and transport
+vocational training,B2,phrase,vocabulary,education and training
+workplace,B2,,vocabulary,work and careers
+workplace conditions,B2,phrase,vocabulary,work and careers
+business strategy,C1,phrase,vocabulary,economy and business
+climate,C1,,vocabulary,environment and society
+climate change,C1,phrase,vocabulary,environment and society
+corporate strategy,C1,phrase,vocabulary,economy and business
+criticism,C1,,vocabulary,culture and arts
+debate,C1,,vocabulary,media and politics
+elections,C1,,vocabulary,media and politics
+employment,C1,,vocabulary,economy and business
+evidence,C1,,vocabulary,science and research
+evidence and conclusions,C1,phrase,vocabulary,science and research
+experiments,C1,,vocabulary,science and research
+finance,C1,,vocabulary,economy and business
+heritage,C1,,vocabulary,culture and arts
+innovation,C1,,vocabulary,science and research
+journalism,C1,,vocabulary,media and politics
+labour market,C1,phrase,vocabulary,economy and business
+literature,C1,,vocabulary,culture and arts
+market trends,C1,phrase,vocabulary,economy and business
+markets,C1,,vocabulary,economy and business
+music,C1,,vocabulary,culture and arts
+music and performance,C1,phrase,vocabulary,culture and arts
+news media,C1,phrase,vocabulary,media and politics
+policy debate,C1,phrase,vocabulary,media and politics
+political systems,C1,phrase,vocabulary,media and politics
+public debate,C1,phrase,vocabulary,environment and society
+public opinion,C1,phrase,vocabulary,media and politics
+research methods,C1,phrase,vocabulary,science and research
+scientific reporting,C1,phrase,vocabulary,science and research
+social inequality,C1,phrase,vocabulary,environment and society
+social policy,C1,phrase,vocabulary,environment and society
+sustainability,C1,,vocabulary,environment and society
+visual arts,C1,phrase,vocabulary,culture and arts
+argumentation,C2,,vocabulary,philosophy and ethics
+claim and evidence,C2,phrase,vocabulary,academic discourse
+counter-argument,C2,,vocabulary,academic discourse
+courts,C2,,vocabulary,law and justice
+courts and rulings,C2,phrase,vocabulary,law and justice
+critical evaluation,C2,phrase,vocabulary,literature and criticism
+criticism,C2,,vocabulary,literature and criticism
+critique,C2,,vocabulary,academic discourse
+diplomacy,C2,,vocabulary,politics and governance
+economic policy,C2,phrase,vocabulary,economics and globalisation
+evidence,C2,,vocabulary,academic discourse
+global supply chains,C2,phrase,vocabulary,economics and globalisation
+globalisation,C2,,vocabulary,economics and globalisation
+institutions,C2,,vocabulary,politics and governance
+international relations,C2,phrase,vocabulary,politics and governance
+interpretation,C2,,vocabulary,literature and criticism
+judicial reasoning,C2,phrase,vocabulary,law and justice
+legal systems,C2,phrase,vocabulary,law and justice
+literary devices,C2,phrase,vocabulary,literature and criticism
+macroeconomic policy,C2,phrase,vocabulary,economics and globalisation
+macroeconomics,C2,,vocabulary,economics and globalisation
+moral concepts,C2,phrase,vocabulary,philosophy and ethics
+narrative technique,C2,phrase,vocabulary,literature and criticism
+philosophical positions,C2,phrase,vocabulary,philosophy and ethics
+policy process,C2,phrase,vocabulary,politics and governance
+policy-making,C2,,vocabulary,politics and governance
+political analysis,C2,phrase,vocabulary,politics and governance
+qualification,C2,,vocabulary,academic discourse
+reasoning,C2,,vocabulary,philosophy and ethics
+rights,C2,,vocabulary,law and justice
+rights and duties,C2,phrase,vocabulary,law and justice
+schools of thought,C2,phrase,vocabulary,philosophy and ethics
+trade,C2,,vocabulary,economics and globalisation
