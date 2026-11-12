@@ -1,0 +1,219 @@
+# Listening and Speaking module
+
+Phase 4 adds the two oral skills. Listening reuses the exercise engine; Speaking
+is transcript-only and never invents a pronunciation score.
+
+## Scope
+
+Implemented:
+
+- 10 listening tasks (two per level) in
+  `data/syllabus/levels/*/listening_tasks.json`.
+- 14 speaking tasks (two for A2, three per level for B1–C2) in
+  `data/syllabus/levels/*/speaking_tasks.json`.
+- Listening playback in the browser with a configurable play limit.
+- Transcript hidden until the learner submits an attempt.
+- Speaking self-recording via `MediaRecorder`, optional browser transcription,
+  or a typed transcript.
+- Rule-based feedback per Cambridge criterion, with statistics.
+- Audio stored only with explicit consent, and deletable at any time.
+
+Explicitly **not** implemented:
+
+- Recorded audio files. Audio is synthesised in the browser.
+- Acoustic analysis: pronunciation, stress, intonation and pausing.
+- Real exam audio. All listening scripts are original text.
+- Objective scoring of speaking. Bands are indicative and rule-based.
+
+## Listening
+
+### How it works
+
+A listening task is imported as a normal exercise with `skill = LISTENING`.
+The id is `curated-<task-id>` in lower case, which guarantees it can never
+collide with a generated exercise. Items and answer keys are rebuilt on every
+import, so the deterministic corrector remains the only source of truth.
+
+Because the task is an `Exercise`, the whole existing pipeline applies without
+changes: validation, answering, deterministic correction, error bank, mastery,
+statistics and the adaptive plan.
+
+### Fields
+
+| Field | Meaning |
+| --- | --- |
+| `part` | Paper part (1–4, level dependent) |
+| `audio.mode` | `SYNTHESISED` in this build |
+| `audio.ref` | File reference for a future real recording; `null` today |
+| `audio.voice_hint` | Hint used to pick a browser voice |
+| `play_limit` | Maximum plays before submission (default 2) |
+| `transcript` | The script, hidden from the learner before submitting |
+| `items` | Same item format as any exercise |
+
+### Audio
+
+The frontend uses the Web Speech API (`window.speechSynthesis`) at rate `0.95`
+and tries to match `voice_hint`. Consequences:
+
+- Quality depends on the operating system and installed voices.
+- The rate is uniform, so it is easier than a real recording.
+- Where synthesis is unavailable the script is shown instead, clearly labelled,
+  so the listening task becomes a reading task rather than silently failing.
+- A play limit is enforced in the UI; the backend does not meter plays, because
+  a browser client could always bypass it.
+
+### Transcript gating
+
+`GET /api/listening/tasks/{id}/transcript` returns `409` until the learner has
+an attempt for that exercise. Before that, `GET /api/listening/tasks/{id}`
+returns the task without the transcript. This mirrors exam conditions without
+pretending to be secure: the client could still reach the script in the DOM if
+it were shipped, which is why it is never shipped.
+
+## Speaking
+
+### Flow
+
+1. Choose a task. The preparation timer starts (`preparation_seconds`).
+2. Start speaking. `MediaRecorder` records locally; if the browser exposes
+   `SpeechRecognition`, a live transcript is built from it.
+3. Review the transcript, set the approximate duration, decide whether to keep
+   the audio and submit.
+4. Read the feedback: one card per criterion, measured statistics and the
+   transcript.
+
+If the microphone is denied, the page degrades to typed input and says so. The
+duration then comes from a numeric field instead of the recorder clock, so
+statistics such as words per minute stay plausible.
+
+### Criteria by level
+
+| Level | Criteria |
+| --- | --- |
+| A2 | Grammar and Vocabulary, Discourse Management, Pronunciation, Interactive Communication |
+| B1 | Grammar and Vocabulary, Discourse Management, Pronunciation, Interactive Communication |
+| B2–C2 | Grammatical Resource, Lexical Resource, Discourse Management, Pronunciation, Interactive Communication |
+
+The evaluator returns the criterion name declared by the task, so the card
+headings always match the task definition.
+
+### Pronunciation is never scored
+
+`Pronunciation` is returned with `band = null`, `label = "Not assessed"` and a
+comment explaining why. Stress, intonation, individual sounds and true pausing
+require acoustic analysis, which this build does not do. Returning an invented
+band would be worse than returning none, and the UI and the statistics endpoint
+both exclude unmeasured criteria from averages.
+
+### Statistics and formulas
+
+| Statistic | Definition |
+| --- | --- |
+| Words per minute | `words / (duration_seconds / 60)` |
+| Fillers | Count of `um`, `uh`, `erm`, `like`, `you know`, `I mean`, … |
+| Filler ratio | Distinct filler types / words |
+| Lexical diversity | Distinct words / total words |
+| Discourse markers | Distinct linkers used (`because`, `although`, `however`, …) |
+| Complexity markers | Subordinators and perfect/conditional forms detected |
+| Tenses | Which of present, past, perfect, future appear |
+| Average sentence | Mean sentence length in words |
+
+Every band starts at 3.0, is adjusted by the rules below and is clamped to
+1–5 in half-point steps.
+
+**Grammatical Resource / Grammar and Vocabulary**
+
+```text
++0.7 if 3 or more complexity markers, +0.3 if any, -0.5 if none
++0.4 if 4 or more tenses detected, -0.4 if 1 or fewer
++0.2 if average sentence length is 8–22 words, -0.4 if above 30
+```
+
+**Lexical Resource**
+
+```text
+threshold = 0.40 for 120+ words, else 0.50
++0.6 if diversity >= threshold + 0.08, -0.5 if diversity < threshold - 0.08
+-0.8 maximum for filler types, minus 0.25 per distinct filler used
+-0.5 maximum for immediate repetitions, minus 0.2 per distinct repeated word
+```
+
+**Discourse Management**
+
+```text
++0.5 if words >= task min_words, -0.8 if below 75 % of it
+-0.6 if the learner spoke for less than half the expected time
++0.5 if 3 or more discourse markers, -0.4 if none
+```
+
+**Interactive Communication** (approximation)
+
+```text
+1.0 if no measurable speech
++0.5 if the rate is 90–170 words per minute
+-0.6 below 70, -0.3 above 190
+-0.4 if the filler ratio exceeds 0.08
+```
+
+The overall band is the mean of the measured criteria, rounded to two decimals.
+`Pronunciation` is excluded, because it has no band.
+
+### Audio storage
+
+- Stored only when `audio_consent` is true, under
+  `database/audio/speaking/` (gitignored).
+- Allowed types: `webm`, `ogg`, `wav`, `mp4`, `mpeg`. Maximum 15 MB.
+- `DELETE /api/speaking/submissions/{id}` removes transcript, evaluation and
+  audio. `DELETE /api/speaking/audio` removes every audio file of the profile
+  and keeps the transcripts.
+- Audio bytes are never returned in JSON. The stored flag is metadata only; a
+  dedicated playback endpoint is not part of this phase.
+
+## Data model
+
+| Table | Purpose |
+| --- | --- |
+| `speaking_tasks` | Imported tasks, prompts, timings and criteria |
+| `speaking_submissions` | Transcript, source, duration and audio metadata |
+| `speaking_evaluations` | Criteria, overall, statistics and provider |
+| `exercises` | Listening tasks, with `transcript`, `audio_ref`, `audio_mode`, `play_limit`, `voice_hint` |
+
+## API
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/api/listening/tasks?level=` | Listening task summaries |
+| GET | `/api/listening/tasks/{id}` | Task without transcript |
+| GET | `/api/listening/tasks/{id}/transcript` | Script; `409` before an attempt |
+| GET | `/api/speaking/tasks?level=&task_type=` | Speaking tasks |
+| POST | `/api/speaking/submissions` | Multipart: transcript, duration, consent, optional audio |
+| GET | `/api/speaking/submissions?level=` | History without transcripts |
+| GET | `/api/speaking/submissions/{id}` | One submission with evaluation |
+| DELETE | `/api/speaking/submissions/{id}` | Delete submission and its audio |
+| DELETE | `/api/speaking/audio` | Delete all audio, keep transcripts |
+| GET | `/api/speaking/stats?level=` | Measured criteria averages and trend |
+
+All endpoints resolve the profile from the signed cookie.
+
+## Limitations
+
+- No acoustic analysis, so pronunciation, stress and intonation are unmeasured.
+  Likewise, hesitation is inferred from the transcript, not from silence.
+- Browser transcription quality varies a lot and is unavailable in some
+  browsers; typed transcripts are the reliable fallback.
+- The duration is self-reported when no recording happened, so words per minute
+  can be wrong if the learner enters an unrealistic value.
+- Listening audio is synthetic. It cannot assess the ability to understand
+  different accents, background noise or natural speed.
+- The play limit is advisory: a client that ignores it is not blocked.
+- Bands are indicative and are not an official Cambridge mark.
+
+## Adding real capabilities
+
+- **Real audio:** set `audio.mode = "RECORDED"` and `audio.ref` to a licensed
+  file; `get_listening` then stops exposing the script as a fallback.
+- **Acoustic scoring:** implement an evaluator with the same contract as
+  `evaluate_speaking`, fill the `Pronunciation` criterion with a real band and
+  set `measured = true`. The service, API and statistics need no change.
+- **Play metering:** persist plays server-side per submission if the limit must
+  be enforced rather than suggested.

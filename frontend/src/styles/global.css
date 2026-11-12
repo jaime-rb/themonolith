@@ -2009,6 +2009,98 @@ textarea {
   font-weight: 700;
 }
 
+/* ---------- Listening and speaking ---------- */
+
+.listening-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 16px 0 8px;
+}
+
+.checkbox {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+  line-height: 1.45;
+}
+
+.checkbox input {
+  margin-top: 2px;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  flex: 0 0 auto;
+}
+
+.transcript {
+  white-space: pre-wrap;
+  background: var(--surface-2);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 12px 12px 0;
+  padding: 16px 18px;
+  font-family: var(--font-serif);
+  line-height: 1.75;
+  font-size: 0.95rem;
+  margin-bottom: 12px;
+}
+
+.prompt-list {
+  margin: 12px 0 0;
+  padding-left: 20px;
+  color: var(--ink);
+  line-height: 1.7;
+}
+
+.prompt-list li {
+  margin-bottom: 6px;
+}
+
+.writing-editor--short {
+  min-height: 180px;
+}
+
+.recording-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: #ffe9e6 !important;
+}
+
+.recording-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ff6b5e;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(0.85);
+  }
+}
+
+.recording-live {
+  font-style: italic;
+  font-size: 0.85rem;
+  color: rgba(244, 241, 231, 0.8) !important;
+  border-left: 2px solid rgba(244, 241, 231, 0.4);
+  padding-left: 10px;
+  margin-top: 8px;
+}
+
 /* ---------- Responsive ---------- */
 
 @media (max-width: 1080px) {

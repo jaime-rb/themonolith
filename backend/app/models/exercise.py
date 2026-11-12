@@ -30,6 +30,16 @@ class Exercise(Base, TimestampMixin):
     topic_ids: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
     objective_ids: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
 
+    # --- Listening -------------------------------------------------------
+    # Transcript and playback settings live on the exercise because a listening
+    # task is an exercise with skill=LISTENING. The transcript is never sent to
+    # the client before the attempt is submitted.
+    transcript: Mapped[str | None] = mapped_column(Text, nullable=True)
+    audio_ref: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    audio_mode: Mapped[str] = mapped_column(String(20), nullable=False, default="SYNTHESISED")
+    play_limit: Mapped[int] = mapped_column(Integer, nullable=False, default=2)
+    voice_hint: Mapped[str | None] = mapped_column(String(20), nullable=True)
+
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="VALIDATED", index=True)
     source: Mapped[str] = mapped_column(String(30), nullable=False, default="CURATED")
     provider: Mapped[str] = mapped_column(String(40), nullable=False, default="stub")

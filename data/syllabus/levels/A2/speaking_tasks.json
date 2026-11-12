@@ -1,0 +1,37 @@
+{
+  "level": "A2",
+  "version": "1.0",
+  "tasks": [
+    {
+      "id": "A2-SPEAK-INTRO-01",
+      "part": 1,
+      "task_type": "INTERVIEW",
+      "title": "About yourself",
+      "instructions": "Answer the questions about yourself. Speak clearly and try to give a reason or an example for each answer.",
+      "prompts": [
+        "What is your name and where are you from?",
+        "Tell me about your family.",
+        "What do you usually do at the weekend?",
+        "What did you do last Sunday?"
+      ],
+      "preparation_seconds": 20,
+      "speaking_seconds": 90,
+      "min_words": 60,
+      "criteria": ["Grammar and Vocabulary", "Discourse Management", "Pronunciation", "Interactive Communication"],
+      "topics": ["FAMILY_AND_FRIENDS_A2", "DAILY_ROUTINE", "PAST_TENSES"]
+    },
+    {
+      "id": "A2-SPEAK-PICTURE-01",
+      "part": 2,
+      "task_type": "LONG_TURN",
+      "title": "Describe a place you like",
+      "instructions": "Describe a place you like going to. Say where it is, what you do there and why you like it.",
+      "prompts": ["Where is it?", "What do you do there?", "Why do you like it?"],
+      "preparation_seconds": 30,
+      "speaking_seconds": 60,
+      "min_words": 50,
+      "criteria": ["Grammar and Vocabulary", "Discourse Management", "Pronunciation", "Interactive Communication"],
+      "topics": ["FREE_TIME_AND_HOBBIES", "TRAVEL_AND_HOLIDAYS"]
+    }
+  ]
+}

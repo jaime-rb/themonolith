@@ -1,0 +1,114 @@
+{
+  "level": "B2",
+  "version": "1.0",
+  "tasks": [
+    {
+      "id": "B2-LISTEN-INTERVIEW-01",
+      "part": 4,
+      "title": "Interview with a cycling campaigner",
+      "instructions": "Listen to the interview and choose the correct answer.",
+      "exercise_type": "MULTIPLE_CHOICE",
+      "difficulty": 3,
+      "topics": ["CITIES_AND_TRANSPORT", "ENVIRONMENT_B2"],
+      "audio": {"mode": "SYNTHESISED", "ref": null, "voice_hint": "en-GB"},
+      "play_limit": 2,
+      "transcript": "Interviewer: You've spent ten years campaigning for better cycle routes. What convinced you it was necessary? Campaigner: I grew up in a town where children cycled to school without thinking about it. When I returned as an adult, parents were driving two kilometres because they felt the roads were unsafe. That shocked me more than any report. Interviewer: Some people argue that cycle lanes slow traffic down. Campaigner: They do, in the short term, and that's the honest answer. But when a street is redesigned properly, the traffic often disappears rather than queues; people simply choose a different route or a different mode. Interviewer: Isn't that just moving the problem somewhere else? Campaigner: That's the strongest objection and I take it seriously. You can't put a lane on one street and declare victory. The scheme has to cover a whole area, otherwise you get exactly the effect you describe. Interviewer: What would you say to a council with a very small budget? Campaigner: Start with school streets. They're cheap, they're popular once people see them, and they change habits early. Expensive infrastructure can come later.",
+      "items": [
+        {
+          "prompt": "What first convinced the campaigner that change was needed?",
+          "options": [
+            "A government report",
+            "Seeing parents drive short distances out of fear",
+            "A serious accident in her street",
+            "The cost of public transport"
+          ],
+          "answer": "Seeing parents drive short distances out of fear",
+          "explanation": "She says the change in parents' behaviour shocked her more than any report."
+        },
+        {
+          "prompt": "How does she respond to the claim that cycle lanes slow traffic?",
+          "options": [
+            "She denies it completely",
+            "She accepts it but argues traffic can disappear",
+            "She says it only affects lorries",
+            "She blames the council"
+          ],
+          "answer": "She accepts it but argues traffic can disappear",
+          "explanation": "She says they do slow traffic in the short term, then explains that traffic can disappear when streets are redesigned properly."
+        },
+        {
+          "prompt": "She treats the objection about displacing the problem as",
+          "options": [
+            "A misunderstanding",
+            "The strongest objection",
+            "Irrelevant to her work",
+            "A reason to stop campaigning"
+          ],
+          "answer": "The strongest objection",
+          "explanation": "She calls it the strongest objection and says she takes it seriously."
+        },
+        {
+          "prompt": "What does she recommend to councils with little money?",
+          "options": [
+            "Waiting until more funding is available",
+            "Starting with school streets",
+            "Building motorways instead",
+            "Charging drivers more"
+          ],
+          "answer": "Starting with school streets",
+          "explanation": "She recommends school streets because they are cheap, popular and change habits early."
+        },
+        {
+          "prompt": "What is her overall position on cycle lanes?",
+          "options": [
+            "They only work if they cover a whole area",
+            "They are always popular with drivers",
+            "They are a waste of money",
+            "They should replace public transport"
+          ],
+          "answer": "They only work if they cover a whole area",
+          "explanation": "She insists that a scheme has to cover a whole area, not just one street."
+        }
+      ]
+    },
+    {
+      "id": "B2-LISTEN-COMPLETION-01",
+      "part": 2,
+      "title": "A talk about sleep",
+      "instructions": "Listen to the talk and complete the sentences with one or two words.",
+      "exercise_type": "OPEN_CLOZE",
+      "difficulty": 3,
+      "topics": ["HEALTH_AND_MEDICINE_B2", "HEALTH_AND_LIFESTYLE"],
+      "audio": {"mode": "SYNTHESISED", "ref": null, "voice_hint": "en-GB"},
+      "play_limit": 2,
+      "transcript": "Most adults need between seven and nine hours of sleep, yet surveys suggest that one in three regularly gets less than six. The consequences are not dramatic at first. You feel slower in the afternoon, you make small mistakes, and you assume it's normal. Over months, though, the effects accumulate. Sleep deprivation affects memory more than motivation: people still want to work, they simply cannot concentrate long enough to do it well. The most effective change is not going to bed earlier, which most people find impossible, but keeping a consistent wake-up time, including at weekends. Light matters too. Bright light in the morning helps the body clock, while screens late at night delay it. Finally, caffeine has a half-life of about six hours, so a coffee at four in the afternoon still affects sleep at ten.",
+      "items": [
+        {
+          "prompt": "Adults need between seven and ___ hours of sleep.",
+          "answers": ["nine", "9"],
+          "explanation": "The speaker says between seven and nine hours."
+        },
+        {
+          "prompt": "One in ___ adults regularly gets less than six hours.",
+          "answers": ["three", "3"],
+          "explanation": "Surveys suggest one in three gets less than six hours."
+        },
+        {
+          "prompt": "Sleep deprivation affects memory more than ___.",
+          "answers": ["motivation"],
+          "explanation": "The speaker contrasts memory with motivation."
+        },
+        {
+          "prompt": "The most effective change is keeping a consistent ___ time.",
+          "answers": ["wake-up", "wake up", "waking"],
+          "explanation": "She recommends a consistent wake-up time, including at weekends."
+        },
+        {
+          "prompt": "Caffeine has a half-life of about ___ hours.",
+          "answers": ["six", "6"],
+          "explanation": "The talk states a half-life of about six hours."
+        }
+      ]
+    }
+  ]
+}

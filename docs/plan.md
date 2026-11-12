@@ -831,18 +831,26 @@ basada en reglas; no sustituye a un examinador. Véase `docs/writing.md`.
 
 Tareas:
 
-- [ ] Integrar reproducción de audio.
-- [ ] Incorporar ejercicios por examen.
-- [ ] Implementar transcripción.
-- [ ] Crear grabación de respuestas.
-- [ ] Evaluar Speaking.
-- [ ] Analizar pronunciación y fluidez.
-- [ ] Guardar transcripciones y resultados.
-- [ ] Añadir historial de audio.
-- [ ] Añadir estadísticas de Listening y Speaking.
+- [x] Integrar reproducción de audio.
+- [x] Incorporar ejercicios por examen.
+- [x] Implementar transcripción.
+- [x] Crear grabación de respuestas.
+- [x] Evaluar Speaking.
+- [ ] Analizar pronunciación y fluidez acústicamente.
+- [x] Guardar transcripciones y resultados.
+- [ ] Añadir historial de audio reproducible.
+- [x] Añadir estadísticas de Listening y Speaking.
 
 **Criterio de finalización:** poder completar tareas de Listening y Speaking y
 revisar los resultados.
+
+**Estado:** completado con dos límites explícitos. 10 tareas de Listening y 14
+de Speaking; el audio de Listening se sintetiza en el navegador y el Speaking se
+evalúa desde la transcripción, de modo que la pronunciación se devuelve como «no
+evaluada» en lugar de inventar una banda. La fluidez se estima con ritmo y
+muletillas, no con pausas reales. El historial de audio se limita a borrar
+archivos y conservar transcripciones: no hay reproducción desde el servidor.
+Véase `docs/listening-speaking.md`.
 
 ### Fase 5. Simulacros completos
 

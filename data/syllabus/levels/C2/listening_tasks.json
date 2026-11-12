@@ -1,0 +1,130 @@
+{
+  "level": "C2",
+  "version": "1.0",
+  "tasks": [
+    {
+      "id": "C2-LISTEN-DEBATE-01",
+      "part": 3,
+      "title": "Discussion on measuring wellbeing",
+      "instructions": "Listen to the discussion and choose the correct answer.",
+      "exercise_type": "MULTIPLE_CHOICE",
+      "difficulty": 5,
+      "topics": ["ECONOMICS_AND_GLOBALISATION", "POLITICS_AND_GOVERNANCE_C2"],
+      "audio": {"mode": "SYNTHESISED", "ref": null, "voice_hint": "en-GB"},
+      "play_limit": 2,
+      "transcript": "Chair: Professor, you've argued that GDP is not merely incomplete but actively misleading. Professor: Yes, and I'd go further. It is not a measure that has been stretched too far; it is a measure doing a job it was never designed to do. GDP counts activity, not outcome. A motorway accident increases it. A parent who leaves work to care for a child decreases it. Once you see that, the question stops being technical and becomes political, because any index encodes a view about what matters. Chair: But surely some composite index would simply encode a different and equally contestable view? Professor: Precisely, and that is not an objection to measuring; it is an argument for transparency. The problem with GDP is not that it carries values but that its values are invisible. A wellbeing index that states its weights invites scrutiny, which is an improvement even if you disagree with the weights. Chair: Critics say such indices are too easily manipulated by governments. Professor: They are, in the same way that inflation statistics are. The answer is independent statistical agencies, not abandoning measurement. You cannot govern what you refuse to count.",
+      "items": [
+        {
+          "prompt": "What is the professor's claim about GDP?",
+          "options": [
+            "It is a good measure used badly",
+            "It is measuring something it was never designed to measure",
+            "It should be replaced immediately",
+            "It is the only objective measure available"
+          ],
+          "answer": "It is measuring something it was never designed to measure",
+          "explanation": "He says it is doing a job it was never designed to do, rather than being stretched too far."
+        },
+        {
+          "prompt": "Which example does he use to show GDP counts activity, not outcome?",
+          "options": [
+            "A hospital being built",
+            "A motorway accident",
+            "A new university",
+            "An increase in exports"
+          ],
+          "answer": "A motorway accident",
+          "explanation": "He notes that a motorway accident increases GDP."
+        },
+        {
+          "prompt": "How does he reply to the objection that a composite index is equally contestable?",
+          "options": [
+            "He concedes and drops the argument",
+            "He says it is an argument for transparency",
+            "He denies that values are involved",
+            "He blames the chair"
+          ],
+          "answer": "He says it is an argument for transparency",
+          "explanation": "He calls the objection an argument for transparency because stated weights invite scrutiny."
+        },
+        {
+          "prompt": "What does he see as the real problem with GDP?",
+          "options": [
+            "Its complexity",
+            "Its invisible values",
+            "Its cost",
+            "Its use by governments"
+          ],
+          "answer": "Its invisible values",
+          "explanation": "He argues the problem is that GDP's values are invisible."
+        },
+        {
+          "prompt": "What solution does he propose for political manipulation?",
+          "options": [
+            "Abandon measurement",
+            "Let governments set the weights",
+            "Independent statistical agencies",
+            "Use GDP alongside the index"
+          ],
+          "answer": "Independent statistical agencies",
+          "explanation": "He compares it to inflation statistics and recommends independent agencies."
+        },
+        {
+          "prompt": "The professor's overall position is that measurement should be",
+          "options": [
+            "avoided where values are involved",
+            "made explicit and scrutinised",
+            "left to markets",
+            "restricted to GDP"
+          ],
+          "answer": "made explicit and scrutinised",
+          "explanation": "He closes by saying: You cannot govern what you refuse to count."
+        }
+      ]
+    },
+    {
+      "id": "C2-LISTEN-COMPLETION-01",
+      "part": 2,
+      "title": "Talk on translation and meaning",
+      "instructions": "Listen to the talk and complete the sentences with one or two words.",
+      "exercise_type": "OPEN_CLOZE",
+      "difficulty": 5,
+      "topics": ["LITERATURE_AND_CRITICISM", "ACADEMIC_DISCOURSE_C2"],
+      "audio": {"mode": "SYNTHESISED", "ref": null, "voice_hint": "en-GB"},
+      "play_limit": 2,
+      "transcript": "The question I am most often asked is whether translation is possible, and I have come to think it is the wrong question. Everything is translatable and nothing survives intact; the interesting work lies in deciding what to sacrifice. A translator who claims fidelity is usually claiming fidelity to one dimension, usually semantic content, while quietly surrendering rhythm, ambiguity or register. The best translations I know are not those that preserve the most, but those that choose their losses deliberately. This is why machine translation, for all its fluency, remains unsatisfying in literature: it optimises for the average reading, and literature is precisely what resists the average. It has no concept of a sentence that is deliberately awkward because the character is awkward. Where machines will change the profession is in the unglamorous middle: contracts, manuals, correspondence. That work is valuable, and it will largely go. What will not go is the judgement about which losses a text can bear.",
+      "items": [
+        {
+          "prompt": "The speaker thinks the question of whether translation is possible is the ___ question.",
+          "answers": ["wrong"],
+          "explanation": "She says it is the wrong question."
+        },
+        {
+          "prompt": "Everything is translatable but nothing survives ___.",
+          "answers": ["intact"],
+          "explanation": "Her formulation is: everything is translatable and nothing survives intact."
+        },
+        {
+          "prompt": "A claim of fidelity usually preserves semantic content while surrendering rhythm, ambiguity or ___.",
+          "answers": ["register"],
+          "explanation": "She lists rhythm, ambiguity and register as the usual casualties."
+        },
+        {
+          "prompt": "Good translations choose their losses ___.",
+          "answers": ["deliberately"],
+          "explanation": "She praises translations that choose their losses deliberately."
+        },
+        {
+          "prompt": "Machine translation optimises for the ___ reading.",
+          "answers": ["average"],
+          "explanation": "It optimises for the average reading, which literature resists."
+        },
+        {
+          "prompt": "The work that will remain is the judgement about which losses a text can ___.",
+          "answers": ["bear"],
+          "explanation": "She closes with the judgement about which losses a text can bear."
+        }
+      ]
+    }
+  ]
+}

@@ -12,11 +12,16 @@ import type {
   ExamOption,
   Health,
   Level,
+  ListeningTask,
+  ListeningTaskSummary,
   Objectives,
   Profile,
   Recommendation,
   RetentionStats,
   SkillStats,
+  SpeakingStats,
+  SpeakingSubmission,
+  SpeakingTask,
   StatsOverview,
   StudySession,
   SubmissionResult,
@@ -43,8 +48,7 @@ export class ApiError extends Error {
   }
 }
 
-export interface StatsQueryParams {
-  from?: string;
+export interface StatsQueryParams {  from?: string;
   to?: string;
   granularity?: string;
   level?: string;
@@ -96,9 +100,38 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
+/** Multipart upload: the browser sets the boundary, so no Content-Type here. */
+async function upload<T>(path: string, form: FormData): Promise<T> {
+  const response = await fetch(`/api${path}`, {
+    method: "POST",
+    credentials: "include",
+    body: form,
+  });
+  const text = await response.text();
+  let body: unknown = null;
+  if (text) {
+    try {
+      body = JSON.parse(text);
+    } catch {
+      body = text;
+    }
+  }
+  if (!response.ok) {
+    if (response.status === 401) {
+      window.dispatchEvent(new CustomEvent("cambridge:unauthorized"));
+    }
+    const detail = (body as { detail?: unknown } | null)?.detail;
+    throw new ApiError(
+      typeof detail === "string" ? detail : `Request failed (${response.status})`,
+      response.status,
+      detail,
+    );
+  }
+  return body as T;
+}
+
 export const api = {
   health: () => request<Health>("/health"),
-
   // --- Profiles -----------------------------------------------------------
   profiles: (includeArchived = false) =>
     request<Profile[]>(`/profiles${query({ include_archived: includeArchived })}`),
@@ -190,6 +223,59 @@ export const api = {
 
   writingInsights: (level: string) =>
     request<WritingInsights>(`/writing/insights${query({ level })}`),
+
+  // --- Listening ----------------------------------------------------------
+  listeningTasks: (level: string) =>
+    request<ListeningTaskSummary[]>(`/listening/tasks${query({ level })}`),
+
+  listeningTask: (exerciseId: string) =>
+    request<ListeningTask>(`/listening/tasks/${exerciseId}`),
+
+  listeningTranscript: (exerciseId: string) =>
+    request<{ exercise_id: string; transcript: string }>(
+      `/listening/tasks/${exerciseId}/transcript`,
+    ),
+
+  // --- Speaking -----------------------------------------------------------
+  speakingTasks: (level: string) =>
+    request<SpeakingTask[]>(`/speaking/tasks${query({ level })}`),
+
+  submitSpeaking: (payload: {
+    task_id: string;
+    transcript: string;
+    duration_seconds: number;
+    transcript_source: string;
+    audio_consent: boolean;
+    audio?: Blob | null;
+  }) => {
+    const form = new FormData();
+    form.set("task_id", payload.task_id);
+    form.set("transcript", payload.transcript);
+    form.set("duration_seconds", String(payload.duration_seconds));
+    form.set("transcript_source", payload.transcript_source);
+    form.set("audio_consent", String(payload.audio_consent));
+    if (payload.audio) {
+      form.set("audio", payload.audio, "take.webm");
+    }
+    return upload<SpeakingSubmission>("/speaking/submissions", form);
+  },
+
+  speakingSubmissions: (level: string) =>
+    request<SpeakingSubmission[]>(`/speaking/submissions${query({ level })}`),
+
+  speakingSubmission: (submissionId: string) =>
+    request<SpeakingSubmission>(`/speaking/submissions/${submissionId}`),
+
+  deleteSpeakingSubmission: (submissionId: string) =>
+    request<null>(`/speaking/submissions/${submissionId}`, { method: "DELETE" }),
+
+  deleteSpeakingAudio: () =>
+    request<{ removed: number; evaluations_kept: boolean }>("/speaking/audio", {
+      method: "DELETE",
+    }),
+
+  speakingStats: (level: string) =>
+    request<SpeakingStats>(`/speaking/stats${query({ level })}`),
 
   levels: () => request<Level[]>("/levels"),
 

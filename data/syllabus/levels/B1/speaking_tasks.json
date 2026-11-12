@@ -1,0 +1,54 @@
+{
+  "level": "B1",
+  "version": "1.0",
+  "tasks": [
+    {
+      "id": "B1-SPEAK-INTERVIEW-01",
+      "part": 1,
+      "task_type": "INTERVIEW",
+      "title": "Your studies and free time",
+      "instructions": "Answer the questions. Extend each answer with a reason or a short example.",
+      "prompts": [
+        "Do you work or are you a student?",
+        "What do you enjoy most about it?",
+        "How do you usually spend your evenings?",
+        "Tell me about a trip you enjoyed."
+      ],
+      "preparation_seconds": 20,
+      "speaking_seconds": 120,
+      "min_words": 90,
+      "criteria": ["Grammar and Vocabulary", "Discourse Management", "Pronunciation", "Interactive Communication"],
+      "topics": ["WORK_AND_STUDY", "FREE_TIME_AND_HOBBIES", "PAST_TENSES"]
+    },
+    {
+      "id": "B1-SPEAK-LONGTURN-01",
+      "part": 2,
+      "task_type": "LONG_TURN",
+      "title": "Compare two ways of travelling",
+      "instructions": "Compare travelling by train with travelling by car. Say which you prefer and why.",
+      "prompts": ["Which is cheaper?", "Which is more comfortable?", "Which would you choose for a long journey?"],
+      "preparation_seconds": 60,
+      "speaking_seconds": 90,
+      "min_words": 70,
+      "criteria": ["Grammar and Vocabulary", "Discourse Management", "Pronunciation", "Interactive Communication"],
+      "topics": ["COMPARATIVES_AND_SUPERLATIVES", "TRAVEL_AND_HOLIDAYS", "CONJUNCTIONS_AND_LINKERS"]
+    },
+    {
+      "id": "B1-SPEAK-DISCUSSION-01",
+      "part": 4,
+      "task_type": "DISCUSSION",
+      "title": "Learning languages",
+      "instructions": "Discuss the questions about learning languages. Give opinions and reasons.",
+      "prompts": [
+        "Why do people learn English?",
+        "Is it better to study alone or in a class?",
+        "Should schools teach more languages?"
+      ],
+      "preparation_seconds": 30,
+      "speaking_seconds": 120,
+      "min_words": 100,
+      "criteria": ["Grammar and Vocabulary", "Discourse Management", "Pronunciation", "Interactive Communication"],
+      "topics": ["EXPRESSING_OPINIONS", "AGREEING_AND_DISAGREEING", "EDUCATION_AND_TRAINING"]
+    }
+  ]
+}

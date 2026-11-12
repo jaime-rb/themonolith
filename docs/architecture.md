@@ -163,9 +163,11 @@ sequenceDiagram
 | `errors` | Classified incorrect attempts |
 | `topic_progress` | Derived mastery, accuracy and confidence |
 | `review_schedule` | Due dates, interval, ease and lapses |
+| `writing_tasks` / `writing_submissions` / `writing_evaluations` | Writing prompts, immutable versions and criteria |
+| `speaking_tasks` / `speaking_submissions` / `speaking_evaluations` | Speaking prompts, transcripts and criteria |
 
-Writing, speaking, mock-exam and AI-evaluation tables are deferred to later
-phases. The migrations are in `backend/alembic/versions/`.
+Mock-exam and AI-evaluation tables are deferred to later phases. The
+migrations are in `backend/alembic/versions/`.
 
 ## Correction rules
 
@@ -175,7 +177,8 @@ phases. The migrations are in `backend/alembic/versions/`.
 | Open cloze | Normalised match against any accepted variant |
 | Word formation | Normalised match against any accepted variant |
 | Key word transformation | Normalised match against validated variants |
-| Writing / Speaking | Deferred; will use LLM evaluation with evidence |
+| Writing | Rule-based criteria; indicative band with quoted evidence |
+| Speaking | Rule-based criteria over the transcript; pronunciation not assessed |
 
 Normalisation ignores case, surrounding whitespace, typographic apostrophes
 and trailing punctuation. Internal punctuation is preserved (`it's` ≠ `its`).
@@ -187,8 +190,10 @@ and trailing punctuation. Internal punctuation is preserved (`it's` ≠ `its`).
 - The frontend talks to the backend through `/api`; Vite proxies it in
   development.
 - Attempts and generated exercises are stored locally in SQLite.
-- No audio is recorded in Sprint 1.
-- Data export and deletion are planned for Phase 6.
+- Speaking audio is written to `database/audio/speaking/` only when the learner
+  ticks the consent box, and can be deleted at any time. Audio bytes are never
+  returned in JSON.
+- Data export is planned for Phase 6.
 
 ## Profiles and request scoping
 
@@ -227,14 +232,49 @@ Guarantees:
   attempts.
 - The profile always comes from the cookie.
 
+## Listening and Speaking
+
+Listening does not add an engine. `catalog_loader` validates each
+`listening_tasks.json` entry with the same validator used for generated
+exercises, and `importer` stores it as `Exercise(id="curated-<task>")` with
+`skill = LISTENING`, plus `transcript`, `audio_ref`, `audio_mode`, `play_limit`
+and `voice_hint`. Consequences:
+
+- Correction, errors, mastery, statistics and adaptive plans work unchanged.
+- The transcript is withheld by `services/listening.py` until an attempt exists.
+- Audio is synthesised in the browser; `audio_ref` is reserved for licensed
+  recordings.
+
+Speaking has its own engine (`engines/speaking/evaluator.py`) and service
+(`services/speaking.py`):
+
+```mermaid
+sequenceDiagram
+    participant UI
+    participant API
+    participant Eval as SpeakingEvaluator
+    participant DB
+    UI->>API: POST /api/speaking/submissions (multipart)
+    API->>DB: store submission + optional audio
+    API->>Eval: transcript, duration, task, level
+    Eval-->>API: criteria + statistics
+    API->>DB: store evaluation
+    API-->>UI: bands, evidence, measured statistics
+```
+
+`Pronunciation` is always returned with `band = null` and `measured = false`,
+and the statistics endpoint averages only measured criteria. See
+`docs/listening-speaking.md`.
+
 ## Planned extensions from plan v1.1
 
-Implemented: local profiles without password (plan §21) and statistics
-(plan §20). Still open from that plan:
+Implemented: local profiles without password (plan §21), statistics
+(plan §20), writing (Phase 3) and listening/speaking (Phase 4). Still open from
+that plan:
 
 - `time_spent_ms` per item and real session duration.
 - `progress_snapshots` cache, only if ranges grow.
-- Writing/Speaking statistics once those phases exist.
+- Acoustic analysis of speaking, which is what a real pronunciation band needs.
 - CSV/JSON export of statistics.
 
 ## Extending the system

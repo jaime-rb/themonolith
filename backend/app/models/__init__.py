@@ -4,6 +4,7 @@ from app.models.base import Base, TimestampMixin, utcnow
 from app.models.catalog import ExamType, LearningObjective, Level, Topic, TopicRelation
 from app.models.exercise import AnswerKey, Exercise, ExerciseItem
 from app.models.learning import Attempt, ErrorRecord, ReviewSchedule, StudySession, TopicProgress
+from app.models.speaking import SpeakingEvaluation, SpeakingSubmission, SpeakingTask
 from app.models.user import User
 from app.models.writing import WritingEvaluation, WritingSubmission, WritingTask
 
@@ -28,4 +29,7 @@ __all__ = [
     "WritingTask",
     "WritingSubmission",
     "WritingEvaluation",
+    "SpeakingTask",
+    "SpeakingSubmission",
+    "SpeakingEvaluation",
 ]

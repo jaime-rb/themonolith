@@ -1,0 +1,53 @@
+{
+  "level": "B2",
+  "version": "1.0",
+  "tasks": [
+    {
+      "id": "B2-SPEAK-LONGTURN-01",
+      "part": 2,
+      "task_type": "LONG_TURN",
+      "title": "Public spaces in cities",
+      "instructions": "Compare the two situations: a busy city square and a quiet park. Say why public spaces matter and which you would prefer to live near.",
+      "prompts": [
+        "What are people doing in each place?",
+        "Why are public spaces important?",
+        "Which would you prefer to live near?"
+      ],
+      "preparation_seconds": 60,
+      "speaking_seconds": 90,
+      "min_words": 100,
+      "criteria": ["Grammatical Resource", "Lexical Resource", "Discourse Management", "Pronunciation", "Interactive Communication"],
+      "topics": ["CITIES_AND_TRANSPORT", "COMPARATIVES_AND_SUPERLATIVES", "EXPRESSING_OPINIONS"]
+    },
+    {
+      "id": "B2-SPEAK-COLLAB-01",
+      "part": 3,
+      "task_type": "COLLABORATIVE",
+      "title": "Choosing a school trip",
+      "instructions": "Discuss the options for a school trip and reach a decision. Consider cost, educational value and enjoyment.",
+      "prompts": ["A science museum", "An outdoor activity centre", "A theatre visit"],
+      "preparation_seconds": 30,
+      "speaking_seconds": 120,
+      "min_words": 110,
+      "criteria": ["Grammatical Resource", "Lexical Resource", "Discourse Management", "Pronunciation", "Interactive Communication"],
+      "topics": ["MAKING_SUGGESTIONS", "EDUCATION_AND_TRAINING", "AGREEING_AND_DISAGREEING"]
+    },
+    {
+      "id": "B2-SPEAK-DISCUSSION-01",
+      "part": 4,
+      "task_type": "DISCUSSION",
+      "title": "Technology and daily life",
+      "instructions": "Discuss the questions. Develop your answers and respond to a different point of view.",
+      "prompts": [
+        "How has technology changed the way people work?",
+        "Are we too dependent on our phones?",
+        "Should schools limit screen time?"
+      ],
+      "preparation_seconds": 30,
+      "speaking_seconds": 150,
+      "min_words": 130,
+      "criteria": ["Grammatical Resource", "Lexical Resource", "Discourse Management", "Pronunciation", "Interactive Communication"],
+      "topics": ["MEDIA_AND_TECHNOLOGY_B2", "EXPRESSING_OPINIONS", "HEDGING_AND_BOOSTING"]
+    }
+  ]
+}

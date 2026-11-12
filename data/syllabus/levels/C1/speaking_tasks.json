@@ -1,0 +1,53 @@
+{
+  "level": "C1",
+  "version": "1.0",
+  "tasks": [
+    {
+      "id": "C1-SPEAK-LONGTURN-01",
+      "part": 2,
+      "task_type": "LONG_TURN",
+      "title": "Work and identity",
+      "instructions": "Compare the two photographs in your mind: a crowded office and a person working alone at home. Answer the question: is work changing for the better?",
+      "prompts": [
+        "What are the advantages of each way of working?",
+        "What might be lost when people work alone?",
+        "Is work changing for the better?"
+      ],
+      "preparation_seconds": 60,
+      "speaking_seconds": 120,
+      "min_words": 150,
+      "criteria": ["Grammatical Resource", "Lexical Resource", "Discourse Management", "Pronunciation", "Interactive Communication"],
+      "topics": ["WORK_AND_CAREERS_B2", "HEDGING_AND_BOOSTING", "EXPRESSING_OPINIONS"]
+    },
+    {
+      "id": "C1-SPEAK-COLLAB-01",
+      "part": 3,
+      "task_type": "COLLABORATIVE",
+      "title": "Funding priorities for a town",
+      "instructions": "Discuss the options for spending a limited budget and reach a decision. Consider long-term value and who benefits.",
+      "prompts": ["A new sports centre", "Better public transport", "A cultural centre", "Greener public spaces"],
+      "preparation_seconds": 30,
+      "speaking_seconds": 150,
+      "min_words": 170,
+      "criteria": ["Grammatical Resource", "Lexical Resource", "Discourse Management", "Pronunciation", "Interactive Communication"],
+      "topics": ["POLITICS_AND_GOVERNANCE_C2", "AGREEING_AND_DISAGREEING", "NOMINALISATION"]
+    },
+    {
+      "id": "C1-SPEAK-DISCUSSION-01",
+      "part": 4,
+      "task_type": "DISCUSSION",
+      "title": "The value of expertise",
+      "instructions": "Discuss the questions in depth. Take a position and support it, acknowledging counter-arguments.",
+      "prompts": [
+        "Do people trust experts less than they used to?",
+        "Should experts have a larger role in public decisions?",
+        "How should disagreement between experts be presented to the public?"
+      ],
+      "preparation_seconds": 30,
+      "speaking_seconds": 180,
+      "min_words": 200,
+      "criteria": ["Grammatical Resource", "Lexical Resource", "Discourse Management", "Pronunciation", "Interactive Communication"],
+      "topics": ["SCIENCE_AND_RESEARCH", "ACADEMIC_DISCOURSE_C2", "HEDGING_AND_BOOSTING"]
+    }
+  ]
+}

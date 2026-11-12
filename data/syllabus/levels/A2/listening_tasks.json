@@ -1,0 +1,89 @@
+{
+  "level": "A2",
+  "version": "1.0",
+  "tasks": [
+    {
+      "id": "A2-LISTEN-SHOP-01",
+      "part": 1,
+      "title": "At the clothes shop",
+      "instructions": "Listen to the conversation and choose the correct answer.",
+      "exercise_type": "MULTIPLE_CHOICE",
+      "difficulty": 1,
+      "topics": ["CLOTHES_AND_SHOPPING_A2", "FOOD_AND_DRINK"],
+      "audio": {"mode": "SYNTHESISED", "ref": null, "voice_hint": "en-GB"},
+      "play_limit": 2,
+      "transcript": "Assistant: Good morning. Can I help you? Customer: Yes, please. I'm looking for a jacket. Assistant: What size are you? Customer: Medium, I think. Assistant: We have this blue one for twenty-five pounds, or the green one for thirty. Customer: The blue one is nice. Can I try it on? Assistant: Of course. The changing room is over there. Customer: Thank you. Assistant: How was it? Customer: It's a little small. Do you have a large? Assistant: Yes, here you are. Customer: Perfect. I'll take it.",
+      "items": [
+        {
+          "prompt": "What does the customer want to buy?",
+          "options": ["A jacket", "A shirt", "A pair of shoes", "A hat"],
+          "answer": "A jacket",
+          "explanation": "The customer says: I'm looking for a jacket."
+        },
+        {
+          "prompt": "Which colour does the customer prefer?",
+          "options": ["Blue", "Green", "Black", "Red"],
+          "answer": "Blue",
+          "explanation": "The customer says the blue one is nice and asks to try it on."
+        },
+        {
+          "prompt": "How much is the green jacket?",
+          "options": ["Twenty pounds", "Twenty-five pounds", "Thirty pounds", "Thirty-five pounds"],
+          "answer": "Thirty pounds",
+          "explanation": "The assistant says the green one costs thirty pounds."
+        },
+        {
+          "prompt": "What is the problem with the first jacket?",
+          "options": ["It is too small", "It is too big", "It is the wrong colour", "It is too expensive"],
+          "answer": "It is too small",
+          "explanation": "The customer says: It's a little small. Do you have a large?"
+        },
+        {
+          "prompt": "What does the customer do at the end?",
+          "options": ["Buys the jacket", "Leaves the shop", "Asks for a refund", "Orders online"],
+          "answer": "Buys the jacket",
+          "explanation": "The customer says: Perfect. I'll take it."
+        }
+      ]
+    },
+    {
+      "id": "A2-LISTEN-TRAIN-01",
+      "part": 2,
+      "title": "A train announcement",
+      "instructions": "Listen to the announcement and complete the gaps with one or two words.",
+      "exercise_type": "OPEN_CLOZE",
+      "difficulty": 1,
+      "topics": ["TRAVEL_AND_HOLIDAYS", "DAILY_ROUTINE"],
+      "audio": {"mode": "SYNTHESISED", "ref": null, "voice_hint": "en-GB"},
+      "play_limit": 2,
+      "transcript": "Good morning, passengers. The train to Bristol will leave from platform four at ten fifteen. It will stop at Reading and Bath. There is a small delay of five minutes because of engineering work. Passengers travelling to Bristol can buy tickets from the machine near the entrance or from the ticket office. Please keep your luggage with you at all times. The cafe on the train is in coach B. We apologise for the delay and thank you for travelling with us.",
+      "items": [
+        {
+          "prompt": "The train goes to ___.",
+          "answers": ["Bristol"],
+          "explanation": "The announcement says: The train to Bristol."
+        },
+        {
+          "prompt": "It leaves from platform ___.",
+          "answers": ["four", "4"],
+          "explanation": "The announcement states platform four."
+        },
+        {
+          "prompt": "The train leaves at ___.",
+          "answers": ["ten fifteen", "10.15", "10:15", "ten past ten"],
+          "explanation": "The departure time is ten fifteen."
+        },
+        {
+          "prompt": "The delay is ___ minutes.",
+          "answers": ["five", "5"],
+          "explanation": "There is a delay of five minutes because of engineering work."
+        },
+        {
+          "prompt": "The cafe is in coach ___.",
+          "answers": ["B"],
+          "explanation": "The announcement says the cafe is in coach B."
+        }
+      ]
+    }
+  ]
+}

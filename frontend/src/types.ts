@@ -353,6 +353,122 @@ export interface WritingInsights {
   disclaimer: string;
 }
 
+export interface ListeningTaskSummary {
+  id: string;
+  level: string;
+  part: number;
+  title: string;
+  instructions: string;
+  exercise_type: string;
+  item_count: number;
+  difficulty: number;
+  audio_mode: string;
+  audio_ref: string | null;
+  voice_hint: string | null;
+  play_limit: number;
+  attempted: boolean;
+}
+
+export interface ListeningItem {
+  id: string;
+  position: number;
+  item_type: string;
+  prompt: string;
+  options: string[];
+  max_score: number;
+}
+
+export interface ListeningTask extends ListeningTaskSummary {
+  topics: string[];
+  items: ListeningItem[];
+  transcript: string | null;
+  script: string | null;
+}
+
+export interface SpeakingTask {
+  id: string;
+  level: string;
+  part: number;
+  task_type: string;
+  title: string;
+  instructions: string;
+  prompts: string[];
+  preparation_seconds: number;
+  speaking_seconds: number;
+  min_words: number;
+  criteria: string[];
+  topics: string[];
+}
+
+export interface SpeakingCriterion {
+  criterion: string;
+  band: number | null;
+  label: string;
+  comment: string;
+  evidence: string[];
+  measured: boolean;
+}
+
+export interface SpeakingSubmission {
+  id: string;
+  task_id: string;
+  task_title: string;
+  level: string;
+  part: number;
+  task_type: string;
+  transcript: string;
+  transcript_source: string;
+  word_count: number;
+  duration_seconds: number;
+  has_audio: boolean;
+  audio_bytes: number | null;
+  created_at: string | null;
+  evaluation: {
+    criteria: SpeakingCriterion[];
+    overall: {
+      band: number;
+      label: string;
+      summary: string;
+      weakest: string | null;
+      improvements: string[];
+      confidence: string;
+      disclaimer: string;
+    };
+    statistics: {
+      words: number;
+      duration_seconds: number;
+      words_per_minute: number;
+      sentences: number;
+      average_sentence_words: number;
+      lexical_diversity: number;
+      fillers: Record<string, number>;
+      filler_total: number;
+      filler_ratio: number;
+      repeated_words: string[];
+      discourse_markers: string[];
+      complexity_markers: string[];
+      tenses: string[];
+      min_words: number;
+      expected_seconds: number;
+    };
+    provider: string;
+    model: string;
+    criteria_version: string;
+  } | null;
+}
+
+export interface SpeakingStats {
+  level: string;
+  submissions: number;
+  recorded: number;
+  first_band?: number;
+  latest_band?: number;
+  delta?: number;
+  trend: string;
+  average_wpm: number;
+  criteria: Array<{ criterion: string; average_band: number; samples: number }>;
+}
+
 export interface Health {
   status: string;
   app: string;

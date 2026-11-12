@@ -23,15 +23,23 @@ data/syllabus/
     ├── B1/vocabulary.json
     ├── B1/exam_structure.json
     ├── B1/learning_objectives.json
+    ├── B1/writing_tasks.json
+    ├── B1/listening_tasks.json
+    ├── B1/speaking_tasks.json
     └── ...
 ```
 
 - `shared/*.json` uses `{ "version": "1.0", "concepts": [...] }`.
-- Level files use `{ "level": "B1", "version": "1.0", "topics": [...] }`.
+- Level files use `{ "level": "B1", "version": "1.0", "topics": [...] }`,
+  except the three task files, which use `{ "level": "B1", "tasks": [...] }`.
 - `exam_structure.json` and `learning_objectives.json` are level-specific and
   ignored by the topic loader.
-- Sprint 1 contains pilot content for B1 and C1. A2, B2 and C2 have empty
-  `grammar.json` placeholders so the same loader works for them.
+- `writing_tasks.json`, `listening_tasks.json` and `speaking_tasks.json` are
+  loaded after every level, so a task can reference topics from any level.
+  Listening tasks are validated as exercises and imported with
+  `skill = LISTENING`; see `docs/listening-speaking.md`.
+- Sprint 1 contains pilot content for B1 and C1. All five levels now have
+  catalogue content; A2, B2 and C2 were completed in Phase 2.
 
 ## Shared concepts and level overlays
 

@@ -47,6 +47,8 @@ class Catalog:
     exam_structures: dict[str, dict[str, Any]] = field(default_factory=dict)
     objectives: dict[str, dict[str, Any]] = field(default_factory=dict)
     writing_tasks: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
+    listening_tasks: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
+    speaking_tasks: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
     issues: list[CatalogIssue] = field(default_factory=list)
 
     @property
@@ -214,7 +216,13 @@ def _load_shared(catalog: Catalog, shared_dir: Path) -> None:
 
 def _load_level_topics(catalog: Catalog, level_dir: Path, level: str) -> None:
     for path in sorted(level_dir.glob("*.json")):
-        if path.name in {"exam_structure.json", "learning_objectives.json", "writing_tasks.json"}:
+        if path.name in {
+            "exam_structure.json",
+            "learning_objectives.json",
+            "writing_tasks.json",
+            "listening_tasks.json",
+            "speaking_tasks.json",
+        }:
             continue
         payload = _read_json(path)
         topics = payload.get("topics")
@@ -330,8 +338,7 @@ def _load_objectives(catalog: Catalog, path: Path, level: str) -> None:
     catalog.objectives[level] = payload
 
 
-WRITING_TASK_TYPES = (
-    "EMAIL",
+WRITING_TASK_TYPES = (    "EMAIL",
     "STORY",
     "ARTICLE",
     "ESSAY",
@@ -433,6 +440,194 @@ def _load_writing_tasks(catalog: Catalog, path: Path, level: str) -> None:
     catalog.writing_tasks[level] = accepted
 
 
+def _load_listening_tasks(catalog: Catalog, path: Path, level: str) -> None:
+    """Validate listening tasks and normalise them into exercise payloads.
+
+    A listening task *is* an exercise: it reuses items, answer keys and the
+    deterministic corrector. The transcript is stored with the exercise and is
+    never returned before the attempt is submitted.
+    """
+
+    from app.engines.exercise.validator import validate_exercise
+
+    payload = _read_json(path)
+    if payload.get("level") != level:
+        _issue(catalog, "error", "level_mismatch", f"{path}: level does not match folder", path)
+        return
+    tasks = payload.get("tasks")
+    if not isinstance(tasks, list):
+        _issue(catalog, "error", "invalid_listening_tasks", f"{path}: tasks must be a list", path)
+        return
+
+    accepted: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    known_topics = set(catalog.concepts)
+
+    for raw in tasks:
+        if not isinstance(raw, dict):
+            _issue(catalog, "warning", "invalid_listening_task", f"{path}: task skipped", path)
+            continue
+        task_id = str(raw.get("id", ""))
+        if not task_id or task_id in seen:
+            _issue(
+                catalog,
+                "error",
+                "invalid_listening_task_id",
+                f"{path}: missing or duplicate task id '{task_id}'",
+                path,
+            )
+            continue
+        transcript = str(raw.get("transcript", "")).strip()
+        if not transcript:
+            _issue(
+                catalog,
+                "error",
+                "missing_transcript",
+                f"{task_id}: a listening task needs a transcript",
+                path,
+            )
+            continue
+
+        exercise_payload = {
+            "title": raw.get("title", task_id),
+            "level": level,
+            "skill": "LISTENING",
+            "exercise_type": raw.get("exercise_type", "MULTIPLE_CHOICE"),
+            "part": raw.get("part"),
+            "difficulty": raw.get("difficulty", 2),
+            "instructions": raw.get("instructions", ""),
+            "context": raw.get("context"),
+            "topics": raw.get("topics", []),
+            "items": raw.get("items", []),
+        }
+        result = validate_exercise(
+            exercise_payload,
+            expected_level=level,
+            known_topic_ids=known_topics,
+        )
+        for problem in result.errors:
+            _issue(
+                catalog,
+                "error",
+                problem.code,
+                f"{task_id}: {problem.message}",
+                path,
+            )
+        if not result.valid:
+            continue
+
+        audio = raw.get("audio") or {}
+        accepted.append(
+            {
+                "id": task_id,
+                "level_code": level,
+                "part": int(raw.get("part", 1)),
+                "title": str(raw.get("title", task_id)),
+                "instructions": str(raw.get("instructions", "")),
+                "exercise_type": str(raw.get("exercise_type", "MULTIPLE_CHOICE")),
+                "difficulty": int(raw.get("difficulty", 2)),
+                "topics": _as_string_list(raw.get("topics")),
+                "transcript": transcript,
+                "audio_ref": audio.get("ref"),
+                "audio_mode": str(audio.get("mode", "SYNTHESISED")).upper(),
+                "voice_hint": audio.get("voice_hint"),
+                "play_limit": int(raw.get("play_limit", 2)),
+                "items": list(raw.get("items", [])),
+                "version": str(payload.get("version", "1.0")),
+            }
+        )
+        seen.add(task_id)
+
+    catalog.listening_tasks[level] = accepted
+
+
+SPEAKING_TASK_TYPES = (
+    "INTERVIEW",
+    "LONG_TURN",
+    "COLLABORATIVE",
+    "DISCUSSION",
+)
+
+
+def _load_speaking_tasks(catalog: Catalog, path: Path, level: str) -> None:
+    payload = _read_json(path)
+    if payload.get("level") != level:
+        _issue(catalog, "error", "level_mismatch", f"{path}: level does not match folder", path)
+        return
+    tasks = payload.get("tasks")
+    if not isinstance(tasks, list):
+        _issue(catalog, "error", "invalid_speaking_tasks", f"{path}: tasks must be a list", path)
+        return
+
+    accepted: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for raw in tasks:
+        if not isinstance(raw, dict):
+            _issue(catalog, "warning", "invalid_speaking_task", f"{path}: task skipped", path)
+            continue
+        task_id = str(raw.get("id", ""))
+        if not task_id or task_id in seen:
+            _issue(
+                catalog,
+                "error",
+                "invalid_speaking_task_id",
+                f"{path}: missing or duplicate task id '{task_id}'",
+                path,
+            )
+            continue
+        task_type = str(raw.get("task_type", "")).upper()
+        if task_type not in SPEAKING_TASK_TYPES:
+            _issue(
+                catalog,
+                "error",
+                "invalid_speaking_type",
+                f"{task_id}: unknown task type '{task_type}'",
+                path,
+            )
+            continue
+        prompts = _as_string_list(raw.get("prompts"))
+        if not prompts:
+            _issue(catalog, "error", "missing_prompts", f"{task_id}: prompts required", path)
+            continue
+        preparation = int(raw.get("preparation_seconds", 0))
+        speaking = int(raw.get("speaking_seconds", 0))
+        if preparation < 0 or speaking <= 0:
+            _issue(catalog, "error", "invalid_timing", f"{task_id}: invalid timings", path)
+            continue
+        if not str(raw.get("instructions", "")).strip():
+            _issue(catalog, "error", "missing_instructions", f"{task_id}: instructions required", path)
+            continue
+        for topic_id in _as_string_list(raw.get("topics")):
+            if topic_id not in catalog.concepts:
+                _issue(
+                    catalog,
+                    "warning",
+                    "missing_speaking_topic",
+                    f"{task_id}: topic '{topic_id}' not in catalogue",
+                    path,
+                )
+        seen.add(task_id)
+        accepted.append(
+            {
+                "id": task_id,
+                "level_code": level,
+                "part": int(raw.get("part", 1)),
+                "task_type": task_type,
+                "title": str(raw.get("title", task_id)),
+                "instructions": str(raw.get("instructions", "")),
+                "prompts": prompts,
+                "preparation_seconds": preparation,
+                "speaking_seconds": speaking,
+                "min_words": int(raw.get("min_words", 0)),
+                "criteria": _as_string_list(raw.get("criteria")),
+                "topics": _as_string_list(raw.get("topics")),
+                "version": str(payload.get("version", "1.0")),
+            }
+        )
+
+    catalog.speaking_tasks[level] = accepted
+
+
 def load_catalog(syllabus_dir: Path) -> Catalog:
     """Parse every shared and level JSON file into a validated catalogue."""
 
@@ -461,6 +656,17 @@ def load_catalog(syllabus_dir: Path) -> Catalog:
         writing_path = syllabus_dir / "levels" / level / "writing_tasks.json"
         if writing_path.exists():
             _load_writing_tasks(catalog, writing_path, level)
+
+    for level in LEVEL_CODES:
+        level_dir = syllabus_dir / "levels" / level
+        if not level_dir.exists():
+            continue
+        listening_path = level_dir / "listening_tasks.json"
+        if listening_path.exists():
+            _load_listening_tasks(catalog, listening_path, level)
+        speaking_path = level_dir / "speaking_tasks.json"
+        if speaking_path.exists():
+            _load_speaking_tasks(catalog, speaking_path, level)
 
     _resolve_relations(catalog)
     return catalog

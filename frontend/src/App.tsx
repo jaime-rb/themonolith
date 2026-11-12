@@ -7,10 +7,12 @@ import { DashboardPage } from "./features/dashboard/DashboardPage";
 import { ErrorBankPage } from "./features/errors/ErrorBankPage";
 import { PracticePage } from "./features/exercises/PracticePage";
 import { HistoryPage } from "./features/history/HistoryPage";
+import { ListeningPage } from "./features/listening/ListeningPage";
 import { ProfilePickerPage } from "./features/profiles/ProfilePickerPage";
 import { ProgressPage } from "./features/progress/ProgressPage";
 import { AdaptiveSessionPage } from "./features/sessions/AdaptiveSessionPage";
 import { SettingsPage } from "./features/settings/SettingsPage";
+import { SpeakingPage } from "./features/speaking/SpeakingPage";
 import { TopicDetailPage } from "./features/topics/TopicDetailPage";
 import { TopicsPage } from "./features/topics/TopicsPage";
 import { WritingPage } from "./features/writing/WritingPage";
@@ -43,27 +45,9 @@ export default function App() {
           <Route path="history" element={<HistoryPage />} />
           <Route path="statistics" element={<StatisticsPage />} />
           <Route path="writing" element={<WritingPage />} />
+          <Route path="listening" element={<ListeningPage />} />
+          <Route path="speaking" element={<SpeakingPage />} />
           <Route path="profiles" element={<ProfilePickerPage manage />} />
-        <Route
-          path="listening"
-          element={
-            <ComingSoonPage
-              title="Listening"
-              phase="Phase 4"
-              description="Audio playback with exam-style controls, transcript reveal and distractor analysis."
-            />
-          }
-        />
-        <Route
-          path="speaking"
-          element={
-            <ComingSoonPage
-              title="Speaking"
-              phase="Phase 4"
-              description="Recording, transcription and indicative assessment of fluency, pronunciation and language."
-            />
-          }
-        />
         <Route
           path="mock-exams"
           element={

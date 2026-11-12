@@ -1,0 +1,104 @@
+{
+  "level": "B1",
+  "version": "1.0",
+  "tasks": [
+    {
+      "id": "B1-LISTEN-HOTEL-01",
+      "part": 2,
+      "title": "Booking a hotel",
+      "instructions": "Listen to the conversation and choose the correct answer.",
+      "exercise_type": "MULTIPLE_CHOICE",
+      "difficulty": 2,
+      "topics": ["TRAVEL_AND_HOLIDAYS", "MAKING_SUGGESTIONS"],
+      "audio": {"mode": "SYNTHESISED", "ref": null, "voice_hint": "en-GB"},
+      "play_limit": 2,
+      "transcript": "Receptionist: Good afternoon, Riverside Hotel. How can I help? Caller: Hello. I'd like to book a room for two nights, next Friday and Saturday. Receptionist: Certainly. Would you prefer a single or a double room? Caller: A double, please, with a view of the river if possible. Receptionist: We have a double room on the third floor. It's ninety pounds a night, including breakfast. Caller: That's a bit more than I expected. Is there anything cheaper? Receptionist: There's a room at the back for seventy-five, but it doesn't have a river view. Caller: I'll take the cheaper one. Does the price include parking? Receptionist: No, parking is eight pounds a day. But the hotel is only ten minutes from the station on foot. Caller: That's fine. I'll arrive by train. Could you send me a confirmation by email? Receptionist: Of course. What's your email address?",
+      "items": [
+        {
+          "prompt": "How many nights does the caller want?",
+          "options": ["One", "Two", "Three", "Four"],
+          "answer": "Two",
+          "explanation": "The caller asks for two nights, Friday and Saturday."
+        },
+        {
+          "prompt": "Why does the caller choose the cheaper room?",
+          "options": [
+            "It has a better view",
+            "The first room was too expensive",
+            "It includes breakfast",
+            "It is closer to the station"
+          ],
+          "answer": "The first room was too expensive",
+          "explanation": "The caller says it is more than expected and asks for something cheaper."
+        },
+        {
+          "prompt": "What is included in the price of the room?",
+          "options": ["Breakfast", "Parking", "A river view", "An evening meal"],
+          "answer": "Breakfast",
+          "explanation": "The receptionist says the room is ninety pounds a night, including breakfast. Parking costs eight pounds a day and the cheaper room has no river view."
+        },
+        {
+          "prompt": "How will the caller travel to the hotel?",
+          "options": ["By car", "By train", "By bus", "On foot"],
+          "answer": "By train",
+          "explanation": "The caller says: I'll arrive by train."
+        },
+        {
+          "prompt": "What does the caller ask the receptionist to do?",
+          "options": [
+            "Send a confirmation email",
+            "Book a taxi",
+            "Change the dates",
+            "Reserve a table for dinner"
+          ],
+          "answer": "Send a confirmation email",
+          "explanation": "The caller asks: Could you send me a confirmation by email?"
+        }
+      ]
+    },
+    {
+      "id": "B1-LISTEN-NOTES-01",
+      "part": 3,
+      "title": "A talk about a school trip",
+      "instructions": "Listen to the talk and complete the notes with one or two words.",
+      "exercise_type": "OPEN_CLOZE",
+      "difficulty": 2,
+      "topics": ["WORK_AND_STUDY", "EDUCATION_AND_TRAINING"],
+      "audio": {"mode": "SYNTHESISED", "ref": null, "voice_hint": "en-GB"},
+      "play_limit": 2,
+      "transcript": "Right, everyone, listen carefully because this is important. Next month's trip to the science museum will be on Tuesday the twelfth, not Thursday as I said before. We're leaving from the school car park at half past eight, so please be there by twenty past eight. The coach will take about an hour and a half. Bring a packed lunch, because the museum cafe is closed for repairs. You'll need a notebook and a pencil for the workshop. The workshop starts at eleven and lasts two hours. Phones must stay in your bags during the workshop. We'll be back at school at about four o'clock. If your parents are collecting you, tell them to come to the main entrance, not the car park.",
+      "items": [
+        {
+          "prompt": "Day of the trip: Tuesday the ___.",
+          "answers": ["twelfth", "12th", "12"],
+          "explanation": "The talk says the trip is on Tuesday the twelfth."
+        },
+        {
+          "prompt": "Meet at the school ___ at 8.20.",
+          "answers": ["car park"],
+          "explanation": "They leave from the school car park, so that is where everyone meets."
+        },
+        {
+          "prompt": "Journey time: about ___ and a half.",
+          "answers": ["an hour", "one hour", "1 hour"],
+          "explanation": "The coach takes about an hour and a half."
+        },
+        {
+          "prompt": "Bring a ___ lunch.",
+          "answers": ["packed"],
+          "explanation": "Students should bring a packed lunch because the cafe is closed."
+        },
+        {
+          "prompt": "Workshop starts at ___.",
+          "answers": ["eleven", "11", "11.00", "11:00"],
+          "explanation": "The workshop starts at eleven and lasts two hours."
+        },
+        {
+          "prompt": "Parents should collect students from the ___.",
+          "answers": ["main entrance"],
+          "explanation": "Parents are told to come to the main entrance, not the car park."
+        }
+      ]
+    }
+  ]
+}

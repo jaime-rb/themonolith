@@ -26,7 +26,7 @@ Verified manually and with automated tests:
 
 ```bash
 cd backend && ../.venv/bin/pytest -q
-# 83 passed across sprint 1 and phases 1.5, 2 and 3
+# 106 passed across sprint 1 and phases 1.5, 2, 3 and 4
 ```
 
 The test `test_full_practice_cycle` generates a B1 exercise, submits wrong
@@ -55,13 +55,23 @@ asserts that mastery increases.
   (`docs/statistics.md`).
 - Migration `5028c9e177d4` adds the profile fields and the statistics index.
 
+## Follow-up delivered in phases 2–4
+
+- Full A2–C2 catalogue, 50 persisted objectives, exam goal and adaptive
+  sessions (`docs/adaptive-sessions.md`).
+- Writing tasks with rule-based criteria feedback and version comparison
+  (`docs/writing.md`).
+- Listening tasks with browser-synthesised audio and a hidden transcript, and
+  speaking with transcript-based criteria where pronunciation is reported as
+  not assessed (`docs/listening-speaking.md`).
+
 ## Deliberately out of scope
 
-- Writing, Listening, Speaking and mock exams (screens marked with their
-  future phase).
+- Mock exams (screen marked with its future phase).
 - Reading parts that require long passages and matching/gapped-text support in
   the generator.
-- Authentication, multi-user accounts, PostgreSQL, file storage.
+- Authentication, multi-user accounts, PostgreSQL.
 - Real LLM provider adapters (interface and prompt are ready).
+- Acoustic analysis of speech, real exam audio and playback of stored audio.
 - PDF import.
 - Exam-day scoring conversion and official grade prediction.

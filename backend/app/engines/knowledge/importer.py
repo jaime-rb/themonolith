@@ -16,9 +16,13 @@ from sqlalchemy.orm import Session
 from app.constants import LEVEL_META, LOCAL_USERNAME
 from app.engines.knowledge.catalog_loader import CatalogError, load_catalog
 from app.models import (
+    AnswerKey,
     ExamType,
+    Exercise,
+    ExerciseItem,
     LearningObjective,
     Level,
+    SpeakingTask,
     Topic,
     TopicRelation,
     User,
@@ -35,6 +39,8 @@ class ImportReport:
     exam_types: int = 0
     objectives: int = 0
     writing_tasks: int = 0
+    listening_tasks: int = 0
+    speaking_tasks: int = 0
     warnings: list[dict[str, str]] = field(default_factory=list)
     errors: list[dict[str, str]] = field(default_factory=list)
 
@@ -47,6 +53,8 @@ class ImportReport:
             "exam_types": self.exam_types,
             "objectives": self.objectives,
             "writing_tasks": self.writing_tasks,
+            "listening_tasks": self.listening_tasks,
+            "speaking_tasks": self.speaking_tasks,
             "warnings": self.warnings,
             "errors": self.errors,
         }
@@ -151,6 +159,8 @@ def import_catalog(db: Session, syllabus_dir: Path) -> ImportReport:
 
     report.objectives = _import_objectives(db, catalog)
     report.writing_tasks = _import_writing_tasks(db, catalog)
+    report.listening_tasks = _import_listening_tasks(db, catalog)
+    report.speaking_tasks = _import_speaking_tasks(db, catalog)
 
     seed_local_user(db)
     db.commit()
@@ -218,5 +228,113 @@ def _import_writing_tasks(db: Session, catalog) -> int:
     for task_id, task in existing.items():
         if task_id not in incoming and task.active:
             task.active = False
+
+    return len(incoming)
+
+
+def _import_speaking_tasks(db: Session, catalog) -> int:
+    """Upsert speaking tasks and deactivate the ones removed from the files."""
+
+    existing = {task.id: task for task in db.scalars(select(SpeakingTask)).all()}
+    incoming: set[str] = set()
+
+    for level, tasks in catalog.speaking_tasks.items():
+        for raw in tasks:
+            task_id = raw["id"]
+            task = existing.get(task_id)
+            if task is None:
+                task = SpeakingTask(id=task_id)
+                db.add(task)
+            task.level_code = level
+            task.part = int(raw.get("part", 1))
+            task.task_type = str(raw["task_type"])
+            task.title = str(raw.get("title", task_id))
+            task.instructions = str(raw.get("instructions", ""))
+            task.prompts = list(raw.get("prompts", []))
+            task.preparation_seconds = int(raw.get("preparation_seconds", 30))
+            task.speaking_seconds = int(raw.get("speaking_seconds", 60))
+            task.min_words = int(raw.get("min_words", 0))
+            task.criteria = list(raw.get("criteria", []))
+            task.topic_ids = list(raw.get("topics", []))
+            task.version = str(raw.get("version", "1.0"))
+            task.active = True
+            incoming.add(task_id)
+
+    for task_id, task in existing.items():
+        if task_id not in incoming and task.active:
+            task.active = False
+
+    return len(incoming)
+
+
+def _import_listening_tasks(db: Session, catalog) -> int:
+    """Import listening tasks as curated exercises with skill=LISTENING.
+
+    The id is stable and prefixed so a curated listening exercise can never
+    collide with a generated one. Items and answer keys are rebuilt on each
+    import, which keeps the deterministic corrector as the only source of truth.
+    """
+
+    incoming: set[str] = set()
+    for level, tasks in catalog.listening_tasks.items():
+        exam = db.scalar(select(ExamType).where(ExamType.level_code == level))
+        for raw in tasks:
+            exercise_id = f"curated-{raw['id']}".lower()
+            exercise = db.get(Exercise, exercise_id)
+            if exercise is None:
+                # level_code is NOT NULL, so build the row completely before
+                # the first flush.
+                exercise = Exercise(id=exercise_id, level_code=level, title=str(raw.get("title", raw["id"])))
+                db.add(exercise)
+            exercise.level_code = level
+            exercise.skill = "LISTENING"
+            exercise.exam_type_id = exam.id if exam else None
+            exercise.part = int(raw.get("part", 1))
+            exercise.exercise_type = str(raw["exercise_type"])
+            exercise.title = str(raw.get("title", raw["id"]))
+            exercise.instructions = str(raw.get("instructions", ""))
+            exercise.context = None
+            exercise.difficulty = int(raw.get("difficulty", 2))
+            exercise.topic_ids = list(raw.get("topics", []))
+            exercise.objective_ids = []
+            exercise.transcript = str(raw["transcript"])
+            exercise.audio_ref = raw.get("audio_ref")
+            exercise.audio_mode = str(raw.get("audio_mode", "SYNTHESISED"))
+            exercise.voice_hint = raw.get("voice_hint")
+            exercise.play_limit = int(raw.get("play_limit", 2))
+            exercise.status = "VALIDATED"
+            exercise.source = "CURATED"
+            exercise.provider = "curated-listening"
+            exercise.model = "authored-v1"
+            exercise.generation_meta = {"authored": True}
+            exercise.validation = {"valid": True, "validator_version": "v1"}
+
+            for item in list(exercise.items):
+                db.delete(item)
+            db.flush()
+
+            for position, raw_item in enumerate(raw.get("items", []), start=1):
+                options = [str(option) for option in raw_item.get("options", [])]
+                answers = raw_item.get("answers") or [raw_item.get("answer", "")]
+                item = ExerciseItem(
+                    id=f"{exercise_id}-{position}",
+                    exercise_id=exercise.id,
+                    position=position,
+                    item_type=str(raw["exercise_type"]),
+                    prompt=str(raw_item.get("prompt", "")),
+                    options=options,
+                    max_score=1.0,
+                    metadata_json={},
+                )
+                item.answer_key = AnswerKey(
+                    accepted_answers=[str(answer) for answer in answers if str(answer).strip()],
+                    explanation=str(raw_item.get("explanation", "")),
+                    rule="NORMALIZED",
+                    score=1.0,
+                    criteria_version="v1",
+                )
+                db.add(item)
+
+            incoming.add(exercise_id)
 
     return len(incoming)

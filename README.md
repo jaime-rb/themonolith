@@ -15,12 +15,13 @@ provider interface.
 
 ## Status
 
-- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 83 tests passing.
+- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 106 tests passing.
 - **Frontend:** React + TypeScript + Vite. Production build passing.
 - **Levels:** A2, B1, B2, C1 and C2 with catalogue, exam structure and
   objectives.
 - **Content:** 87 catalogue topics, 58 prerequisite relations, 50 learning
-  objectives, 21 curated exercises, exam structures for all five levels.
+  objectives, 21 curated exercises, 15 writing tasks, 10 listening tasks and 14
+  speaking tasks, plus exam structures for all five levels.
 - **Profiles:** several local learners on one device, no password, strict data
   isolation.
 - **Statistics:** general and per exercise type, evolution and comparison with
@@ -29,9 +30,13 @@ provider interface.
   content, with independent practice level and exam goal.
 - **Writing:** 15 exam-style tasks, editor with word limits, rule-based feedback
   per criterion with quoted evidence, version comparison and recurring patterns.
+- **Listening:** exam-style tasks with browser-synthesised audio, play limit and
+  the transcript hidden until an attempt exists.
+- **Speaking:** self-recording, optional browser transcription and rule-based
+  feedback per criterion. Pronunciation is deliberately not scored.
 
-Not yet implemented: Writing, Listening, Speaking, mock exams, authentication,
-PostgreSQL and PDF import. Their screens are present and labelled with the
+Not yet implemented: mock exams, authentication, PostgreSQL, PDF import and any
+acoustic analysis of speech. Their screens are present and labelled with the
 planned phase.
 
 ## Quick start
@@ -102,12 +107,16 @@ API keys stay in the backend. They are never sent to the browser or committed.
    explanation for every item.
 8. **Write** a task, get an indicative band per criterion with quoted evidence,
    then revise and compare versions.
-9. **Review** the error bank, attempt history and mastery per topic.
-10. **Read your statistics**: totals, accuracy by exercise type, difficulty-
+9. **Listen** to a task with synthesised audio, answer the items and reveal the
+   transcript only after submitting.
+10. **Speak** to a task, review the transcript and receive feedback per
+    criterion. Pronunciation is reported as not assessed.
+11. **Review** the error bank, attempt history and mastery per topic.
+12. **Read your statistics**: totals, accuracy by exercise type, difficulty-
     adjusted performance, evolution with a moving average and comparison with
     the previous period.
-11. **Switch levels and profiles** without losing history.
-12. **Re-import** the JSON catalogue from the Settings screen.
+13. **Switch levels and profiles** without losing history.
+14. **Re-import** the JSON catalogue from the Settings screen.
 
 ## Project layout
 
@@ -121,10 +130,12 @@ API keys stay in the backend. They are never sent to the browser or committed.
 │   │   │   ├── exercise/        # generator, validator, corrector, providers
 │   │   │   ├── learning/        # progress, scheduler, recommender, dashboard
 │   │   │   ├── analytics/       # statistics and evolution aggregates
+│   │   │   ├── writing/         # writing evaluation per criterion
+│   │   │   ├── speaking/        # transcript analysis and speaking bands
 │   │   │   └── exam/            # exam structure access
 │   │   ├── models/              # SQLAlchemy tables
 │   │   ├── schemas/             # Pydantic request/response models
-│   │   ├── services/            # bootstrap, profiles, cookie, attempts
+│   │   ├── services/            # bootstrap, profiles, cookie, attempts…
 │   │   ├── config.py
 │   │   └── main.py
 │   ├── alembic/                 # migrations
@@ -145,7 +156,7 @@ API keys stay in the backend. They are never sent to the browser or committed.
 │   │   ├── shared/
 │   │   └── schema/topic.schema.json
 │   └── examples/exercises/      # curated offline bank
-├── database/                    # SQLite file (gitignored)
+├── database/                    # SQLite file and stored speaking audio (gitignored)
 ├── docs/
 ├── scripts/import_catalog.py
 ├── .env.example
@@ -206,6 +217,14 @@ All endpoints are under `/api`.
 | POST | `/writing/submissions` | Evaluate and store a text |
 | GET | `/writing/submissions`, `/{id}`, `/{id}/comparison` | History and version diff |
 | GET | `/writing/stats`, `/writing/insights` | Per-criterion averages and recurring patterns |
+| GET | `/listening/tasks?level=` | Listening tasks with play limit |
+| GET | `/listening/tasks/{id}` | Task without its transcript |
+| GET | `/listening/tasks/{id}/transcript` | Script, `409` before an attempt |
+| GET | `/speaking/tasks?level=` | Speaking tasks |
+| POST | `/speaking/submissions` | Multipart transcript, duration, consent, audio |
+| GET | `/speaking/submissions`, `/{id}` | History and one submission |
+| DELETE | `/speaking/submissions/{id}`, `/speaking/audio` | Delete one submission or all audio |
+| GET | `/speaking/stats` | Measured criteria averages and trend |
 
 Interactive documentation: <http://127.0.0.1:8000/docs>.
 
@@ -220,8 +239,9 @@ Interactive documentation: <http://127.0.0.1:8000/docs>.
 - **Rejected exercises are stored for traceability** but never served.
 - **Attempts are append-only.** Topic progress and review dates are derived
   from attempts and can be rebuilt.
-- **Writing and speaking scores will be indicative**, with textual evidence,
-  when those phases are implemented.
+- **Writing and speaking scores are indicative**, with textual evidence, and
+  never presented as an official mark. Speaking evaluates the transcript, so
+  pronunciation is reported as not assessed instead of invented.
 
 Every exercise records provider, model, prompt version, validator version,
 validation issues and source. See `docs/architecture.md`.
@@ -250,7 +270,7 @@ until a real provider is configured.
 | **1.5 (done)** | Local profiles without password, statistics and evolution |
 | **2 (done)** | Full A2–C2 catalogue, objectives, exam goal, adaptive sessions |
 | **3 (done)** | Writing editor, rule-based criteria feedback and version comparison |
-| 4 | Listening audio and Speaking recording/transcription |
+| **4 (done)** | Listening with synthesised audio, speaking with transcript feedback |
 | 5 | Timed mock exams and reports |
 | 6 | Quality, automation, export/import, mobile and multi-user deployment |
 
@@ -269,7 +289,8 @@ make build
 Backend tests cover normalisation, validation rules, the scheduler, the full
 practice cycle, generation fallback, idempotent catalogue import, profile
 isolation, cookie tampering, deletion cascade, the statistics calculations,
-multilevel coverage, adaptive planning and bank/catalogue consistency.
+multilevel coverage, adaptive planning, bank/catalogue consistency, writing
+evaluation and listening/speaking contracts.
 
 ## Documentation
 
@@ -279,6 +300,8 @@ multilevel coverage, adaptive planning and bank/catalogue consistency.
 - `docs/profiles.md` — local profiles, signed cookie and isolation rules
 - `docs/adaptive-sessions.md` — multilevel catalogue, objectives and session plans
 - `docs/writing.md` — writing tasks, criteria, formulas and limitations
+- `docs/listening-speaking.md` — listening audio, speaking flow, criteria and
+  what is deliberately not measured
 - `docs/catalog-format.md` — content files, overlays, validation and bank format
 - `docs/architecture.md` — engines, flows, data model and extension points
 - `docs/sprint-01-acceptance.md` — sprint checklist and verified acceptance

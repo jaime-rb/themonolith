@@ -1,0 +1,125 @@
+{
+  "level": "C1",
+  "version": "1.0",
+  "tasks": [
+    {
+      "id": "C1-LISTEN-LECTURE-01",
+      "part": 3,
+      "title": "Lecture on memory and testimony",
+      "instructions": "Listen to the lecture and choose the correct answer.",
+      "exercise_type": "MULTIPLE_CHOICE",
+      "difficulty": 4,
+      "topics": ["SCIENCE_AND_RESEARCH", "LAW_AND_JUSTICE"],
+      "audio": {"mode": "SYNTHESISED", "ref": null, "voice_hint": "en-GB"},
+      "play_limit": 2,
+      "transcript": "The assumption most people hold about memory is that it works like a recording. It does not. Memory is reconstructive: each time we recall an event, we rebuild it, and the rebuilding is influenced by what we have learned since. This matters enormously in courts, where a confident witness is often treated as a reliable one. The relationship between confidence and accuracy is weak, and it becomes weaker over time. In one well-known study, participants who were given misleading information after an event later reported details that had never occurred, and they reported them with complete conviction. Now, the standard legal response is to warn juries about eyewitness error. That is better than nothing, but it is a modest intervention against a powerful effect. A more effective safeguard is procedural: asking witnesses to describe events without interruption, before any discussion with other witnesses, and recording the interview in full. These measures are unglamorous, but the evidence that they reduce contamination is considerably stronger than the evidence for any warning.",
+      "items": [
+        {
+          "prompt": "What is the speaker's main point about memory?",
+          "options": [
+            "It records events accurately",
+            "It rebuilds events each time we recall them",
+            "It improves with confidence",
+            "It is unaffected by later information"
+          ],
+          "answer": "It rebuilds events each time we recall them",
+          "explanation": "She states that memory is reconstructive: each recall rebuilds the event."
+        },
+        {
+          "prompt": "What does the speaker say about confident witnesses?",
+          "options": [
+            "They are usually accurate",
+            "Confidence and accuracy are weakly related",
+            "They should not be allowed in court",
+            "They remember more detail than others"
+          ],
+          "answer": "Confidence and accuracy are weakly related",
+          "explanation": "She says the relationship is weak and becomes weaker over time."
+        },
+        {
+          "prompt": "In the study she mentions, participants",
+          "options": [
+            "refused to answer",
+            "reported invented details with conviction",
+            "corrected the misleading information",
+            "remembered nothing at all"
+          ],
+          "answer": "reported invented details with conviction",
+          "explanation": "They reported details that had never occurred with complete conviction."
+        },
+        {
+          "prompt": "How does she evaluate warnings to juries?",
+          "options": [
+            "As useless",
+            "As better than nothing but modest",
+            "As the most effective safeguard",
+            "As unnecessary"
+          ],
+          "answer": "As better than nothing but modest",
+          "explanation": "She calls warnings better than nothing but a modest intervention."
+        },
+        {
+          "prompt": "Which safeguard does she consider best supported by evidence?",
+          "options": [
+            "Warnings to juries",
+            "Confident witnesses",
+            "Procedural safeguards in interviews",
+            "Longer trials"
+          ],
+          "answer": "Procedural safeguards in interviews",
+          "explanation": "She says procedural measures have considerably stronger supporting evidence."
+        },
+        {
+          "prompt": "Her tone towards the procedural measures is best described as",
+          "options": [
+            "Dismissive",
+            "Enthusiastic but cautious",
+            "Openly hostile",
+            "Indifferent"
+          ],
+          "answer": "Enthusiastic but cautious",
+          "explanation": "She calls them unglamorous but stresses their strong evidence base."
+        }
+      ]
+    },
+    {
+      "id": "C1-LISTEN-COMPLETION-01",
+      "part": 2,
+      "title": "Talk on urban trees",
+      "instructions": "Listen to the talk and complete the sentences with one or two words.",
+      "exercise_type": "OPEN_CLOZE",
+      "difficulty": 4,
+      "topics": ["ENVIRONMENT_AND_SOCIETY", "CITIES_AND_TRANSPORT"],
+      "audio": {"mode": "SYNTHESISED", "ref": null, "voice_hint": "en-GB"},
+      "play_limit": 2,
+      "transcript": "When cities talk about trees, they usually talk about appearance, and that is a mistake. The main argument for urban trees is not aesthetic but thermal. A mature tree can lower the surface temperature of the street beneath it by several degrees, and in a heatwave that difference saves lives. The second benefit is less obvious: trees intercept rainfall, which reduces pressure on drainage systems during sudden storms. The problem is that we plant trees as decoration and then treat them as infrastructure, without giving them the space that infrastructure requires. A tree in a small pit surrounded by concrete will die within a decade, and the cost of replacing it repeatedly exceeds the cost of planting it properly once. If a city wants the benefits, the decision is not about species, which receives far too much attention, but about soil volume and long-term maintenance budgets.",
+      "items": [
+        {
+          "prompt": "The main argument for urban trees is described as ___ rather than aesthetic.",
+          "answers": ["thermal"],
+          "explanation": "The speaker says the main argument is thermal, not aesthetic."
+        },
+        {
+          "prompt": "Trees can lower street surface temperature by several ___.",
+          "answers": ["degrees"],
+          "explanation": "A mature tree can lower the surface temperature by several degrees."
+        },
+        {
+          "prompt": "Trees intercept rainfall, reducing pressure on ___ systems.",
+          "answers": ["drainage"],
+          "explanation": "Trees reduce pressure on drainage systems during storms."
+        },
+        {
+          "prompt": "Trees are planted as decoration but treated as ___.",
+          "answers": ["infrastructure"],
+          "explanation": "She says we treat trees as infrastructure without giving them space."
+        },
+        {
+          "prompt": "The key decision is about soil volume and long-term ___ budgets.",
+          "answers": ["maintenance"],
+          "explanation": "She names soil volume and long-term maintenance budgets."
+        }
+      ]
+    }
+  ]
+}

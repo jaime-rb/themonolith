@@ -1,0 +1,53 @@
+{
+  "level": "C2",
+  "version": "1.0",
+  "tasks": [
+    {
+      "id": "C2-SPEAK-LONGTURN-01",
+      "part": 2,
+      "task_type": "LONG_TURN",
+      "title": "Progress and its costs",
+      "instructions": "Compare the two situations: rapid urban development and the preservation of a historic district. Answer the question: what should progress cost?",
+      "prompts": [
+        "What is gained and what is lost in each case?",
+        "Who decides what is worth preserving?",
+        "What should progress cost?"
+      ],
+      "preparation_seconds": 60,
+      "speaking_seconds": 150,
+      "min_words": 220,
+      "criteria": ["Grammatical Resource", "Lexical Resource", "Discourse Management", "Pronunciation", "Interactive Communication"],
+      "topics": ["PHILOSOPHY_AND_ETHICS", "CITIES_AND_TRANSPORT", "ACADEMIC_DISCOURSE_C2"]
+    },
+    {
+      "id": "C2-SPEAK-COLLAB-01",
+      "part": 3,
+      "task_type": "COLLABORATIVE",
+      "title": "Regulating emerging technology",
+      "instructions": "Discuss the options and reach a joint conclusion. Justify your priorities and respond to the strongest objection to your view.",
+      "prompts": ["Strict regulation before release", "Self-regulation by industry", "Public funding for independent research", "International agreement"],
+      "preparation_seconds": 30,
+      "speaking_seconds": 180,
+      "min_words": 240,
+      "criteria": ["Grammatical Resource", "Lexical Resource", "Discourse Management", "Pronunciation", "Interactive Communication"],
+      "topics": ["POLITICS_AND_GOVERNANCE_C2", "HEDGING_AND_BOOSTING", "AGREEING_AND_DISAGREEING"]
+    },
+    {
+      "id": "C2-SPEAK-DISCUSSION-01",
+      "part": 4,
+      "task_type": "DISCUSSION",
+      "title": "The limits of empathy",
+      "instructions": "Discuss the questions, developing an argument and evaluating the claims made.",
+      "prompts": [
+        "Can we understand experiences we have never had?",
+        "Is empathy a reliable basis for moral decisions?",
+        "What role should reason play instead?"
+      ],
+      "preparation_seconds": 45,
+      "speaking_seconds": 210,
+      "min_words": 260,
+      "criteria": ["Grammatical Resource", "Lexical Resource", "Discourse Management", "Pronunciation", "Interactive Communication"],
+      "topics": ["PHILOSOPHY_AND_ETHICS", "LITERATURE_AND_CRITICISM", "ACADEMIC_DISCOURSE_C2"]
+    }
+  ]
+}
