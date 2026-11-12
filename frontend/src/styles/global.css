@@ -173,6 +173,11 @@ textarea {
   font-weight: 600;
 }
 
+.level-select__warning {
+  color: #b45309;
+  font-weight: 700;
+}
+
 .level-select select,
 .field select,
 .field input,

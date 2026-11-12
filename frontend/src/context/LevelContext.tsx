@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -12,35 +13,105 @@ import type { Level } from "../types";
 import { useProfile } from "./ProfileContext";
 
 const STORAGE_KEY = "cambridge:level";
+const LEVEL_PATTERN = /^(A2|B1|B2|C1|C2)$/;
 
 interface LevelContextValue {
   level: string;
+  /** Apply a level locally and persist it to the active profile. */
   setLevel: (level: string) => void;
   levels: Level[];
   levelsLoading: boolean;
   levelsError: string | null;
+  /** Last failure while saving the level to the profile, if any. */
+  levelSaveError: string | null;
 }
 
 const LevelContext = createContext<LevelContextValue | null>(null);
 
+function readStoredLevel(): string {
+  const stored = window.localStorage.getItem(STORAGE_KEY);
+  return stored && LEVEL_PATTERN.test(stored) ? stored : "B1";
+}
+
 export function LevelProvider({ children }: { children: ReactNode }) {
-  const [level, setLevelState] = useState<string>(() => {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    return stored && /^(A2|B1|B2|C1|C2)$/.test(stored) ? stored : "B1";
-  });
+  const [level, setLevelState] = useState<string>(readStoredLevel);
   const { profile } = useProfile();
   const [levels, setLevels] = useState<Level[]>([]);
   const [levelsLoading, setLevelsLoading] = useState(true);
   const [levelsError, setLevelsError] = useState<string | null>(null);
+  const [levelSaveError, setLevelSaveError] = useState<string | null>(null);
 
-  // Each profile keeps its own preferred level. Switching profiles applies it
-  // unless the learner picks another level in this session.
+  // The profile id is read inside callbacks, so a slow request never writes to
+  // a profile the learner has already switched away from.
+  const profileRef = useRef(profile);
+  profileRef.current = profile;
+
+  // Saves are serialised: a rapid A -> B -> A sequence must end with A on the
+  // server, and two PATCHes in flight could otherwise land out of order.
+  const sync = useRef<{ running: boolean; wanted: string | null }>({
+    running: false,
+    wanted: null,
+  });
+
+  const flush = useCallback(async () => {
+    if (sync.current.running) return;
+    sync.current.running = true;
+    try {
+      while (sync.current.wanted !== null) {
+        const target = sync.current.wanted;
+        sync.current.wanted = null;
+        const active = profileRef.current;
+        if (!active) continue;
+        try {
+          await api.updateProfile(active.id, { preferred_level: target });
+          setLevelSaveError(null);
+        } catch (caught) {
+          // Keep the choice in this browser and report it: silently pretending
+          // the level was saved would be worse than saying it was not.
+          setLevelSaveError(
+            caught instanceof Error ? caught.message : "Could not save the level",
+          );
+          break;
+        }
+      }
+    } finally {
+      sync.current.running = false;
+    }
+  }, []);
+
+  const persist = useCallback(
+    (next: string) => {
+      if (!profileRef.current) return;
+      sync.current.wanted = next;
+      void flush();
+    },
+    [flush],
+  );
+
+  // Each profile keeps its own preferred level, so switching profiles applies
+  // it. localStorage is only a fast local cache: the profile is the source of
+  // truth across sessions and devices.
   useEffect(() => {
-    if (profile?.preferred_level && /^(A2|B1|B2|C1|C2)$/.test(profile.preferred_level)) {
-      setLevelState(profile.preferred_level);
-      window.localStorage.setItem(STORAGE_KEY, profile.preferred_level);
+    const preferred = profile?.preferred_level;
+    if (preferred && LEVEL_PATTERN.test(preferred)) {
+      setLevelState(preferred);
+      window.localStorage.setItem(STORAGE_KEY, preferred);
     }
   }, [profile?.id, profile?.preferred_level]);
+
+  // A brand-new profile has no level yet. Adopt the one already chosen in this
+  // browser so the backend fallbacks (sessions, writing, statistics) agree with
+  // what the header shows instead of defaulting to B1.
+  const adoptedFor = useRef<number | null>(null);
+  useEffect(() => {
+    if (!profile || profile.preferred_level) {
+      adoptedFor.current = null;
+      return;
+    }
+    if (adoptedFor.current === profile.id) return;
+    adoptedFor.current = profile.id;
+    persist(level);
+  }, [profile?.id, profile?.preferred_level, level, persist]);
 
   useEffect(() => {
     let alive = true;
@@ -66,18 +137,24 @@ export function LevelProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const setLevel = useCallback((next: string) => {
-    setLevelState(next);
-    window.localStorage.setItem(STORAGE_KEY, next);
-  }, []);
+  const setLevel = useCallback(
+    (next: string) => {
+      if (!LEVEL_PATTERN.test(next)) return;
+      setLevelState(next);
+      window.localStorage.setItem(STORAGE_KEY, next);
+      persist(next);
+    },
+    [persist],
+  );
 
   const value = useMemo(
-    () => ({ level, setLevel, levels, levelsLoading, levelsError }),
-    [level, setLevel, levels, levelsLoading, levelsError],
+    () => ({ level, setLevel, levels, levelsLoading, levelsError, levelSaveError }),
+    [level, setLevel, levels, levelsLoading, levelsError, levelSaveError],
   );
 
   return <LevelContext.Provider value={value}>{children}</LevelContext.Provider>;
 }
+
 
 export function useLevel(): LevelContextValue {
   const context = useContext(LevelContext);
