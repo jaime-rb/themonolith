@@ -67,6 +67,14 @@ generation metadata, validation issues, topic IDs and source (`CURATED` or
 - `dashboard.py` aggregates totals by level and skill.
 - `errors.py` powers the error bank.
 
+`backend/app/services/adaptive.py` turns those recommendations into an ordered,
+stored session plan. It filters to content the provider can generate, chooses a
+format per step and avoids repeating the same exercise. See
+`docs/adaptive-sessions.md`.
+
+`backend/app/services/objectives.py` links exercises to the syllabus objectives
+imported from `learning_objectives.json`.
+
 Mastery is deliberately conservative:
 
 ```text
@@ -145,6 +153,7 @@ sequenceDiagram
 | `exam_types` | Exam versions and full part structures |
 | `topics` | Normalised catalogue with level requirements |
 | `topic_relations` | Prerequisites |
+| `learning_objectives` | Syllabus objectives per level, linked by topic |
 | `users` | Local profiles, preferences and archive state |
 | `study_sessions` | Practice session lifecycle |
 | `exercises` | Generated or curated exercises and generation metadata |
