@@ -27,12 +27,68 @@ Explicitly **not** implemented:
 
 ## Listening
 
-### How it works
+### The part decides the format
+
+A Cambridge listening part has a fixed shape: the part number implies one task
+type, one item count and one instruction. Allowing a caller (or a model) to pick
+those independently produces practice no real exam contains, so the mapping
+lives in `engines/exam/listening_parts.py` and everything else asks it.
+
+| Level | Part 1 | Part 2 | Part 3 | Part 4 | Part 5 |
+| --- | --- | --- | --- | --- | --- |
+| A2 | MC · 5 | Cloze · 5 | MC · 5 | MC · 5 | Matching · 5 |
+| B1 | MC · 7 | MC · 6 | Cloze · 6 | MC · 6 | — |
+| B2 | MC · 8 | Cloze · 10 | Matching · 5 | MC · 7 | — |
+| C1 | MC · 6 | Cloze · 8 | MC · 6 | Matching · 10 | — |
+| C2 | MC · 6 | Cloze · 9 | MC · 5 | Matching · 10 | — |
+
+Rules enforced in code:
+
+- **Unknown part** → `invalid_part`, listing the parts that do exist.
+- **Wrong type for a part** (e.g. "C1 part 3 as open cloze") →
+  `type_part_mismatch`, refused before the model is called.
+- **Different item count** → `item_count_mismatch`.
+- **A model that returns the wrong number of items** is refused, and nothing is
+  published: a short task would silently score differently.
+- **Matching parts** are refused with `format_not_generatable`, because this
+  build cannot yet present or correct a matching grid faithfully. Refusing is
+  better than shipping a task that looks like an exam but is scored differently.
+
+The database copy of the exam structure is preferred when it exists, so a
+catalogue update corrects the formats without a code change. `FALLBACK_PARTS`
+serves a fresh install and catalogue validation, and a test compares the two so
+they cannot drift apart. Curated tasks are validated against the same table at
+import time: a wrong part or type is an error, a shortened item count is a
+warning.
+
+### Tasks from your own recordings
+
+Two ways to add audio content:
+
+1. **UI / `POST /api/listening/custom`** — paste a transcript, pick the exam
+   part, optionally attach an audio file. The provider writes the items from the
+   transcript and the part decides the type and count.
+2. **`scripts/attach_audio.py`** — attach a recording to an existing task.
+
+`GET /api/listening/parts?level=` returns the part catalogue, which the UI uses
+to build the selector, so the interface cannot offer a combination the backend
+would reject.
+
+The transcript is required because **no speech-to-text model is configured**:
+DeepSeek accepts text and images, not audio. Stating it beats pretending.
+
+Generated tasks use ids of the form `custom-<hex>`, appear with a *Yours* badge
+and can be deleted with `DELETE /api/listening/tasks/{id}`. Deletion removes the
+audio file and is refused when attempts exist, because silently rewriting past
+statistics would be worse than asking the learner to keep the task.
+
+### How listening tasks are stored
 
 A listening task is imported as a normal exercise with `skill = LISTENING`.
-The id is `curated-<task-id>` in lower case, which guarantees it can never
-collide with a generated exercise. Items and answer keys are rebuilt on every
-import, so the deterministic corrector remains the only source of truth.
+The id is `curated-<task-id>` (or `custom-<hex>` for your own), which guarantees
+it can never collide with a generated exercise. Items and answer keys are
+rebuilt on every import, so the deterministic corrector remains the only source
+of truth.
 
 Because the task is an `Exercise`, the whole existing pipeline applies without
 changes: validation, answering, deterministic correction, error bank, mastery,
@@ -233,6 +289,9 @@ The overall band is the mean of the measured criteria, rounded to two decimals.
 | Method | Path | Purpose |
 | --- | --- | --- |
 | GET | `/api/listening/tasks?level=` | Listening task summaries |
+| GET | `/api/listening/parts?level=` | Cambridge part catalogue: type and item count |
+| POST | `/api/listening/custom` | Build a task from your transcript and optional audio |
+| DELETE | `/api/listening/tasks/{id}` | Delete a task you created (refused with attempts) |
 | GET | `/api/listening/tasks/{id}` | Task without transcript |
 | POST | `/api/listening/tasks/{id}/play` | Register a play; returns the audio token |
 | GET | `/api/listening/tasks/{id}/audio?token=` | Stream recorded audio (`Range` supported) |
@@ -258,6 +317,11 @@ All endpoints resolve the profile from the signed cookie.
 - Listening audio is synthetic unless you attach a recording. It cannot assess
   the ability to understand different accents, background noise or natural
   speed.
+- Generated tasks are written from your transcript, so transcription errors in
+  your own input become errors in the questions. No automatic transcription is
+  performed.
+- Matching parts (A2 part 5, B2 part 3, C1 part 4, C2 part 4) cannot be
+  generated yet; the API says so instead of producing a look-alike.
 - The play limit is enforced per profile on the server, but it is not a security
   boundary: the learner could play their own copy of the file elsewhere.
 - Bands are indicative and are not an official Cambridge mark.

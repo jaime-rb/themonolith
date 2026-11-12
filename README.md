@@ -15,7 +15,7 @@ provider interface.
 
 ## Status
 
-- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 149 tests passing.
+- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 179 tests passing.
 - **Frontend:** React + TypeScript + Vite. Production build passing.
 - **Levels:** A2, B1, B2, C1 and C2 with catalogue, exam structure and
   objectives.
@@ -32,7 +32,8 @@ provider interface.
   per criterion with quoted evidence, version comparison and recurring patterns.
 - **Listening:** exam-style tasks with browser-synthesised audio by default, and
   real recorded playback when you attach a licensed file. The play limit is
-  counted server-side.
+  counted server-side. You can also build a task from your own recording: the
+  exam part decides the task type and the number of questions.
 - **Speaking:** self-recording, optional browser transcription and rule-based
   feedback per criterion. Pronunciation is deliberately not scored.
 - **Providers:** the offline curated bank by default; an optional DeepSeek
@@ -155,7 +156,8 @@ Notes on behaviour:
    then revise and compare versions.
 9. **Listen** to a task, answer the items and reveal the transcript only after
    submitting. Tasks with a recording use real streaming; the rest are read
-   aloud by your browser.
+   aloud by your browser. You can also build a task from your own recording:
+   pick the exam part and paste the transcript.
 10. **Speak** to a task, review the transcript and receive feedback per
     criterion. Pronunciation is reported as not assessed.
 11. **Review** the error bank, attempt history and mastery per topic.
@@ -276,6 +278,9 @@ All endpoints are under `/api`.
 | GET | `/writing/submissions`, `/{id}`, `/{id}/comparison` | History and version diff |
 | GET | `/writing/stats`, `/writing/insights` | Per-criterion averages and recurring patterns |
 | GET | `/listening/tasks?level=` | Listening tasks with play limit |
+| GET | `/listening/parts?level=` | Cambridge part formats: type and item count |
+| POST | `/listening/custom` | Build a task from your transcript and audio |
+| DELETE | `/listening/tasks/{id}` | Delete a task you created |
 | GET | `/listening/tasks/{id}` | Task without its transcript |
 | POST | `/listening/tasks/{id}/play` | Register a play; returns the audio token |
 | GET | `/listening/tasks/{id}/audio?token=` | Stream recorded audio, `Range` supported |

@@ -8,10 +8,14 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_profile, get_signer
 from app.api.serializers import iso
+from app.config import get_settings
 from app.constants import LEVEL_CODES
 from app.db import get_db
+from app.engines.exam.listening_parts import ListeningPartError, part_catalogue
+from app.engines.exercise.llm.base import ExerciseGenerationUnavailable
 from app.engines.knowledge.audio_files import audio_media_type
 from app.models import SpeakingEvaluation, SpeakingSubmission, User
+from app.services import custom_listening
 from app.services import listening as listening_service
 from app.services import listening_audio as playback
 from app.services import speaking as speaking_service
@@ -121,6 +125,98 @@ def listening_transcript(
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except ListeningError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@router.get("/listening/parts")
+def listening_parts(
+    level: str | None = Query(default=None),
+    profile: User = Depends(get_current_profile),
+    db: Session = Depends(get_db),
+) -> list[dict[str, object]]:
+    """The Cambridge listening format for a level: part, type and item count."""
+
+    try:
+        return part_catalogue(db, _level(level, profile.preferred_level))
+    except ListeningPartError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/listening/custom", status_code=201)
+def create_custom_listening(
+    transcript: str = Form(...),
+    level: str = Form(...),
+    part: int = Form(...),
+    exercise_type: str | None = Form(None),
+    item_count: int | None = Form(None),
+    play_limit: int = Form(2),
+    title: str | None = Form(None),
+    instructions: str | None = Form(None),
+    audio: UploadFile | None = File(None),
+    profile: User = Depends(get_current_profile),
+    db: Session = Depends(get_db),
+) -> dict[str, object]:
+    """Build a listening task from a recording the learner provides.
+
+    The transcript is required because no speech-to-text model is configured:
+    pass the text of the recording along with the audio file. `exercise_type`
+    and `item_count` are optional; when supplied they must match the Cambridge
+    format for that part, or the request is refused.
+    """
+
+    payload: tuple[bytes, str | None] | None = None
+    if audio is not None and audio.filename:
+        payload = (audio.file.read(), audio.filename)
+
+    try:
+        exercise = custom_listening.generate_task(
+            db,
+            get_settings(),
+            level=_level(level, profile.preferred_level),
+            transcript=transcript,
+            part=part,
+            exercise_type=exercise_type,
+            item_count=item_count,
+            play_limit=play_limit,
+            title=title,
+            instruction=instructions,
+            audio=payload,
+        )
+        return listening_service.get_listening(db, profile, exercise.id)
+    except custom_listening.CustomListeningError as exc:
+        status = 400 if exc.code in {
+            "invalid_part",
+            "unknown_level",
+            "type_part_mismatch",
+            "item_count_mismatch",
+            "format_not_generatable",
+            "invalid_play_limit",
+            "transcript_too_short",
+            "transcript_too_long",
+            "audio_too_large",
+            "unsupported_audio",
+        } else 503
+        raise HTTPException(
+            status_code=status, detail={"message": str(exc), "code": exc.code}
+        ) from exc
+    except ExerciseGenerationUnavailable as exc:
+        raise HTTPException(
+            status_code=503, detail={"message": str(exc), **exc.details}
+        ) from exc
+
+
+@router.delete("/listening/tasks/{exercise_id}", status_code=204)
+def delete_custom_listening(
+    exercise_id: str,
+    profile: User = Depends(get_current_profile),
+    db: Session = Depends(get_db),
+) -> None:
+    try:
+        custom_listening.delete_custom_task(db, exercise_id)
+    except custom_listening.CustomListeningError as exc:
+        status = 404 if exc.code == "not_found" else 409
+        raise HTTPException(
+            status_code=status, detail={"message": str(exc), "code": exc.code}
+        ) from exc
 
 
 # --------------------------------------------------------------------------

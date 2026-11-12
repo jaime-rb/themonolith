@@ -75,6 +75,7 @@ function formatTime(seconds: number): string {
 export function ListeningPage() {
   const { level } = useLevel();
   const tasksState = useAsync(() => api.listeningTasks(level), [level]);
+  const partsState = useAsync(() => api.listeningParts(level), [level]);
 
   const [task, setTask] = useState<ListeningTask | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -92,6 +93,16 @@ export function ListeningPage() {
   const [transcript, setTranscript] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const synthesis = useSynthesis();
+
+  // --- Create a task from a recording the learner provides -----------------
+  const [creatorOpen, setCreatorOpen] = useState(false);
+  const [selectedPart, setSelectedPart] = useState<number | null>(null);
+  const [creatorTranscript, setCreatorTranscript] = useState("");
+  const [creatorTitle, setCreatorTitle] = useState("");
+  const [creatorPlayLimit, setCreatorPlayLimit] = useState(2);
+  const [creatorFile, setCreatorFile] = useState<File | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [creatorError, setCreatorError] = useState<string | null>(null);
 
   function applyPlayback(playback: ListeningPlayback) {
     setPlaysUsed(playback.plays_used);
@@ -225,6 +236,54 @@ export function ListeningPage() {
     setError(null);
   }
 
+  async function createTask() {
+    if (!selectedPart) {
+      setCreatorError("Choose the part of the exam you want to practise.");
+      return;
+    }
+    setCreating(true);
+    setCreatorError(null);
+    try {
+      const form = new FormData();
+      form.set("level", level);
+      form.set("part", String(selectedPart));
+      form.set("transcript", creatorTranscript);
+      form.set("play_limit", String(creatorPlayLimit));
+      if (creatorTitle.trim()) form.set("title", creatorTitle.trim());
+      if (creatorFile) form.set("audio", creatorFile);
+
+      const created = await api.createListeningTask(form);
+      setCreatorOpen(false);
+      setCreatorTranscript("");
+      setCreatorTitle("");
+      setCreatorFile(null);
+      tasksState.reload();
+      setTask(created);
+      setPlaysUsed(created.plays_used);
+      setPlaysLeft(created.plays_left);
+      setUnlimited(created.playback_unlimited);
+    } catch (caught) {
+      setCreatorError(
+        caught instanceof Error ? caught.message : "Could not create the task",
+      );
+    } finally {
+      setCreating(false);
+    }
+  }
+
+  async function removeTask(id: string) {
+    setBusy(true);
+    setError(null);
+    try {
+      await api.deleteListeningTask(id);
+      tasksState.reload();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Could not delete the task");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const allAnswered = Boolean(
     task && task.items.every((item) => (answers[item.id] ?? "").trim().length > 0),
   );
@@ -235,6 +294,11 @@ export function ListeningPage() {
   if (tasksState.error) return <ErrorPanel message={tasksState.error} onRetry={tasksState.reload} />;
 
   const tasks = tasksState.data ?? [];
+  const parts = partsState.data ?? [];
+  const part = parts.find((entry) => entry.part === selectedPart) ?? null;
+  const transcriptWords = creatorTranscript.trim()
+    ? creatorTranscript.trim().split(/\s+/).length
+    : 0;
 
   return (
     <div className="stack">
@@ -259,8 +323,115 @@ export function ListeningPage() {
               <h2>Tasks</h2>
               <p>Choose a task, listen, then answer before revealing the transcript.</p>
             </div>
-            <Badge tone="neutral">{tasks.length} tasks</Badge>
+            <div className="inline-actions">
+              <Badge tone="neutral">{tasks.length} tasks</Badge>
+              <button
+                type="button"
+                className="button button--secondary button--small"
+                onClick={() => {
+                  setCreatorOpen((open) => !open);
+                  setCreatorError(null);
+                }}
+              >
+                {creatorOpen ? "Cancel" : "Add my own audio"}
+              </button>
+            </div>
           </div>
+
+          {creatorOpen && (
+            <div className="creator">
+              <p className="muted">
+                Paste the transcript of your recording and pick the exam part. The part decides
+                the task type and how many questions there are, so the practice matches the real
+                paper. Audio is optional: without a file the browser reads the transcript aloud.
+                This build cannot transcribe audio, so the text is required.
+              </p>
+              {creatorError && <ErrorPanel message={creatorError} />}
+              <div className="grid-2">
+                <label className="field">
+                  <span>Exam part</span>
+                  <select
+                    value={selectedPart ?? ""}
+                    onChange={(event) =>
+                      setSelectedPart(event.target.value ? Number(event.target.value) : null)
+                    }
+                  >
+                    <option value="">Select a part…</option>
+                    {parts.map((entry) => (
+                      <option key={entry.part} value={entry.part}>
+                        Part {entry.part} · {entry.name} ({entry.item_count} questions)
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="field">
+                  <span>Plays allowed before submitting</span>
+                  <select
+                    value={creatorPlayLimit}
+                    onChange={(event) => setCreatorPlayLimit(Number(event.target.value))}
+                  >
+                    {[1, 2, 3].map((value) => (
+                      <option key={value} value={value}>
+                        {value}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+
+              {part && (
+                <p className="muted">
+                  {part.name}: {categoryLabel(part.task_type)} · {part.item_count} questions ·{" "}
+                  {part.instructions}
+                </p>
+              )}
+
+              <label className="field">
+                <span>Title (optional)</span>
+                <input
+                  type="text"
+                  value={creatorTitle}
+                  onChange={(event) => setCreatorTitle(event.target.value)}
+                  placeholder="e.g. Podcast: the future of remote work"
+                />
+              </label>
+
+              <label className="field">
+                <span>Transcript ({transcriptWords} words, 80 minimum)</span>
+                <textarea
+                  rows={8}
+                  value={creatorTranscript}
+                  onChange={(event) => setCreatorTranscript(event.target.value)}
+                  placeholder="Paste what is said in the recording, as accurately as you can."
+                />
+              </label>
+
+              <label className="field">
+                <span>Audio file (optional)</span>
+                <input
+                  type="file"
+                  accept="audio/*,.mp3,.m4a,.ogg,.wav,.webm"
+                  onChange={(event) => setCreatorFile(event.target.files?.[0] ?? null)}
+                />
+              </label>
+
+              <div className="exercise-actions">
+                <span className="muted">
+                  The generated questions are validated before you see them and are not an
+                  official Cambridge task.
+                </span>
+                <button
+                  type="button"
+                  className="button"
+                  onClick={() => void createTask()}
+                  disabled={creating || !selectedPart || transcriptWords < 80}
+                >
+                  {creating ? "Writing questions…" : "Create task"}
+                </button>
+              </div>
+            </div>
+          )}
+
           {tasks.length === 0 ? (
             <EmptyState title="No listening tasks for this level" />
           ) : (
@@ -270,6 +441,7 @@ export function ListeningPage() {
                   <div className="topic-card__top">
                     <Badge tone="info">Part {entry.part}</Badge>
                     <span className="muted">{categoryLabel(entry.exercise_type)}</span>
+                    {entry.custom && <Badge tone="neutral">Yours</Badge>}
                   </div>
                   <h3>{entry.title}</h3>
                   <p>{entry.instructions}</p>
@@ -286,6 +458,16 @@ export function ListeningPage() {
                     >
                       Open
                     </button>
+                    {entry.custom && (
+                      <button
+                        type="button"
+                        className="button button--small button--secondary"
+                        onClick={() => void removeTask(entry.id)}
+                        disabled={busy}
+                      >
+                        Delete
+                      </button>
+                    )}
                   </div>
                 </article>
               ))}

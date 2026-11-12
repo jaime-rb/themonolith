@@ -12,6 +12,7 @@ import type {
   ExamOption,
   Health,
   Level,
+  ListeningPart,
   ListeningPlayback,
   ListeningTask,
   ListeningTaskSummary,
@@ -228,6 +229,14 @@ export const api = {
   // --- Listening ----------------------------------------------------------
   listeningTasks: (level: string) =>
     request<ListeningTaskSummary[]>(`/listening/tasks${query({ level })}`),
+
+  listeningParts: (level: string) =>
+    request<ListeningPart[]>(`/listening/parts${query({ level })}`),
+
+  createListeningTask: (form: FormData) => upload<ListeningTask>("/listening/custom", form),
+
+  deleteListeningTask: (exerciseId: string) =>
+    request<void>(`/listening/tasks/${exerciseId}`, { method: "DELETE" }),
 
   listeningTask: (exerciseId: string) =>
     request<ListeningTask>(`/listening/tasks/${exerciseId}`),

@@ -60,3 +60,58 @@ def build_prompt(request: GenerationRequest, focus: list[str] | None = None) -> 
         f"- Format: {part_text}\n"
         f"- Target difficulty: {difficulty}\n"
     )
+
+
+LISTENING_SYSTEM_INSTRUCTIONS = """You are an experienced Cambridge English listening item writer.
+The user supplies the transcript of their own audio recording. Write
+comprehension items that can only be answered by listening carefully to that
+transcript. Do not invent facts that are not in it. Reply with valid JSON only:
+{
+  "title": string,
+  "instructions": string,
+  "topics": [TOPIC_ID, ...],
+  "items": [
+    {
+      "prompt": string,
+      "options": [string, ...],          // MULTIPLE_CHOICE only, 3 or 4 options
+      "answer": string,                  // MULTIPLE_CHOICE only, exactly one option
+      "answers": [string, ...],          // OPEN_CLOZE only, all accepted variants
+      "explanation": string             // must quote or paraphrase the transcript
+    }
+  ]
+}
+Rules:
+- Exactly one defensible answer per item.
+- Distractors must be plausible and clearly wrong according to the transcript.
+- Test gist, detail, attitude, opinion or inference, not spelling trivia.
+- Keep the language and paraphrase level appropriate to the CEFR level requested.
+- Use only topic ids from the supplied list.
+- Never mention that the exercise was auto-generated.
+"""
+
+
+def build_listening_prompt(
+    *,
+    level: str,
+    part: int,
+    exercise_type: str,
+    item_count: int,
+    transcript: str,
+    topic_ids: list[str],
+    instruction: str | None = None,
+) -> str:
+    """Prompt for items written from a transcript the user already owns."""
+
+    allowed = ", ".join(topic_ids) or "(no topic list supplied)"
+    extra = f"\nTask instruction given by the user: {instruction}" if instruction else ""
+    return (
+        f"{LISTENING_SYSTEM_INSTRUCTIONS}\n"
+        f"Request:\n"
+        f"- Level: {level}\n"
+        f"- Exam part: {part}\n"
+        f"- Item type: {exercise_type}\n"
+        f"- Number of items: {item_count}\n"
+        f"- Allowed topic ids: {allowed}"
+        f"{extra}\n\n"
+        f"Transcript:\n\"\"\"\n{transcript}\n\"\"\"\n"
+    )

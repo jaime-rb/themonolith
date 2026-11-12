@@ -353,6 +353,16 @@ export interface WritingInsights {
   disclaimer: string;
 }
 
+export interface ListeningPart {
+  level: string;
+  part: number;
+  name: string;
+  task_type: string;
+  item_count: number;
+  exercise_types: string[];
+  instructions: string;
+}
+
 export interface ListeningTaskSummary {
   id: string;
   level: string;
@@ -371,6 +381,7 @@ export interface ListeningTaskSummary {
   plays_left: number | null;
   playback_unlimited: boolean;
   attempted: boolean;
+  custom: boolean;
 }
 
 export interface ListeningPlayback {

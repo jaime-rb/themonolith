@@ -97,13 +97,20 @@ class DeepSeekProvider:
         return self.model.startswith(REASONING_MODELS)
 
     def _body(self, request: GenerationRequest) -> dict[str, Any]:
-        body: dict[str, Any] = {
-            "model": self.model,
-            "messages": [
+        return self._chat_body(
+            [
                 {"role": "system", "content": SYSTEM_MESSAGE},
                 {"role": "user", "content": build_prompt(request)},
-            ],
-            "max_tokens": self.max_tokens,
+            ]
+        )
+
+    def _chat_body(
+        self, messages: list[dict[str, str]], *, max_tokens: int | None = None
+    ) -> dict[str, Any]:
+        body: dict[str, Any] = {
+            "model": self.model,
+            "messages": messages,
+            "max_tokens": max_tokens or self.max_tokens,
             "stream": False,
         }
         if not self.is_reasoning_model:
@@ -184,9 +191,36 @@ class DeepSeekProvider:
 
     def generate_exercise(self, request: GenerationRequest) -> GeneratedExercise:
         message, payload = self._message(self._post(self._body(request)))
+        exercise = self._read_json(message, payload)
+        return GeneratedExercise(
+            payload=exercise,
+            provider=self.name,
+            model=str(payload.get("model") or self.model),
+            meta=self._meta(message, payload),
+        )
+
+    def complete_json(self, prompt: str, *, system: str | None = None) -> dict[str, Any]:
+        """Ask the model for a JSON object with a custom prompt.
+
+        Used by features that are not exercise generation (for example writing
+        listening items from a transcript the learner already owns).
+        """
+
+        messages: list[dict[str, str]] = []
+        if system:
+            messages.append({"role": "system", "content": system})
+        messages.append({"role": "user", "content": prompt})
+        message, payload = self._message(
+            self._post(self._chat_body(messages, max_tokens=self.max_tokens))
+        )
+        return self._read_json(message, payload)
+
+    def _read_json(
+        self, message: dict[str, Any], payload: dict[str, Any]
+    ) -> dict[str, Any]:
         content = message.get("content") or ""
         try:
-            exercise = parse_json_object(str(content))
+            return parse_json_object(str(content))
         except ValueError as exc:
             raise ExerciseGenerationUnavailable(
                 f"DeepSeek did not return usable JSON: {exc}.",
@@ -197,11 +231,13 @@ class DeepSeekProvider:
                 },
             ) from exc
 
-        response_model = str(payload.get("model") or self.model)
+    def _meta(
+        self, message: dict[str, Any], payload: dict[str, Any]
+    ) -> dict[str, Any]:
         meta: dict[str, Any] = {
             "provider_endpoint": self.endpoint,
             "requested_model": self.model,
-            "response_model": response_model,
+            "response_model": str(payload.get("model") or self.model),
             "finish_reason": (payload.get("choices") or [{}])[0].get("finish_reason"),
             "usage": payload.get("usage") or {},
             "response_format": "text" if self.is_reasoning_model else "json_object",
@@ -209,10 +245,4 @@ class DeepSeekProvider:
         reasoning = message.get("reasoning_content")
         if reasoning:
             meta["reasoning_characters"] = len(str(reasoning))
-
-        return GeneratedExercise(
-            payload=exercise,
-            provider=self.name,
-            model=response_model,
-            meta=meta,
-        )
+        return meta

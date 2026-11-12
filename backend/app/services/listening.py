@@ -43,6 +43,9 @@ def _summary(exercise: Exercise, state: PlaybackState, attempted: bool) -> dict[
         "plays_left": state.plays_left,
         "playback_unlimited": state.unlimited,
         "attempted": attempted,
+        # Tasks built from the learner's own audio can be deleted; curated
+        # content cannot.
+        "custom": exercise.id.startswith("custom-"),
     }
 
 

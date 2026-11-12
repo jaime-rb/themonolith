@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from app.constants import CATEGORIES, EXERCISE_TYPES, LEVEL_CODES
+from app.engines.exam.listening_parts import FALLBACK_PARTS
 
 TOPIC_ID_PATTERN = re.compile(r"^[A-Z][A-Z0-9_]{2,79}$")
 LEVEL_RANK = {code: index for index, code in enumerate(LEVEL_CODES)}
@@ -517,6 +518,48 @@ def _load_listening_tasks(catalog: Catalog, path: Path, level: str) -> None:
             continue
 
         audio = raw.get("audio") or {}
+        expected = FALLBACK_PARTS.get(level, ())
+        spec = next(
+            (candidate for candidate in expected if candidate.part == int(raw.get("part", 0))),
+            None,
+        )
+        exercise_type = str(raw.get("exercise_type", "MULTIPLE_CHOICE")).upper()
+        if spec is None:
+            _issue(
+                catalog,
+                "error",
+                "unknown_listening_part",
+                (
+                    f"{task_id}: part {raw.get('part')} does not exist in the {level} "
+                    f"listening paper (available: {', '.join(str(item.part) for item in expected)})"
+                ),
+                path,
+            )
+            continue
+        if exercise_type not in spec.exercise_types:
+            _issue(
+                catalog,
+                "error",
+                "type_part_mismatch",
+                (
+                    f"{task_id}: part {spec.part} of {level} ({spec.name}) uses "
+                    f"{', '.join(spec.exercise_types)}, not {exercise_type}"
+                ),
+                path,
+            )
+            continue
+        if len(raw.get("items") or []) != spec.item_count:
+            _issue(
+                catalog,
+                "warning",
+                "item_count_mismatch",
+                (
+                    f"{task_id}: part {spec.part} of {level} has {spec.item_count} items in "
+                    f"the exam; this task has {len(raw.get('items') or [])}. Accepted as a "
+                    "shortened sample."
+                ),
+                path,
+            )
         accepted.append(
             {
                 "id": task_id,
@@ -524,7 +567,7 @@ def _load_listening_tasks(catalog: Catalog, path: Path, level: str) -> None:
                 "part": int(raw.get("part", 1)),
                 "title": str(raw.get("title", task_id)),
                 "instructions": str(raw.get("instructions", "")),
-                "exercise_type": str(raw.get("exercise_type", "MULTIPLE_CHOICE")),
+                "exercise_type": exercise_type,
                 "difficulty": int(raw.get("difficulty", 2)),
                 "topics": _as_string_list(raw.get("topics")),
                 "transcript": transcript,

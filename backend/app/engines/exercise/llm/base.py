@@ -32,6 +32,22 @@ class LLMProvider(Protocol):
         """Return a structured exercise payload ready for validation."""
 
 
+class JsonCompletionProvider(Protocol):
+    """Optional capability: ask the model for a JSON object from any prompt.
+
+    Exercise generation is not the only place a model is useful; listening
+    items written from a user's transcript need the same transport with a
+    different prompt. Keeping it as a separate protocol means a provider can
+    support one capability without pretending to support the other.
+    """
+
+    name: str
+    model: str
+
+    def complete_json(self, prompt: str, *, system: str | None = None) -> dict[str, Any]:
+        """Return the parsed JSON object the model produced."""
+
+
 class ExerciseGenerationUnavailable(Exception):
     """Raised when no provider or no content can satisfy the request."""
 
