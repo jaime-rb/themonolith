@@ -1,0 +1,36 @@
+Sound effects
+=============
+
+Both files come from Freesound and are used here as interface feedback for
+answer grading. They are not part of the Cambridge English Trainer curriculum
+content and are not exam material.
+
+  correct.mp3
+    Source : Freesound, upload by "freesound_community"
+    Original file name: freesound_community-correct-choice-43861.mp3
+    Length : 0.53 s
+
+  incorrect.mp3
+    Source : Freesound, upload by "lesiakower"
+    Original file name: lesiakower-error-mistake-sound-effect-incorrect-answer-437420.mp3
+    Length : 1.75 s
+
+Licence
+-------
+
+Each Freesound upload carries its own licence (CC0, CC-BY or CC-BY-NC), and that
+licence travels with the file. Check the licence shown on each sound's page
+before redistributing this repository or publishing a build:
+
+  https://freesound.org/s/43861
+  https://freesound.org/s/437420
+
+If either upload is Attribution (CC-BY), credit the uploader in any public build.
+If either is NonCommercial (CC-BY-NC), it must not be used in a paid product.
+
+Replacing the sounds
+--------------------
+
+Any MP3 or OGG works; keep the file names or edit SOURCES in
+frontend/src/services/sound.ts. The player only needs the files to be reachable
+as /sounds/correct.mp3 and /sounds/incorrect.mp3.

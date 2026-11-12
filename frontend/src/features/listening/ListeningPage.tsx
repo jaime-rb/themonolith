@@ -4,6 +4,7 @@ import { Badge, EmptyState, ErrorPanel, Loading, PageHeader } from "../../compon
 import { useLevel } from "../../context/LevelContext";
 import { useAsync } from "../../hooks/useAsync";
 import { api } from "../../services/api";
+import { playOutcome } from "../../services/sound";
 import type {
   ListeningPaper,
   ListeningPlayback,
@@ -223,6 +224,7 @@ export function ListeningPage() {
         task.items.map((item) => ({ item_id: item.id, answer: answers[item.id] ?? "" })),
       );
       setResult(submission);
+      playOutcome(submission.results);
       setUnlimited(true);
       setPlaysLeft(null);
       const revealed = await api.listeningTranscript(task.id).catch(() => null);

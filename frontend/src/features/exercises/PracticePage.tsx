@@ -4,6 +4,7 @@ import { Badge, DifficultyDots, ErrorPanel, Loading, PageHeader } from "../../co
 import { useLevel } from "../../context/LevelContext";
 import { useAsync } from "../../hooks/useAsync";
 import { ApiError, api } from "../../services/api";
+import { playOutcome } from "../../services/sound";
 import type { Exercise, SubmissionResult, TopicDetail } from "../../types";
 import { categoryLabel } from "../../utils/format";
 
@@ -147,6 +148,7 @@ export function PracticePage() {
         currentSession,
       );
       setResult(submission);
+      playOutcome(submission.results);
       window.localStorage.removeItem(`cambridge:draft:${exercise.id}`);
       if (currentSession) {
         api.finishSession(currentSession).catch(() => undefined);

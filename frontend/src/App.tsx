@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import { Loading } from "./components/ui";
@@ -19,6 +19,7 @@ import { TopicsPage } from "./features/topics/TopicsPage";
 import { VocabularyPage } from "./features/vocabulary/VocabularyPage";
 import { WritingPage } from "./features/writing/WritingPage";
 import { NotFoundPage } from "./pages/ComingSoonPage";
+import { preloadSounds } from "./services/sound";
 
 // Recharts is only needed on the Statistics screen, so it is loaded on demand.
 const StatisticsPage = lazy(() =>
@@ -29,6 +30,12 @@ const StatisticsPage = lazy(() =>
 
 export default function App() {
   const { profile, loading } = useProfile();
+
+  // The two feedback clips are a few kilobytes; fetching them while the learner
+  // reads the dashboard means the first verdict does not wait for a download.
+  useEffect(() => {
+    preloadSounds();
+  }, []);
 
   if (loading) return <Loading label="Starting Cambridge English Trainer…" />;
   if (!profile) return <ProfilePickerPage />;

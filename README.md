@@ -210,7 +210,14 @@ Notes on behaviour:
     adjusted performance, evolution with a moving average and comparison with
     the previous period.
 13. **Switch levels and profiles** without losing history.
-14. **Re-import** the JSON catalogue from the Settings screen.
+14. **Hear the verdict**: a short clip when an answer is right or wrong, in
+    every screen that grades one. It plays once per submission, not once per
+    item, and can be turned off in Settings. See
+    [`frontend/public/sounds/NOTICE.txt`](frontend/public/sounds/NOTICE.txt) for
+    the origin and licence of the two files.
+15. **Review vocabulary** from an imported word list, choosing which levels to
+    mix in the session.
+16. **Re-import** the JSON catalogue from the Settings screen.
 
 ## Project layout
 
@@ -235,13 +242,15 @@ Notes on behaviour:
 │   ├── alembic/                 # migrations
 │   └── tests/
 ├── frontend/
+│   ├── public/sounds/           # answer feedback clips + their licence notice
 │   └── src/
 │       ├── components/          # layout, profile menu and shared UI
 │       ├── context/             # profile and level selection
-│       ├── features/            # dashboard, topics, exercises, profiles, stats…
+│       ├── features/            # dashboard, topics, exercises, profiles, stats
 │       ├── hooks/
 │       ├── pages/
 │       ├── services/api.ts
+│       ├── services/sound.ts    # right/wrong clips, one per submission
 │       ├── styles/global.css
 │       └── types.ts
 ├── data/

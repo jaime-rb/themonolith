@@ -4,6 +4,7 @@ import { Badge, ErrorPanel, Loading, PageHeader } from "../../components/ui";
 import { useLevel } from "../../context/LevelContext";
 import { useProfile } from "../../context/ProfileContext";
 import { ApiError, api } from "../../services/api";
+import { playOutcome } from "../../services/sound";
 import type { Exercise, PlanStep, StudySession, SubmissionResult } from "../../types";
 import { categoryLabel, percent, reasonLabel, reasonTone } from "../../utils/format";
 
@@ -104,6 +105,7 @@ export function AdaptiveSessionPage() {
         session.id,
       );
       setResult(submission);
+      playOutcome(submission.results);
       setOutcomes((previous) => [
         ...previous,
         {

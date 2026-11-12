@@ -5,6 +5,7 @@ import { useLevel } from "../../context/LevelContext";
 import { useProfile } from "../../context/ProfileContext";
 import { useAsync } from "../../hooks/useAsync";
 import { api } from "../../services/api";
+import { isSoundEnabled, playSound, setSoundEnabled } from "../../services/sound";
 
 export function SettingsPage() {
   const { level, levels, setLevel } = useLevel();
@@ -12,6 +13,9 @@ export function SettingsPage() {
   const healthState = useAsync(() => api.health(), []);
   const examState = useAsync(() => api.examOptions(), []);
   const [importing, setImporting] = useState(false);
+  // Local to this device, so it is state read from storage rather than the
+  // profile: sound on a shared laptop is a device question, not a learner one.
+  const [sound, setSound] = useState(() => isSoundEnabled());
   const [report, setReport] = useState<Record<string, unknown> | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
 
@@ -116,6 +120,55 @@ export function SettingsPage() {
             Sign out of this device
           </button>
         </div>
+      </section>
+
+      <section className="panel">
+        <div className="panel__header">
+          <div>
+            <h2>Answer sounds</h2>
+            <p>
+              A short clip when you answer, so you do not have to look away from the question to
+              know whether it was right. It plays once per submission, not once per item, and
+              &quot;Not sure&quot; in the word review stays silent because it is not a verdict.
+            </p>
+          </div>
+          <Badge tone={sound ? "success" : "neutral"}>{sound ? "On" : "Off"}</Badge>
+        </div>
+        <label className="checkbox">
+          <input
+            type="checkbox"
+            checked={sound}
+            onChange={(event) => {
+              const next = event.target.checked;
+              setSound(next);
+              setSoundEnabled(next);
+              if (next) playSound("correct");
+            }}
+          />
+          <span>Play a sound when an answer is right or wrong</span>
+        </label>
+        <div className="button-row">
+          <button
+            type="button"
+            className="button button--small button--secondary"
+            onClick={() => playSound("correct")}
+            disabled={!sound}
+          >
+            Test correct
+          </button>
+          <button
+            type="button"
+            className="button button--small button--secondary"
+            onClick={() => playSound("incorrect")}
+            disabled={!sound}
+          >
+            Test incorrect
+          </button>
+        </div>
+        <p className="muted">
+          The preference is stored on this device rather than on the profile, so it carries over
+          when you switch learner and is cleared only with the site data.
+        </p>
       </section>
 
       <div className="columns">

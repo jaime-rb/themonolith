@@ -3,6 +3,7 @@ import { Badge, EmptyState, ErrorPanel, Loading, PageHeader } from "../../compon
 import { useLevel } from "../../context/LevelContext";
 import { useAsync } from "../../hooks/useAsync";
 import { api } from "../../services/api";
+import { playOutcome } from "../../services/sound";
 import type {
   MockExam,
   MockExamReport,
@@ -110,6 +111,7 @@ export function MockExamsPage() {
       try {
         const finished = await api.submitMockExam(exam.id, answersRef.current);
         setReport(finished);
+        playOutcome(finished.results ?? []);
         setExam(finished);
         historyState.reload();
         readinessState.reload();

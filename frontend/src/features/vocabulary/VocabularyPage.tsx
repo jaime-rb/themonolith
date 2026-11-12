@@ -3,6 +3,7 @@ import { Badge, EmptyState, ErrorPanel, Loading, PageHeader } from "../../compon
 import { useLevel } from "../../context/LevelContext";
 import { useAsync } from "../../hooks/useAsync";
 import { api } from "../../services/api";
+import { playSound } from "../../services/sound";
 import type { VocabularyStats, VocabularyWord } from "../../types";
 
 const STATUS_TONE: Record<VocabularyWord["status"], "neutral" | "info" | "success"> = {
@@ -96,6 +97,9 @@ export function VocabularyPage() {
     setBusy(true);
     try {
       await api.reviewWord(current.id, result);
+      // "Not sure" is not a verdict, so it gets no sound: the two clips mean
+      // "you knew it" and "you did not", and neither is what it says.
+      if (result !== "unsure") playSound(result === "known" ? "correct" : "incorrect");
       // The counters live outside the card, so they must not lag one review
       // behind what the learner just did.
       statsState.reload();
