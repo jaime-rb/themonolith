@@ -131,7 +131,7 @@ export function ListeningPage() {
       .then(() => setPlaying(true))
       .catch(() => {
         setPlaying(false);
-        setError("The browser blocked playback. Press play again to start the audio.");
+        setError("El navegador ha bloqueado la reproducción. Pulsa play otra vez para empezar el audio.");
       });
   }, [audioSrc]);
 
@@ -160,7 +160,7 @@ export function ListeningPage() {
       setUnlimited(detail.playback_unlimited);
       if (detail.transcript) setTranscript(detail.transcript);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Could not open the task");
+      setError(caught instanceof Error ? caught.message : "No se pudo abrir la tarea");
     } finally {
       setBusy(false);
     }
@@ -189,7 +189,7 @@ export function ListeningPage() {
 
       if (playback.audio_available) {
         if (!playback.token) {
-          setError("The server did not return a playback token. Press play again.");
+          setError("El servidor no devolvió un permiso de reproducción. Pulsa play otra vez.");
           return;
         }
         const url = api.listeningAudioUrl(task.id, playback.token);
@@ -204,10 +204,10 @@ export function ListeningPage() {
       }
 
       setError(
-        "This browser has no speech synthesis, and this task ships without recorded audio.",
+        "Este navegador no tiene síntesis de voz y esta tarea no incluye audio grabado.",
       );
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Could not start playback");
+      setError(caught instanceof Error ? caught.message : "No se pudo iniciar la reproducción");
     } finally {
       setPlayBusy(false);
     }
@@ -231,7 +231,7 @@ export function ListeningPage() {
       if (revealed) setTranscript(revealed.transcript);
       tasksState.reload();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Could not submit your answers");
+      setError(caught instanceof Error ? caught.message : "No se pudieron enviar tus respuestas");
     } finally {
       setBusy(false);
     }
@@ -250,7 +250,7 @@ export function ListeningPage() {
 
   async function createTask() {
     if (!selectedPart) {
-      setCreatorError("Choose the part of the exam you want to practise.");
+      setCreatorError("Elige la parte del examen que quieres practicar.");
       return;
     }
     setCreating(true);
@@ -276,7 +276,7 @@ export function ListeningPage() {
       setUnlimited(created.playback_unlimited);
     } catch (caught) {
       setCreatorError(
-        caught instanceof Error ? caught.message : "Could not create the task",
+        caught instanceof Error ? caught.message : "No se pudo crear la tarea",
       );
     } finally {
       setCreating(false);
@@ -290,7 +290,7 @@ export function ListeningPage() {
       await api.deleteListeningTask(id);
       tasksState.reload();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Could not delete the task");
+      setError(caught instanceof Error ? caught.message : "No se pudo borrar la tarea");
     } finally {
       setBusy(false);
     }
@@ -302,7 +302,7 @@ export function ListeningPage() {
   const isPlaying = playing || synthesis.speaking;
   const canPlay = Boolean(task) && (unlimited || !examMode || (playsLeft ?? 0) > 0);
 
-  if (tasksState.loading && !tasksState.data) return <Loading label="Loading listening tasks…" />;
+  if (tasksState.loading && !tasksState.data) return <Loading label="Cargando las tareas de listening…" />;
   if (tasksState.error) return <ErrorPanel message={tasksState.error} onRetry={tasksState.reload} />;
 
   const tasks = tasksState.data ?? [];
@@ -332,8 +332,8 @@ export function ListeningPage() {
         <section className="panel">
           <div className="panel__header">
             <div>
-              <h2>Tasks</h2>
-              <p>Choose a task, listen, then answer before revealing the transcript.</p>
+              <h2>Tareas</h2>
+              <p>Elige una tarea, escucha y responde antes de revelar la transcripción.</p>
             </div>
             <div className="inline-actions">
               <Badge tone="neutral">{tasks.length} tasks</Badge>
@@ -346,7 +346,7 @@ export function ListeningPage() {
                   setCreatorOpen(false);
                 }}
               >
-                {autoPaperOpen ? "Cancel" : "Generate full paper"}
+                {autoPaperOpen ? "Cancelar" : "Generar examen completo"}
               </button>
               <button
                 type="button"
@@ -357,7 +357,7 @@ export function ListeningPage() {
                   setAutoPaperOpen(false);
                 }}
               >
-                {transcribeOpen ? "Cancel" : "Transcribe audio"}
+                {transcribeOpen ? "Cancelar" : "Transcribir audio"}
               </button>
               <button
                 type="button"
@@ -369,7 +369,7 @@ export function ListeningPage() {
                   setCreatorError(null);
                 }}
               >
-                {creatorOpen ? "Cancel" : "Add transcript"}
+                {creatorOpen ? "Cancelar" : "Añadir transcripción"}
               </button>
             </div>
           </div>
@@ -448,14 +448,14 @@ export function ListeningPage() {
               {creatorError && <ErrorPanel message={creatorError} />}
               <div className="grid-2">
                 <label className="field">
-                  <span>Exam part</span>
+                  <span>Parte del examen</span>
                   <select
                     value={selectedPart ?? ""}
                     onChange={(event) =>
                       setSelectedPart(event.target.value ? Number(event.target.value) : null)
                     }
                   >
-                    <option value="">Select a part…</option>
+                    <option value="">Elige una parte…</option>
                     {parts.map((entry) => (
                       <option key={entry.part} value={entry.part}>
                         Part {entry.part} · {entry.name} ({entry.item_count} questions)
@@ -464,7 +464,7 @@ export function ListeningPage() {
                   </select>
                 </label>
                 <label className="field">
-                  <span>Plays allowed before submitting</span>
+                  <span>Reproducciones permitidas antes de enviar</span>
                   <select
                     value={creatorPlayLimit}
                     onChange={(event) => setCreatorPlayLimit(Number(event.target.value))}
@@ -486,7 +486,7 @@ export function ListeningPage() {
               )}
 
               <label className="field">
-                <span>Title (optional)</span>
+                <span>Título (opcional)</span>
                 <input
                   type="text"
                   value={creatorTitle}
@@ -501,12 +501,12 @@ export function ListeningPage() {
                   rows={8}
                   value={creatorTranscript}
                   onChange={(event) => setCreatorTranscript(event.target.value)}
-                  placeholder="Paste what is said in the recording, as accurately as you can."
+                  placeholder="Pega lo que se dice en la grabación, con la mayor exactitud posible."
                 />
               </label>
 
               <label className="field">
-                <span>Audio file (optional)</span>
+                <span>Archivo de audio (opcional)</span>
                 <input
                   type="file"
                   accept="audio/*,.mp3,.m4a,.ogg,.wav,.webm"
@@ -525,14 +525,14 @@ export function ListeningPage() {
                   onClick={() => void createTask()}
                   disabled={creating || !selectedPart || transcriptWords < 80}
                 >
-                  {creating ? "Writing questions…" : "Create task"}
+                  {creating ? "Escribiendo las preguntas…" : "Crear tarea"}
                 </button>
               </div>
             </div>
           )}
 
           {tasks.length === 0 ? (
-            <EmptyState title="No listening tasks for this level" />
+            <EmptyState title="No hay tareas de listening para este nivel" />
           ) : (
             <div className="topic-grid">
               {tasks.map((entry) => (
@@ -540,7 +540,7 @@ export function ListeningPage() {
                   <div className="topic-card__top">
                     <Badge tone="info">Part {entry.part}</Badge>
                     <span className="muted">{categoryLabel(entry.exercise_type)}</span>
-                    {entry.custom && <Badge tone="neutral">Yours</Badge>}
+                    {entry.custom && <Badge tone="neutral">Tuya</Badge>}
                   </div>
                   <h3>{entry.title}</h3>
                   <p>{entry.instructions}</p>
@@ -548,7 +548,7 @@ export function ListeningPage() {
                     <span className="muted">
                       {entry.item_count} questions · up to {entry.play_limit} plays
                     </span>
-                    {entry.attempted && <Badge tone="success">Done</Badge>}
+                    {entry.attempted && <Badge tone="success">Hecha</Badge>}
                     <button
                       type="button"
                       className="button button--small"
@@ -581,7 +581,7 @@ export function ListeningPage() {
             <div className="exercise-intro__meta">
               <Badge tone="info">Part {task.part}</Badge>
               <Badge tone={task.audio_mode === "SYNTHESISED" ? "warning" : "success"}>
-                {task.audio_mode === "SYNTHESISED" ? "Synthesised audio" : "Recorded audio"}
+                {task.audio_mode === "SYNTHESISED" ? "Audio sintetizado" : "Audio grabado"}
               </Badge>
               <span className="muted">
                 {task.items.length} questions · {formatTime(elapsed)}
@@ -597,7 +597,7 @@ export function ListeningPage() {
                 onClick={() => void playAudio()}
                 disabled={isPlaying || playBusy || !canPlay || Boolean(result)}
               >
-                {isPlaying ? "Playing…" : playsUsed === 0 ? "Play" : "Play again"}
+                {isPlaying ? "Reproduciendo…" : playsUsed === 0 ? "Reproducir" : "Reproducir otra vez"}
               </button>
               {isPlaying && (
                 <button type="button" className="button button--secondary" onClick={stopAudio}>
@@ -606,10 +606,10 @@ export function ListeningPage() {
               )}
               <span className="muted">
                 {unlimited
-                  ? "Unlimited replays after submitting"
+                  ? "Reproducciones ilimitadas tras enviar"
                   : examMode
                     ? `${playsLeft ?? 0} of ${task.play_limit} plays left`
-                    : "Practice mode · replays not counted"}
+                    : "Modo práctica · las repeticiones no cuentan"}
               </span>
               <label className="checkbox">
                 <input
@@ -618,7 +618,7 @@ export function ListeningPage() {
                   onChange={(event) => setExamMode(!event.target.checked)}
                   disabled={Boolean(result) || unlimited}
                 />
-                <span>Allow unlimited replays</span>
+                <span>Permitir reproducciones ilimitadas</span>
               </label>
             </div>
             {task.audio_available && (
@@ -634,14 +634,14 @@ export function ListeningPage() {
                 onPlay={() => setPlaying(true)}
                 onError={() => {
                   setPlaying(false);
-                  setError("The audio could not be loaded. Press play to request it again.");
+                  setError("No se pudo cargar el audio. Pulsa play para volver a pedirlo.");
                 }}
               />
             )}
             <p className="muted">
               {task.audio_available
-                ? "Recorded audio streamed by the server. The play limit is counted server-side, so reloading the page does not grant extra plays."
-                : "The voice is generated locally by your browser, so pronunciation and accent are not exam-authentic."}{" "}
+                ? "Audio grabado servido por el servidor. El límite de reproducciones se cuenta en el servidor, así que recargar la página no da reproducciones extra."
+                : "La voz la genera tu navegador, así que la pronunciación y el acento no son los del examen real."}{" "}
               In exam mode the transcript stays hidden until you submit.
             </p>
           </section>
@@ -657,7 +657,7 @@ export function ListeningPage() {
               }`}
             >
               <div>
-                <span className="score-banner__label">Your score</span>
+                <span className="score-banner__label">Tu puntuación</span>
                 <strong>
                   {result.score} / {result.max_score} · {result.percentage}%
                 </strong>
@@ -691,7 +691,7 @@ export function ListeningPage() {
 
                   {item.options.length > 0 ? (
                     <fieldset className="options" disabled={Boolean(result)}>
-                      <legend className="sr-only">Choose one option</legend>
+                      <legend className="sr-only">Elige una opción</legend>
                       {item.options.map((option, index) => {
                         const inputId = `${item.id}-${index}`;
                         return (
@@ -714,14 +714,14 @@ export function ListeningPage() {
                     </fieldset>
                   ) : (
                     <label className="field">
-                      <span>Your answer</span>
+                      <span>Tu respuesta</span>
                       <input
                         type="text"
                         value={answers[item.id] ?? ""}
                         disabled={Boolean(result)}
                         autoComplete="off"
                         spellCheck={false}
-                        placeholder="Type the missing words"
+                        placeholder="Escribe las palabras que faltan"
                         onChange={(event) =>
                           setAnswers((previous) => ({ ...previous, [item.id]: event.target.value }))
                         }
@@ -733,7 +733,7 @@ export function ListeningPage() {
                     <div
                       className={`feedback feedback--${outcome.is_correct ? "correct" : "incorrect"}`}
                     >
-                      <strong>{outcome.is_correct ? "Correct" : "Incorrect"}</strong>
+                      <strong>{outcome.is_correct ? "Correcto" : "Incorrecto"}</strong>
                       {!outcome.is_correct && outcome.correct_answers.length > 0 && (
                         <p>
                           Correct answer: <strong>{outcome.correct_answers[0]}</strong>
@@ -757,7 +757,7 @@ export function ListeningPage() {
                 </button>
               ) : (
                 <button type="submit" className="button" disabled={!allAnswered || busy}>
-                  {busy ? "Correcting…" : "Submit answers"}
+                  {busy ? "Corrigiendo…" : "Enviar respuestas"}
                 </button>
               )}
             </div>
@@ -767,8 +767,8 @@ export function ListeningPage() {
             <section className="panel">
               <div className="panel__header">
                 <div>
-                  <h2>Transcript</h2>
-                  <p>Revealed after submitting so you can check what you missed.</p>
+                  <h2>Transcripción</h2>
+                  <p>Se revela al enviar, para que puedas comprobar qué se te escapó.</p>
                 </div>
               </div>
               <div className="transcript">{transcript}</div>
@@ -781,7 +781,7 @@ export function ListeningPage() {
 
           {result && (
             <section className="panel">
-              <h2>Distractor analysis</h2>
+              <h2>Análisis de distractores</h2>
               <p className="muted">
                 Wrong answers usually follow a word you heard, not the meaning. Compare each
                 incorrect option with the transcript.
@@ -796,7 +796,7 @@ export function ListeningPage() {
                     </li>
                   ))}
                 {result.results.every((entry) => entry.is_correct) && (
-                  <li>No incorrect answers to analyse.</li>
+                  <li>No hay respuestas incorrectas que analizar.</li>
                 )}
               </ul>
             </section>
@@ -805,8 +805,8 @@ export function ListeningPage() {
       )}
 
       <p className="muted">
-        Need exam-style timing? Use <Link to="/mock-exams">Mock Exams</Link> when it becomes
-        available.
+        ¿Necesitas el tiempo real del examen? Usa{" "}
+        <Link to="/mock-exams">Exámenes completos</Link> cuando quieras.
       </p>
     </div>
   );

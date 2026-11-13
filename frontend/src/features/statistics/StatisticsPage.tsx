@@ -17,13 +17,13 @@ import { useLevel } from "../../context/LevelContext";
 import { useAsync } from "../../hooks/useAsync";
 import { api } from "../../services/api";
 import type { ChangeInfo, ExerciseTypeStats, TrendInfo } from "../../types";
-import { categoryLabel, percent } from "../../utils/format";
+import { categoryLabel, exerciseLabel, percent } from "../../utils/format";
 
 const PRESETS = [
-  { label: "7 days", days: 7 },
-  { label: "30 days", days: 30 },
-  { label: "90 days", days: 90 },
-  { label: "365 days", days: 365 },
+  { label: "7 días", days: 7 },
+  { label: "30 días", days: 30 },
+  { label: "90 días", days: 90 },
+  { label: "365 días", days: 365 },
 ];
 
 const EXERCISE_TYPES = [
@@ -42,17 +42,17 @@ function isoDay(offsetDays = 0): string {
 }
 
 function trendLabel(trend: TrendInfo): { text: string; tone: "success" | "danger" | "neutral" } {
-  if (trend.direction === "improving") return { text: "Improving", tone: "success" };
-  if (trend.direction === "declining") return { text: "Declining", tone: "danger" };
-  if (trend.direction === "stable") return { text: "Stable", tone: "neutral" };
-  return { text: "Not enough data", tone: "neutral" };
+  if (trend.direction === "improving") return { text: "Mejorando", tone: "success" };
+  if (trend.direction === "declining") return { text: "Empeorando", tone: "danger" };
+  if (trend.direction === "stable") return { text: "Estable", tone: "neutral" };
+  return { text: "Datos insuficientes", tone: "neutral" };
 }
 
 function changeText(change: ChangeInfo): string {
-  if (change.absolute === null) return "No comparable period";
+  if (change.absolute === null) return "Sin periodo comparable";
   const points = (change.absolute * 100).toFixed(1);
   const sign = change.absolute > 0 ? "+" : "";
-  return `${sign}${points} pp vs previous period`;
+  return `${sign}${points} pp frente al periodo anterior`;
 }
 
 function changeTone(change: ChangeInfo): "success" | "danger" | "neutral" {
@@ -91,7 +91,7 @@ export function StatisticsPage() {
   const overview = overviewState.data;
   const loading = overviewState.loading && !overview;
 
-  if (loading) return <Loading label="Calculating your statistics…" />;
+  if (loading) return <Loading label="Calculando tus estadísticas…" />;
   if (overviewState.error && !overview)
     return <ErrorPanel message={overviewState.error} onRetry={overviewState.reload} />;
   if (!overview) return null;
@@ -103,42 +103,42 @@ export function StatisticsPage() {
   return (
     <div className="stack">
       <PageHeader
-        title="Statistics"
-        subtitle={`General performance and evolution for ${level}, calculated from your recorded answers.`}
+        title="Estadísticas"
+        subtitle={`Rendimiento general y evolución para ${level}, calculado a partir de tus respuestas registradas.`}
         actions={
           <Link to="/progress" className="button button--secondary">
-            Topic progress
+            Progreso por tema
           </Link>
         }
       />
 
-      <section className="filters" aria-label="Statistics filters">
+      <section className="filters" aria-label="Filtros de estadísticas">
         <label className="field">
-          <span>Period</span>
+          <span>Periodo</span>
           <select value={days} onChange={(event) => setDays(Number(event.target.value))}>
             {PRESETS.map((preset) => (
               <option key={preset.days} value={preset.days}>
-                Last {preset.label}
+                Últimos {preset.label}
               </option>
             ))}
           </select>
         </label>
         <label className="field">
-          <span>Granularity</span>
+          <span>Granularidad</span>
           <select value={granularity} onChange={(event) => setGranularity(event.target.value)}>
-            <option value="">Automatic</option>
-            <option value="day">Day</option>
-            <option value="week">Week</option>
-            <option value="month">Month</option>
+            <option value="">Automática</option>
+            <option value="day">Día</option>
+            <option value="week">Semana</option>
+            <option value="month">Mes</option>
           </select>
         </label>
         <label className="field">
-          <span>Exercise type</span>
+          <span>Tipo de ejercicio</span>
           <select value={exerciseType} onChange={(event) => setExerciseType(event.target.value)}>
-            <option value="">All types</option>
+            <option value="">Todos los tipos</option>
             {EXERCISE_TYPES.map((type) => (
               <option key={type} value={type}>
-                {categoryLabel(type)}
+                {exerciseLabel(type)}
               </option>
             ))}
           </select>
@@ -155,24 +155,24 @@ export function StatisticsPage() {
         </p>
       )}
 
-      <section className="stat-grid" aria-label="General performance">
+      <section className="stat-grid" aria-label="Rendimiento general">
         <StatCard
-          label="Answers"
+          label="Respuestas"
           value={overview.attempts}
           helper={`${overview.exercises} exercises · ${overview.active_days} active days`}
         />
         <StatCard
-          label="Accuracy"
+          label="Acierto"
           value={percent(overview.accuracy, 1)}
           helper={compare ? changeText(compare.accuracy_change) : undefined}
         />
         <StatCard
-          label="Difficulty-adjusted"
+          label="Ajustado por dificultad"
           value={percent(overview.adjusted_accuracy, 1)}
           helper={`Expected ${percent(overview.expected_accuracy, 1)} at this difficulty`}
         />
         <StatCard
-          label="Current streak"
+          label="Racha actual"
           value={`${overview.streak}d`}
           helper={`${overview.correct} correct · ${overview.incorrect} incorrect`}
         />
@@ -180,13 +180,13 @@ export function StatisticsPage() {
 
       <section className="stat-grid stat-grid--three">
         <StatCard
-          label="Coverage"
+          label="Cobertura"
           value={percent(overview.coverage)}
           helper={`${overview.topics_practised} of ${overview.topics_available} topics`}
         />
-        <StatCard label="Average mastery" value={percent(overview.average_mastery)} helper="Topics with activity" />
+        <StatCard label="Dominio medio" value={percent(overview.average_mastery)} helper="Temas con actividad" />
         <StatCard
-          label="Open errors"
+          label="Errores abiertos"
           value={overview.errors_open}
           helper={`${overview.errors_resolved} resolved this period`}
         />
@@ -195,7 +195,7 @@ export function StatisticsPage() {
       <section className="panel">
         <div className="panel__header">
           <div>
-            <h2>By exercise type</h2>
+            <h2>Por tipo de ejercicio</h2>
             <p>
               Weighted accuracy, volume and change against the previous period. Sorted from weakest
               to strongest.
@@ -205,9 +205,9 @@ export function StatisticsPage() {
         </div>
 
         {typeState.loading && !typeState.data ? (
-          <Loading label="Loading exercise types…" />
+          <Loading label="Cargando los tipos de ejercicio…" />
         ) : types.length === 0 ? (
-          <EmptyState title="No answers of this type yet">
+          <EmptyState title="Todavía no hay respuestas de este tipo">
             Try a different period, level or exercise type.
           </EmptyState>
         ) : (
@@ -230,10 +230,10 @@ export function StatisticsPage() {
                     formatter={(value: number) => percent(value, 1)}
                     labelFormatter={(value: string) => categoryLabel(value)}
                   />
-                  <Bar dataKey="accuracy" name="Accuracy" fill="#0f5f5a" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="accuracy" name="Acierto" fill="#0f5f5a" radius={[6, 6, 0, 0]} />
                   <Bar
                     dataKey="adjusted_accuracy"
-                    name="Difficulty-adjusted"
+                    name="Ajustado"
                     fill="#b98a2f"
                     radius={[6, 6, 0, 0]}
                   />
@@ -245,13 +245,13 @@ export function StatisticsPage() {
               <table className="data-table">
                 <thead>
                   <tr>
-                    <th scope="col">Type</th>
-                    <th scope="col">Answers</th>
-                    <th scope="col">Accuracy</th>
-                    <th scope="col">Adjusted</th>
-                    <th scope="col">Last 7 days</th>
-                    <th scope="col">Change</th>
-                    <th scope="col">Trend</th>
+                    <th scope="col">Tipo</th>
+                    <th scope="col">Respuestas</th>
+                    <th scope="col">Acierto</th>
+                    <th scope="col">Ajustado</th>
+                    <th scope="col">Últimos 7 días</th>
+                    <th scope="col">Cambio</th>
+                    <th scope="col">Tendencia</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -299,7 +299,7 @@ export function StatisticsPage() {
       <section className="panel">
         <div className="panel__header">
           <div>
-            <h2>Evolution</h2>
+            <h2>Evolución</h2>
             <p>
               Accuracy with a 7-point moving average and answer volume. Empty periods show as zero;
               nothing is interpolated.
@@ -316,9 +316,9 @@ export function StatisticsPage() {
         </div>
 
         {evolutionState.loading && !evolution ? (
-          <Loading label="Loading evolution…" />
+          <Loading label="Cargando la evolución…" />
         ) : !evolution || evolution.points.length === 0 ? (
-          <EmptyState title="No evolution data" />
+          <EmptyState title="Sin datos de evolución" />
         ) : (
           <>
             <div className="chart">
@@ -335,7 +335,7 @@ export function StatisticsPage() {
                   <YAxis yAxisId="volume" orientation="right" tick={{ fontSize: 11 }} />
                   <Tooltip
                     formatter={(value, name) =>
-                      name === "Answers"
+                      name === "Respuestas"
                         ? String(value ?? 0)
                         : percent(Number(value ?? 0), 1)
                     }
@@ -344,7 +344,7 @@ export function StatisticsPage() {
                   <Bar
                     yAxisId="volume"
                     dataKey="attempts"
-                    name="Answers"
+                    name="Respuestas"
                     fill="#dfd9c9"
                     radius={[3, 3, 0, 0]}
                   />
@@ -352,7 +352,7 @@ export function StatisticsPage() {
                     yAxisId="accuracy"
                     type="monotone"
                     dataKey="accuracy"
-                    name="Accuracy"
+                    name="Acierto"
                     stroke="#0f5f5a"
                     strokeWidth={1.5}
                     dot={false}
@@ -377,14 +377,14 @@ export function StatisticsPage() {
         <section className="panel">
           <div className="panel__header">
             <div>
-              <h2>By skill</h2>
-              <p>All exercise types combined.</p>
+              <h2>Por destreza</h2>
+              <p>Todos los tipos de ejercicio combinados.</p>
             </div>
           </div>
           {skillState.loading && !skillState.data ? (
-            <Loading label="Loading skills…" />
+            <Loading label="Cargando las destrezas…" />
           ) : !skillState.data || skillState.data.length === 0 ? (
-            <EmptyState title="No skill data" />
+            <EmptyState title="Sin datos por destreza" />
           ) : (
             <ul className="bar-list">
               {skillState.data.map((row) => (
@@ -392,7 +392,7 @@ export function StatisticsPage() {
                   <div className="bar-list__head">
                     <span>{categoryLabel(row.skill)}</span>
                     <span className="muted">
-                      {percent(row.accuracy, 1)} · {row.attempts} answers
+                      {percent(row.accuracy, 1)} · {row.attempts} respuestas
                     </span>
                   </div>
                   <div className="meter">
@@ -407,14 +407,14 @@ export function StatisticsPage() {
         <section className="panel">
           <div className="panel__header">
             <div>
-              <h2>Weakest topics</h2>
-              <p>Lowest accuracy in this period.</p>
+              <h2>Temas más flojos</h2>
+              <p>Menor acierto en este periodo.</p>
             </div>
           </div>
           {topicState.loading && !topicState.data ? (
-            <Loading label="Loading topics…" />
+            <Loading label="Cargando los temas…" />
           ) : !topicState.data || topicState.data.length === 0 ? (
-            <EmptyState title="No topic data" />
+            <EmptyState title="Sin datos de temas" />
           ) : (
             <ul className="rank-list">
               {topicState.data.slice(0, 5).map((row) => (
@@ -424,7 +424,7 @@ export function StatisticsPage() {
                     <Badge tone="neutral">{percent(row.accuracy, 1)}</Badge>
                   </div>
                   <span className="muted">
-                    {categoryLabel(row.category)} · {row.attempts} answers
+                    {categoryLabel(row.category)} · {row.attempts} respuestas
                   </span>
                 </li>
               ))}
@@ -437,21 +437,21 @@ export function StatisticsPage() {
         <section className="panel">
           <div className="panel__header">
             <div>
-              <h2>Retention</h2>
-              <p>First practice versus later reviews of the same item.</p>
+              <h2>Retención</h2>
+              <p>Primera práctica frente a repasos posteriores del mismo ítem.</p>
             </div>
           </div>
           {retentionState.data ? (
             <dl className="facts">
               <div>
-                <dt>First attempts</dt>
+                <dt>Primeros intentos</dt>
                 <dd>
                   {retentionState.data.first_attempts} ·{" "}
                   {percent(retentionState.data.first_accuracy, 1)}
                 </dd>
               </div>
               <div>
-                <dt>Review attempts</dt>
+                <dt>Intentos de repaso</dt>
                 <dd>
                   {retentionState.data.review_attempts} ·{" "}
                   {retentionState.data.review_attempts > 0
@@ -460,24 +460,24 @@ export function StatisticsPage() {
                 </dd>
               </div>
               <div>
-                <dt>Reviews due</dt>
+                <dt>Repasos pendientes</dt>
                 <dd>{retentionState.data.reviews_due}</dd>
               </div>
               <div>
-                <dt>Total lapses</dt>
+                <dt>Fallos totales</dt>
                 <dd>{retentionState.data.total_lapses}</dd>
               </div>
             </dl>
           ) : (
-            <EmptyState title="No retention data" />
+            <EmptyState title="Sin datos de retención" />
           )}
         </section>
 
         <section className="panel">
           <div className="panel__header">
             <div>
-              <h2>Errors</h2>
-              <p>Classified mistakes in this period.</p>
+              <h2>Errores</h2>
+              <p>Errores clasificados en este periodo.</p>
             </div>
             <Link to="/errors" className="text-link">
               Error bank

@@ -18,11 +18,11 @@ const STATUS_TONE: Record<TranscriptionJob["status"], "neutral" | "info" | "succ
 };
 
 const STATUS_LABEL: Record<TranscriptionJob["status"], string> = {
-  PENDING: "Queued",
-  RUNNING: "Transcribing",
-  READY: "Ready",
-  FAILED: "Failed",
-  CANCELLED: "Cancelled",
+  PENDING: "En cola",
+  RUNNING: "Transcribiendo",
+  READY: "Listo",
+  FAILED: "Falló",
+  CANCELLED: "Cancelado",
 };
 
 function formatBytes(bytes: number): string {
@@ -108,7 +108,7 @@ export function TranscriptionPanel({ level, parts, onCreated, onPaper, onClose }
 
   async function upload() {
     if (!file) {
-      setError("Choose an audio file first.");
+      setError("Elige primero un archivo de audio.");
       return;
     }
     setUploading(true);
@@ -123,7 +123,7 @@ export function TranscriptionPanel({ level, parts, onCreated, onPaper, onClose }
       setGenerateError(null);
       setJobs((previous) => [created, ...previous].slice(0, 5));
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Could not queue the file");
+      setError(caught instanceof Error ? caught.message : "No se pudo poner el archivo en cola");
     } finally {
       setUploading(false);
     }
@@ -135,7 +135,7 @@ export function TranscriptionPanel({ level, parts, onCreated, onPaper, onClose }
       const fresh = await api.retryTranscription(jobId);
       setJob(fresh);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Could not retry");
+      setError(caught instanceof Error ? caught.message : "No se pudo reintentar");
     }
   }
 
@@ -147,7 +147,7 @@ export function TranscriptionPanel({ level, parts, onCreated, onPaper, onClose }
       const updated = await api.editTranscription(job.id, transcript);
       setJob(updated);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Could not save the transcript");
+      setError(caught instanceof Error ? caught.message : "No se pudo guardar la transcripción");
     } finally {
       setSavingText(false);
     }
@@ -156,7 +156,7 @@ export function TranscriptionPanel({ level, parts, onCreated, onPaper, onClose }
   async function generate() {
     if (!job) return;
     if (!wholePaper && !selectedPart) {
-      setGenerateError("Choose the part of the exam you want to practise.");
+      setGenerateError("Elige la parte del examen que quieres practicar.");
       return;
     }
     setGenerating(true);
@@ -181,7 +181,7 @@ export function TranscriptionPanel({ level, parts, onCreated, onPaper, onClose }
       onCreated(created);
     } catch (caught) {
       setGenerateError(
-        caught instanceof Error ? caught.message : "Could not generate the questions",
+        caught instanceof Error ? caught.message : "No se pudieron generar las preguntas",
       );
     } finally {
       setGenerating(false);
@@ -197,7 +197,7 @@ export function TranscriptionPanel({ level, parts, onCreated, onPaper, onClose }
     <div className="creator">
       <div className="panel__header">
         <div>
-          <h3>Transcribe your recording</h3>
+          <h3>Transcribe tu grabación</h3>
           <p className="muted">
             Speech recognition runs on this machine with faster-whisper
             {info ? ` (${info.model_size}, ${info.device})` : ""}. No audio leaves your computer.
@@ -213,7 +213,7 @@ export function TranscriptionPanel({ level, parts, onCreated, onPaper, onClose }
 
       <div className="grid-2">
         <label className="field">
-          <span>Audio file</span>
+          <span>Archivo de audio</span>
           <input
             type="file"
             accept="audio/*,.mp3,.m4a,.ogg,.wav,.webm"
@@ -221,9 +221,9 @@ export function TranscriptionPanel({ level, parts, onCreated, onPaper, onClose }
           />
         </label>
         <label className="field">
-          <span>Spoken language</span>
+          <span>Idioma hablado</span>
           <select value={language} onChange={(event) => setLanguage(event.target.value)}>
-            <option value="">Detect automatically</option>
+            <option value="">Detectar automáticamente</option>
             {(info?.languages ?? ["en"]).map((code) => (
               <option key={code} value={code}>
                 {code.toUpperCase()}
@@ -235,10 +235,10 @@ export function TranscriptionPanel({ level, parts, onCreated, onPaper, onClose }
 
       <div className="exercise-actions">
         <span className="muted">
-          {file ? `${file.name} · ${formatBytes(file.size)}` : "Up to 100 MB per file."}
+          {file ? `${file.name} · ${formatBytes(file.size)}` : "Hasta 100 MB por archivo."}
         </span>
         <button type="button" className="button" onClick={() => void upload()} disabled={uploading || !file}>
-          {uploading ? "Queueing…" : "Queue transcription"}
+          {uploading ? "Poniendo en cola…" : "Poner transcripción en cola"}
         </button>
       </div>
 
@@ -261,13 +261,13 @@ export function TranscriptionPanel({ level, parts, onCreated, onPaper, onClose }
 
           {job.status === "FAILED" && (
             <>
-              <ErrorPanel message={job.error ?? "Transcription failed."} />
+              <ErrorPanel message={job.error ?? "La transcripción falló."} />
               <button
                 type="button"
                 className="button button--secondary button--small"
                 onClick={() => void retry(job.id)}
               >
-                Retry
+                Reintentar
               </button>
             </>
           )}
@@ -275,7 +275,7 @@ export function TranscriptionPanel({ level, parts, onCreated, onPaper, onClose }
           {job.status === "READY" && (
             <>
               <label className="field">
-                <span>Transcript ({words} words, {minWords} minimum)</span>
+                <span>Transcripción ({words} palabras, mínimo {minWords})</span>
                 <textarea
                   rows={10}
                   value={transcript}
@@ -284,9 +284,10 @@ export function TranscriptionPanel({ level, parts, onCreated, onPaper, onClose }
                 />
               </label>
               <p className="muted">
-                Fix anything the recogniser got wrong before generating questions, otherwise the
-                mistakes become wrong answer keys. Saving marks the transcript as edited.
-                {savingText ? " Saving…" : ""}
+                Corrige lo que el reconocedor haya entendido mal antes de generar las preguntas; si
+                no, esos errores se convierten en claves de respuesta equivocadas. Al guardar, la
+                transcripción queda marcada como editada.
+                {savingText ? " Guardando…" : ""}
               </p>
 
               {generateError && <ErrorPanel message={generateError} />}
@@ -301,7 +302,7 @@ export function TranscriptionPanel({ level, parts, onCreated, onPaper, onClose }
                       setSelectedPart(event.target.value ? Number(event.target.value) : null)
                     }
                   >
-                    <option value="">Select a part…</option>
+                    <option value="">Elige una parte…</option>
                     {parts.map((entry) => (
                       <option key={entry.part} value={entry.part}>
                         Part {entry.part} · {entry.name} ({entry.item_count} questions)
@@ -310,7 +311,7 @@ export function TranscriptionPanel({ level, parts, onCreated, onPaper, onClose }
                   </select>
                 </label>
                 <label className="field">
-                  <span>Plays allowed</span>
+                  <span>Reproducciones permitidas</span>
                   <select value={playLimit} onChange={(event) => setPlayLimit(Number(event.target.value))}>
                     {[1, 2, 3].map((value) => (
                       <option key={value} value={value}>
@@ -334,7 +335,7 @@ export function TranscriptionPanel({ level, parts, onCreated, onPaper, onClose }
               </label>
 
               <label className="field">
-                <span>Title (optional)</span>
+                <span>Título (opcional)</span>
                 <input
                   type="text"
                   value={title}
@@ -350,7 +351,7 @@ export function TranscriptionPanel({ level, parts, onCreated, onPaper, onClose }
               )}
 
               <div className="exercise-actions">
-                <span className="muted">The questions are validated before they are stored.</span>
+                <span className="muted">Las preguntas se validan antes de guardarse.</span>
                 <button
                   type="button"
                   className="button"
@@ -358,10 +359,10 @@ export function TranscriptionPanel({ level, parts, onCreated, onPaper, onClose }
                   disabled={generating || (!wholePaper && !selectedPart) || words < minWords}
                 >
                   {generating
-                    ? "Writing questions…"
+                    ? "Escribiendo las preguntas…"
                     : wholePaper
-                      ? "Generate every part"
-                      : "Generate questions"}
+                      ? "Generar todas las partes"
+                      : "Generar preguntas"}
                 </button>
               </div>
             </>

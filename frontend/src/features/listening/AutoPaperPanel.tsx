@@ -55,7 +55,7 @@ export function AutoPaperPanel({ level, onCreated, onClose }: Props) {
 
   async function generate() {
     if (selected.length === 0) {
-      setError("Select at least one part.");
+      setError("Selecciona al menos una parte.");
       return;
     }
     setBusy(true);
@@ -71,7 +71,7 @@ export function AutoPaperPanel({ level, onCreated, onClose }: Props) {
       setPaper(created);
       onCreated(created);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Could not generate the paper");
+      setError(caught instanceof Error ? caught.message : "No se pudo generar el examen");
     } finally {
       setBusy(false);
     }
@@ -85,32 +85,32 @@ export function AutoPaperPanel({ level, onCreated, onClose }: Props) {
     <div className="creator">
       <div className="panel__header">
         <div>
-          <h3>Generate a full listening paper</h3>
+          <h3>Generar un examen de listening completo</h3>
           <p className="muted">
-            The model writes an original script for each part and the questions about it. Nothing is
-            copied from published exams, and no audio is required: your browser reads the script
-            aloud.
+            El modelo escribe un guion original para cada parte y las preguntas correspondientes. No
+            se copia nada de exámenes publicados y no hace falta audio: tu navegador lee el guion en
+            voz alta.
           </p>
         </div>
         <button type="button" className="button button--secondary button--small" onClick={onClose}>
-          Close
+          Cerrar
         </button>
       </div>
 
       {error && <ErrorPanel message={error} />}
 
       <label className="field">
-        <span>Theme (optional)</span>
+        <span>Temática (opcional)</span>
         <input
           type="text"
           value={theme}
           onChange={(event) => setTheme(event.target.value)}
-          placeholder="e.g. urban transport, a job interview, climate adaptation"
+          placeholder="p. ej. transporte urbano, una entrevista de trabajo, adaptación climática"
         />
       </label>
       <p className="muted">
-        Leave it empty and the model chooses a plausible exam-style subject. The theme steers the
-        situation, not the difficulty: the level still decides the language.
+        Si lo dejas vacío, el modelo elige un tema verosímil de examen. La temática orienta la
+        situación, no la dificultad: el nivel sigue decidiendo el lenguaje.
       </p>
 
       <div className="paper-parts">
@@ -122,7 +122,7 @@ export function AutoPaperPanel({ level, onCreated, onClose }: Props) {
               onChange={() => toggle(entry.part)}
             />
             <span>
-              Part {entry.part} · {entry.name} ({entry.item_count} questions)
+              Parte {entry.part} · {entry.name} ({entry.item_count} preguntas)
             </span>
           </label>
         ))}
@@ -132,7 +132,7 @@ export function AutoPaperPanel({ level, onCreated, onClose }: Props) {
         <div className="paper-skipped">
           {parts?.skipped.map((entry) => (
             <p key={entry.part} className="muted">
-              <Badge tone="warning">Not generated</Badge> Part {entry.part} · {entry.name}:{" "}
+              <Badge tone="warning">No generada</Badge> Parte {entry.part} · {entry.name}:{" "}
               {entry.reason}
             </p>
           ))}
@@ -141,7 +141,7 @@ export function AutoPaperPanel({ level, onCreated, onClose }: Props) {
 
       <div className="grid-2">
         <label className="field">
-          <span>Plays allowed</span>
+          <span>Reproducciones permitidas</span>
           <select value={playLimit} onChange={(event) => setPlayLimit(Number(event.target.value))}>
             {[1, 2, 3].map((value) => (
               <option key={value} value={value}>
@@ -151,16 +151,16 @@ export function AutoPaperPanel({ level, onCreated, onClose }: Props) {
           </select>
         </label>
         <div className="field">
-          <span>Paper size</span>
+          <span>Tamaño del examen</span>
           <p className="muted" style={{ margin: 0 }}>
-            {selected.length} part(s) · {totalItems} questions
+            {selected.length} {selected.length === 1 ? "parte" : "partes"} · {totalItems} preguntas
           </p>
         </div>
       </div>
 
       <div className="exercise-actions">
         <span className="muted">
-          Each part is one model call, so this takes a few seconds per part.
+          Cada parte es una llamada al modelo, así que tarda unos segundos por parte.
         </span>
         <button
           type="button"
@@ -168,16 +168,16 @@ export function AutoPaperPanel({ level, onCreated, onClose }: Props) {
           onClick={() => void generate()}
           disabled={busy || selected.length === 0}
         >
-          {busy ? "Writing the paper…" : "Generate paper"}
+          {busy ? "Escribiendo el examen…" : "Generar examen"}
         </button>
       </div>
 
       {paper && (
         <div className="paper-result">
           <div className="exercise-intro__meta">
-            <Badge tone="success">{paper.created} part(s) created</Badge>
-            {paper.failed > 0 && <Badge tone="danger">{paper.failed} failed</Badge>}
-            {paper.skipped > 0 && <Badge tone="warning">{paper.skipped} skipped</Badge>}
+            <Badge tone="success">{paper.created} {paper.created === 1 ? "parte creada" : "partes creadas"}</Badge>
+            {paper.failed > 0 && <Badge tone="danger">{paper.failed} {paper.failed === 1 ? "fallida" : "fallidas"}</Badge>}
+            {paper.skipped > 0 && <Badge tone="warning">{paper.skipped} {paper.skipped === 1 ? "omitida" : "omitidas"}</Badge>}
             <span className="muted">{paper.title}</span>
           </div>
           <ul>
