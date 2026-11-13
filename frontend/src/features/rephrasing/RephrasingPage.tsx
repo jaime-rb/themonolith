@@ -4,7 +4,6 @@ import { useLevel } from "../../context/LevelContext";
 import { useAsync } from "../../hooks/useAsync";
 import { api } from "../../services/api";
 import { playOutcome } from "../../services/sound";
-import { relativeTime } from "../../utils/format";
 import type {
   Exercise,
   ExerciseItem,
@@ -13,6 +12,9 @@ import type {
 } from "../../types";
 
 const LEVELS = ["B1", "B2", "C1", "C2"] as const;
+
+/** What the exercise is about: one chosen structure, or a mix of several. */
+type PracticeTarget = { kind: "single"; structure: RephrasingStructure } | { kind: "mixed" };
 
 /**
  * Rephrasing practice.
@@ -33,8 +35,7 @@ export function RephrasingPage() {
   );
   const [category, setCategory] = useState("");
   const [search, setSearch] = useState("");
-  const [practising, setPractising] = useState<RephrasingStructure | null>(null);
-  const [picking, setPicking] = useState(false);
+  const [practising, setPractising] = useState<PracticeTarget | null>(null);
   const [pickError, setPickError] = useState<string | null>(null);
 
   const catalogueState = useAsync(() => api.rephrasingCatalogue(), []);
@@ -61,41 +62,32 @@ export function RephrasingPage() {
 
   const structures = structuresState.data ?? [];
 
-  /** Let the server choose, so the priority rule lives in one place. */
-  async function practiseNow() {
-    setPicking(true);
+  /**
+   * Practise now is a mixed set: one item per structure.
+   *
+   * Six items of the same transformation stop testing anything after the first,
+   * because the learner has already worked out the pattern. The structures come
+   * from the server, which serves the ones most in need of practice first, so the
+   * variety is still the variety that matters.
+   */
+  function practiseNow() {
     setPickError(null);
-    try {
-      setPractising(
-        await api.rephrasingNext({
-          level: selectedLevel,
-          category: category || undefined,
-          q: search || undefined,
-        }),
-      );
-    } catch (caught) {
-      setPickError(
-        caught instanceof Error ? caught.message : "No se pudo elegir una estructura",
-      );
-    } finally {
-      setPicking(false);
-    }
+    setPractising({ kind: "mixed" });
   }
 
   return (
     <div className="stack">
       <PageHeader
         title="Rephrasing"
-        subtitle="Las transformaciones que pide Cambridge: di lo mismo de otra manera. Elige una estructura y practícala."
+        subtitle="Las transformaciones que pide Cambridge: di lo mismo de otra manera. Practica una mezcla de estructuras o elige una de la lista."
         actions={
           <button
             type="button"
             className="button"
-            onClick={() => void practiseNow()}
-            disabled={picking}
-            title="Elige una estructura sin practicar o la que lleve más tiempo sin tocarse"
+            onClick={practiseNow}
+            title="Ejercicio con una transformación distinta en cada frase, empezando por las que llevan más tiempo sin practicarse"
           >
-            {picking ? "Eligiendo…" : "Practicar ahora"}
+            Practicar ahora
           </button>
         }
       />
@@ -150,9 +142,11 @@ export function RephrasingPage() {
 
       {practising ? (
         <RephrasingExercise
-          structure={practising}
+          target={practising}
+          level={selectedLevel}
+          category={category}
+          query={search}
           onClose={() => setPractising(null)}
-          onAnother={() => setPractising(null)}
         />
       ) : structuresState.loading && !structuresState.data ? (
         <Loading label="Cargando estructuras…" />
@@ -185,7 +179,7 @@ export function RephrasingPage() {
                 <button
                   type="button"
                   className="button button--small"
-                  onClick={() => setPractising(structure)}
+                  onClick={() => setPractising({ kind: "single", structure })}
                 >
                   Practicar
                 </button>
@@ -219,13 +213,17 @@ function splitPrompt(item: ExerciseItem): {
 }
 
 function RephrasingExercise({
-  structure,
+  target,
+  level,
+  category,
+  query,
   onClose,
-  onAnother,
 }: {
-  structure: RephrasingStructure;
+  target: PracticeTarget;
+  level: string;
+  category: string;
+  query: string;
   onClose: () => void;
-  onAnother: () => void;
 }) {
   const [exercise, setExercise] = useState<Exercise | null>(null);
   const [result, setResult] = useState<SubmissionResult | null>(null);
@@ -239,7 +237,15 @@ function RephrasingExercise({
     setResult(null);
     setAnswers({});
     try {
-      setExercise(await api.generateRephrasing(structure.id));
+      setExercise(
+        target.kind === "mixed"
+          ? await api.generateMixedRephrasing({
+              level,
+              category: category || undefined,
+              q: query || undefined,
+            })
+          : await api.generateRephrasing(target.structure.id),
+      );
     } catch (caught) {
       setError(
         caught instanceof Error ? caught.message : "No se pudo generar el ejercicio",
@@ -247,7 +253,7 @@ function RephrasingExercise({
     } finally {
       setBusy(false);
     }
-  }, [structure.id]);
+  }, [target, level, category, query]);
 
   useEffect(() => {
     void generate();
@@ -285,17 +291,14 @@ function RephrasingExercise({
     <section className="panel">
       <div className="panel__header">
         <div>
-          <h2>{structure.text}</h2>
-          <p>
-            {structure.category}
-            {structure.last_practised_at !== undefined && (
-              <span className="muted">
-                {" · "}
-                {structure.last_practised_at
-                  ? relativeTime(structure.last_practised_at)
-                  : "sin practicar todavía"}
-              </span>
-            )}
+          {/* Naming the structure here would hand over the answer: working out
+              which transformation a sentence needs is the exercise. It is
+              revealed per item once the answers are graded. */}
+          <h2>Ejercicio de rephrasing</h2>
+          <p className="muted">
+            {target.kind === "mixed"
+              ? "Cada frase pide una transformación distinta."
+              : "Transformación con la palabra dada."}
           </p>
         </div>
         <button type="button" className="button button--secondary button--small" onClick={onClose}>
@@ -339,6 +342,7 @@ function RephrasingExercise({
             {exercise.items.map((item) => {
               const parts = splitPrompt(item);
               const outcome = outcomes.get(item.id);
+              const structureText = String(item.metadata?.structure_text ?? "");
               const itemClass = outcome
                 ? outcome.is_correct
                   ? "item-card item-card--correct"
@@ -376,6 +380,9 @@ function RephrasingExercise({
                       className={`feedback feedback--${outcome.is_correct ? "correct" : "incorrect"}`}
                     >
                       <strong>{outcome.is_correct ? "Correcto" : "Incorrecto"}</strong>
+                      {structureText && (
+                        <p className="muted">Estructura: {structureText}</p>
+                      )}
                       {!outcome.is_correct && outcome.correct_answers.length > 0 && (
                         <p>
                           Respuesta correcta: <strong>{outcome.correct_answers[0]}</strong>
@@ -404,8 +411,8 @@ function RephrasingExercise({
                   <button type="button" className="button" onClick={() => void generate()}>
                     Otra tanda
                   </button>
-                  <button type="button" className="button button--secondary" onClick={onAnother}>
-                    Otra estructura
+                  <button type="button" className="button button--secondary" onClick={onClose}>
+                    Volver a la lista
                   </button>
                 </div>
               ) : (

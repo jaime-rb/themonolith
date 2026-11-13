@@ -577,7 +577,7 @@ export interface RephrasingStructure {
   level: string;
   category: string;
   text: string;
-  // Only /rephrasing/next reports this; the list endpoint does not.
+  // Present in the picker payload; the list endpoint does not send it.
   last_practised_at?: string | null;
 }
 

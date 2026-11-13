@@ -379,6 +379,208 @@ def test_generated_exercises_are_counted_per_structure(client):
 
 
 # ---------------------------------------------------------------------------
+# Mixed exercises: one structure per item
+# ---------------------------------------------------------------------------
+
+
+def _raw_mixed(structures: list[tuple[int, str]], items_each: int = 1) -> dict[str, object]:
+    """A reply that writes one item per structure, echoing which one it tested."""
+
+    items = []
+    for _, text in structures:
+        for _ in range(items_each):
+            items.append(
+                {
+                    "structure": text,
+                    "prompt": "I have never seen such a view.\nNot only ___ such a view.\nONLY",
+                    "key_word": "ONLY",
+                    "answers": ["have I seen"],
+                    "explanation": "Fronting a negative adverbial inverts subject and auxiliary.",
+                }
+            )
+    return {
+        "title": "Mixed practice",
+        "instructions": "Complete the second sentence so that it means the same as the first.",
+        "difficulty": 4,
+        "topics": ["INVERSION"],
+        "items": items,
+    }
+
+
+def _texts(ids: list[int]) -> list[tuple[int, str]]:
+    with SessionLocal() as db:
+        return [(row.id, row.text) for row in (db.get(RephrasingStructure, i) for i in ids)]
+
+
+def test_a_mixed_exercise_draws_each_item_from_a_different_structure(client):
+    ids = _structures(4)
+    structures = _texts(ids)
+    provider = _Provider(_raw_mixed(structures))
+    try:
+        with SessionLocal() as db:
+            exercise = service.generate_mixed_exercise(
+                db, get_settings(), level="C1", item_count=4, provider=provider
+            )
+
+        assert exercise.status == "VALIDATED"
+        assert len(exercise.items) == 4
+        used = [item.metadata_json["structure_id"] for item in exercise.items]
+        assert len(set(used)) == 4, "every item must test its own structure"
+        assert set(used) <= set(ids)
+        assert exercise.generation_meta["mixed"] is True
+        assert sorted(exercise.generation_meta["structure_ids"]) == sorted(used)
+    finally:
+        for structure_id in ids:
+            _drop(structure_id)
+
+
+def test_a_mixed_exercise_hides_which_structures_it_uses(client):
+    """The title and the prompt must not name them: that is the answer."""
+
+    ids = _structures(3)
+    structures = _texts(ids)
+    provider = _Provider(_raw_mixed(structures))
+    try:
+        with SessionLocal() as db:
+            exercise = service.generate_mixed_exercise(
+                db, get_settings(), level="C1", item_count=3, provider=provider
+            )
+
+        assert exercise.title == "Rephrasing · mezcla"
+        for _, text in structures:
+            assert text not in exercise.title
+            assert text not in exercise.instructions
+    finally:
+        for structure_id in ids:
+            _drop(structure_id)
+
+
+def test_the_mixed_prompt_lists_every_structure_and_asks_for_one_item_each(client):
+    ids = _structures(3)
+    structures = _texts(ids)
+    provider = _Provider(_raw_mixed(structures))
+    try:
+        with SessionLocal() as db:
+            service.generate_mixed_exercise(
+                db, get_settings(), level="C1", item_count=3, provider=provider
+            )
+
+        prompt = provider.prompts[0]
+        assert "one item for each and in this order" in prompt
+        for _, text in structures:
+            assert text in prompt
+        assert "Do not repeat a structure" in prompt
+    finally:
+        for structure_id in ids:
+            _drop(structure_id)
+
+
+def test_an_unusable_structure_echo_falls_back_to_the_position(client):
+    """The echo is trusted only when it names one of the offered structures."""
+
+    ids = _structures(2)
+    structures = _texts(ids)
+    payload = _raw_mixed(structures)
+    payload["items"][0]["structure"] = "A structure that was never offered"
+    provider = _Provider(payload)
+    try:
+        with SessionLocal() as db:
+            exercise = service.generate_mixed_exercise(
+                db,
+                get_settings(),
+                level="C1",
+                category=_category_of(ids[0]),
+                item_count=2,
+                provider=provider,
+            )
+
+        # The offered order is the pick order, which is shuffled; the contract is
+        # "one item per structure, in the order listed", so position decides when
+        # the echo is unusable.
+        offered = exercise.generation_meta["structure_ids"]
+        used = [item.metadata_json["structure_id"] for item in exercise.items]
+        assert used[0] == offered[0]
+        assert set(used) <= set(offered) == set(ids)
+    finally:
+        for structure_id in ids:
+            _drop(structure_id)
+
+
+def test_a_structure_echo_that_names_an_offered_structure_wins(client):
+    """The echo beats the position, which is how the model corrects the order."""
+
+    ids = _structures(2)
+    structures = _texts(ids)
+    payload = _raw_mixed(structures)
+    # Both items claim the same structure, so both must land on it whatever the
+    # position says.
+    payload["items"][1]["structure"] = structures[0][1]
+    provider = _Provider(payload)
+    try:
+        with SessionLocal() as db:
+            exercise = service.generate_mixed_exercise(
+                db,
+                get_settings(),
+                level="C1",
+                category=_category_of(ids[0]),
+                item_count=2,
+                provider=provider,
+            )
+
+        used = [item.metadata_json["structure_id"] for item in exercise.items]
+        assert used == [structures[0][0], structures[0][0]]
+    finally:
+        for structure_id in ids:
+            _drop(structure_id)
+
+
+def test_a_mixed_exercise_counts_as_practice_for_every_structure_it_uses(client):
+    ids = _structures(3)
+    structures = _texts(ids)
+    provider = _Provider(_raw_mixed(structures))
+    try:
+        with SessionLocal() as db:
+            service.generate_mixed_exercise(
+                db, get_settings(), level="C1", item_count=3, provider=provider
+            )
+
+        progress = client.get("/api/rephrasing/progress", params={"level": "C1"}).json()
+        for structure_id in ids:
+            assert progress[str(structure_id)]["exercises"] == 1
+    finally:
+        for structure_id in ids:
+            _drop(structure_id)
+
+
+def test_the_mixed_endpoint_needs_structures_to_draw_from(client):
+    response = client.post(
+        "/api/rephrasing/mixed",
+        json={"level": "C1", "q": f"nothing-matches-{uuid.uuid4().hex}", "item_count": 3},
+    )
+
+    assert response.status_code == 404
+
+
+def test_the_mixed_endpoint_reports_the_stub_provider_as_unsupported(client):
+    ids = _structures(3)
+    try:
+        response = client.post(
+            "/api/rephrasing/mixed",
+            json={"level": "C1", "category": _category_of(ids[0]), "item_count": 2},
+        )
+        assert response.status_code == 503
+        assert response.json()["detail"]["code"] == "provider_unsupported"
+    finally:
+        for structure_id in ids:
+            _drop(structure_id)
+
+
+def _category_of(structure_id: int) -> str:
+    with SessionLocal() as db:
+        return str(db.get(RephrasingStructure, structure_id).category)
+
+
+# ---------------------------------------------------------------------------
 # Choosing what to practise next
 # ---------------------------------------------------------------------------
 
@@ -427,16 +629,15 @@ def _attempt(structure_id: int, client) -> None:
     assert response.status_code == 200, response.text
 
 
-def test_practise_now_returns_a_structure_of_the_level_and_category(client):
+def test_a_pick_stays_inside_the_level_and_category(client):
     category = f"Prueba {uuid.uuid4().hex[:8]}"
     ids = _structures(3, category=category)
     try:
-        response = client.get(
-            "/api/rephrasing/next", params={"level": "C1", "category": category}
-        )
+        with SessionLocal() as db:
+            picked = service.pick_structures(
+                db, level="C1", category=category, count=1
+            )[0]
 
-        assert response.status_code == 200, response.text
-        picked = response.json()
         assert picked["id"] in ids
         assert picked["category"] == category
         assert picked["last_practised_at"] is None
@@ -445,7 +646,7 @@ def test_practise_now_returns_a_structure_of_the_level_and_category(client):
             _drop(structure_id)
 
 
-def test_practise_now_prefers_a_structure_that_was_never_practised(client):
+def test_a_pick_prefers_a_structure_that_was_never_practised(client):
     category = f"Prueba {uuid.uuid4().hex[:8]}"
     first, second = _structures(2, category=category)
     try:
@@ -453,15 +654,16 @@ def test_practise_now_prefers_a_structure_that_was_never_practised(client):
 
         # The practised structure is still eligible, but it has to wait: the
         # learner asked for what they have not done yet.
-        for _ in range(15):
-            picked = client.get(
-                "/api/rephrasing/next", params={"level": "C1", "category": category}
-            ).json()
-            assert picked["id"] == second
+        with SessionLocal() as db:
+            for _ in range(15):
+                picked = service.pick_structures(
+                    db, level="C1", category=category, count=1
+                )
+                assert picked[0]["id"] == second
 
-        ordered = service.pick_structures(
-            SessionLocal(), level="C1", category=category, count=2
-        )
+            ordered = service.pick_structures(
+                db, level="C1", category=category, count=2
+            )
         assert [row["id"] for row in ordered][-1] == first
         assert ordered[-1]["last_practised_at"] is not None
     finally:
@@ -494,19 +696,13 @@ def test_the_pick_is_random_inside_a_priority_tier(client):
             _drop(structure_id)
 
 
-def test_practise_now_reports_no_match_for_an_empty_filter(client):
-    response = client.get(
-        "/api/rephrasing/next",
-        params={"level": "C1", "q": f"nothing-matches-{uuid.uuid4().hex}"},
-    )
+def test_a_pick_reports_no_match_for_an_empty_filter(client):
+    with SessionLocal() as db:
+        picked = service.pick_structures(
+            db, level="C1", query=f"nothing-matches-{uuid.uuid4().hex}", count=1
+        )
 
-    assert response.status_code == 404
-
-
-def test_practise_now_needs_a_profile(fresh_client):
-    response = fresh_client.get("/api/rephrasing/next", params={"level": "C1"})
-
-    assert response.status_code == 401
+    assert picked == []
 
 
 # ---------------------------------------------------------------------------

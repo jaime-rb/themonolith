@@ -41,9 +41,9 @@ from app.models.vocabulary import CLOZE_GAP
 
 ITEMS_PER_EXERCISE = 6
 MAX_ITEMS = 10
-# How many structures one request may ask for. The adaptive planner needs a
-# couple of them; anything larger would be a different feature.
-MAX_PICKS = 5
+# The most structures one exercise may draw from. A mixed exercise gives each
+# item its own structure, so this bound is the item bound.
+MAX_PICKS = MAX_ITEMS
 
 REPHRASING_SYSTEM = """You are an experienced Cambridge English item writer \
 writing Use of English Part 4 (key word transformations).
@@ -152,6 +152,24 @@ def _get_structure(db: Session, structure_id: int) -> RephrasingStructure:
     return structure
 
 
+def _meta_structure_ids(meta: dict[str, Any] | None) -> list[int]:
+    """Which structures an exercise was written for.
+
+    One structure per item is the default now, so `structure_ids` is the real
+    field; `structure_id` predates it and is still read so exercises stored by
+    an earlier version keep counting towards their structure.
+    """
+    if not isinstance(meta, dict):
+        return []
+    ids = meta.get("structure_ids")
+    if isinstance(ids, list):
+        found = [int(value) for value in ids if isinstance(value, int)]
+        if found:
+            return found
+    single = meta.get("structure_id")
+    return [single] if isinstance(single, int) else []
+
+
 # ---------------------------------------------------------------------------
 # Choosing what to practise next
 # ---------------------------------------------------------------------------
@@ -189,19 +207,22 @@ def _practice_times(
         )
     ).all()
 
-    structure_of: dict[str, int] = {}
+    structure_of: dict[str, list[int]] = {}
     generated_at: dict[str, float] = {}
     for exercise_id, meta, created_at in rows:
-        structure_id = (meta or {}).get("structure_id")
-        if not isinstance(structure_id, int):
+        structure_ids = _meta_structure_ids(meta)
+        if not structure_ids:
             continue
-        structure_of[exercise_id] = structure_id
+        structure_of[exercise_id] = structure_ids
         generated_at[exercise_id] = _epoch(created_at)
 
     if user_id is None:
-        latest = dict.fromkeys(structure_of.values(), 0.0)
-        for exercise_id, structure_id in structure_of.items():
-            latest[structure_id] = max(latest[structure_id], generated_at[exercise_id])
+        latest: dict[int, float] = {}
+        for exercise_id, structure_ids in structure_of.items():
+            for structure_id in structure_ids:
+                latest[structure_id] = max(
+                    latest.get(structure_id, 0.0), generated_at[exercise_id]
+                )
         return latest
 
     if not structure_of:
@@ -216,12 +237,13 @@ def _practice_times(
         .group_by(Attempt.exercise_id)
     ).all()
 
-    latest: dict[int, float] = {}
+    latest = {}
     for exercise_id, stamp in attempts:
-        structure_id = structure_of.get(exercise_id)
-        if structure_id is None or stamp is None:
+        structure_ids = structure_of.get(exercise_id)
+        if not structure_ids or stamp is None:
             continue
-        latest[structure_id] = max(latest.get(structure_id, 0.0), _epoch(stamp))
+        for structure_id in structure_ids:
+            latest[structure_id] = max(latest.get(structure_id, 0.0), _epoch(stamp))
     return latest
 
 
@@ -270,34 +292,6 @@ def _iso(stamp: float | None) -> str | None:
     return datetime.fromtimestamp(stamp, tz=UTC).isoformat()
 
 
-def next_structure(
-    db: Session,
-    *,
-    level: str,
-    category: str | None = None,
-    query: str | None = None,
-    user_id: int | None = None,
-    rng: random.Random | None = None,
-) -> dict[str, Any]:
-    """One structure for a "practise now" button."""
-
-    picks = pick_structures(
-        db,
-        level=level,
-        category=category,
-        query=query,
-        user_id=user_id,
-        count=1,
-        rng=rng,
-    )
-    if not picks:
-        raise RephrasingError(
-            "No structures match these filters. Import a list or clear the filters.",
-            code="not_found",
-        )
-    return picks[0]
-
-
 # ---------------------------------------------------------------------------
 # Generation
 # ---------------------------------------------------------------------------
@@ -323,17 +317,89 @@ def generate_exercise(
     item_count: int = ITEMS_PER_EXERCISE,
     provider=None,
 ) -> Exercise:
-    """Write and store one rephrasing exercise for a structure."""
+    """Write and store one rephrasing exercise for a single structure."""
 
     structure = _get_structure(db, structure_id)
+    return _generate(
+        db,
+        settings,
+        level=structure.level,
+        offered=[
+            {
+                "id": structure.id,
+                "level": structure.level,
+                "category": structure.category,
+                "text": structure.text,
+            }
+        ],
+        item_count=item_count,
+        provider=provider,
+    )
+
+
+def generate_mixed_exercise(
+    db: Session,
+    settings: Settings,
+    *,
+    level: str,
+    category: str | None = None,
+    query: str | None = None,
+    user_id: int | None = None,
+    item_count: int = ITEMS_PER_EXERCISE,
+    provider=None,
+    rng: random.Random | None = None,
+) -> Exercise:
+    """Write one exercise whose items each test a different structure.
+
+    Six items of the same transformation teach the pattern by the second item:
+    the rest are mechanical repetition, and the exam never asks for one pattern
+    six times in a row. Drawing each item from its own structure keeps the
+    learner deciding *which* transformation applies, which is the skill Part 4
+    actually tests.
+    """
+
+    item_count = max(1, min(item_count, MAX_ITEMS))
+    offered = pick_structures(
+        db,
+        level=level,
+        category=category,
+        query=query,
+        user_id=user_id,
+        count=item_count,
+        rng=rng,
+    )
+    if not offered:
+        raise RephrasingError(
+            "No structures match these filters. Import a list or clear the filters.",
+            code="not_found",
+        )
+
+    return _generate(
+        db,
+        settings,
+        level=level,
+        offered=offered,
+        item_count=item_count,
+        provider=provider,
+    )
+
+
+def _generate(
+    db: Session,
+    settings: Settings,
+    *,
+    level: str,
+    offered: list[dict[str, Any]],
+    item_count: int,
+    provider=None,
+) -> Exercise:
     item_count = max(1, min(item_count, MAX_ITEMS))
 
     llm = provider or get_provider(settings)
-    topics = _grammar_topics(db, structure.level)
+    topics = _grammar_topics(db, level)
     if not topics:
         raise RephrasingError(
-            f"The catalogue has no grammar topics at {structure.level} to attach the "
-            "exercise to.",
+            f"The catalogue has no grammar topics at {level} to attach the exercise to.",
             code="no_topics",
         )
 
@@ -347,7 +413,7 @@ def generate_exercise(
 
     try:
         raw = complete(
-            _prompt(structure, item_count, [topic.id for topic in topics]),
+            _prompt(level, offered, item_count, [topic.id for topic in topics]),
             system=REPHRASING_SYSTEM,
         )
     except ExerciseGenerationUnavailable as exc:
@@ -357,10 +423,10 @@ def generate_exercise(
             "The provider did not return a JSON object.", code="provider_error"
         )
 
-    payload = _normalise(raw, structure, item_count)
+    payload = _normalise(raw, level=level, offered=offered, item_count=item_count)
     validation = validate_exercise(
         payload,
-        expected_level=structure.level,
+        expected_level=level,
         expected_type="KEY_WORD_TRANSFORMATION",
         known_topic_ids={topic.id for topic in topics},
     )
@@ -371,19 +437,36 @@ def generate_exercise(
             code="invalid_generated",
         )
 
-    return _store(db, payload, structure, llm, validation)
+    return _store(db, payload, level=level, offered=offered, llm=llm, validation=validation)
 
 
 def _prompt(
-    structure: RephrasingStructure, item_count: int, topic_ids: list[str]
+    level: str, offered: list[dict[str, Any]], item_count: int, topic_ids: list[str]
 ) -> str:
+    if len(offered) == 1:
+        structure = offered[0]
+        header = (
+            f"Structure to practise: {structure['text']}\n"
+            f"Category: {structure['category']}\n"
+            f"Every item must test this structure specifically. Do not drift to other "
+            f"transformations.\n"
+        )
+    else:
+        listing = "\n".join(
+            f"{position}. {row['text']} — {row['category']}"
+            for position, row in enumerate(offered, start=1)
+        )
+        header = (
+            f"Structures to test, one item for each and in this order:\n{listing}\n"
+            f"The items must cover different structures. Do not repeat a structure: "
+            f"the point of the exercise is that the learner has to recognise which "
+            f"transformation each sentence needs.\n"
+        )
+
     return (
-        f"Level: {structure.level}\n"
-        f"Structure to practise: {structure.text}\n"
-        f"Category: {structure.category}\n"
+        f"Level: {level}\n"
+        f"{header}"
         f"Number of items: {item_count}\n\n"
-        f"Every item must test this structure specifically. Do not drift to other "
-        f"transformations.\n\n"
         f"Choose the topics the items actually test from this list, and use only "
         f"these ids: {', '.join(topic_ids)}.\n\n"
         "Reply with this JSON shape:\n"
@@ -394,6 +477,7 @@ def _prompt(
         '  "topics": [TOPIC_ID, ...],\n'
         '  "items": [\n'
         "    {\n"
+        '      "structure": "the structure text exactly as listed above",\n'
         '      "prompt": "first sentence (newline) second sentence with ___ for the gap (newline) KEY WORD",\n'
         '      "key_word": string,\n'
         '      "answers": [string, ...],\n'
@@ -440,8 +524,33 @@ def _clean_lines(value: str, key_word: str) -> str:
     return "\n".join([first, second, key_word] if key_word else [first, second])
 
 
+def _structure_key(value: str) -> str:
+    return " ".join(value.lower().replace("...", " ").replace("…", " ").split())
+
+
+def _match_structure(
+    entry: dict[str, Any], offered: list[dict[str, Any]], position: int
+) -> dict[str, Any]:
+    """Which offered structure an item belongs to.
+
+    The model is asked to echo the structure it wrote, and that echo is trusted
+    when it names one of the offered rows. When it does not, the position is the
+    contract: the prompt asks for one item per structure, in the order listed.
+    """
+    claimed = _structure_key(str(entry.get("structure") or ""))
+    if claimed:
+        for row in offered:
+            if _structure_key(row["text"]) == claimed:
+                return row
+    return offered[position % len(offered)]
+
+
 def _normalise(
-    raw: dict[str, Any], structure: RephrasingStructure, item_count: int
+    raw: dict[str, Any],
+    *,
+    level: str,
+    offered: list[dict[str, Any]],
+    item_count: int,
 ) -> dict[str, Any]:
     """Shape the model's reply into the validator's contract.
 
@@ -452,7 +561,7 @@ def _normalise(
 
     items: list[dict[str, Any]] = []
     rejected = 0
-    for entry in raw.get("items") or []:
+    for position, entry in enumerate(raw.get("items") or []):
         if not isinstance(entry, dict):
             rejected += 1
             continue
@@ -472,12 +581,16 @@ def _normalise(
         if CLOZE_GAP not in prompt or len(prompt.splitlines()) < 2:
             rejected += 1
             continue
+        structure = _match_structure(entry, offered, position)
         items.append(
             {
                 "prompt": prompt,
                 "key_word": key_word,
                 "answers": cleaned,
                 "explanation": " ".join(str(entry.get("explanation") or "").split()),
+                "structure_id": structure["id"],
+                "structure_text": structure["text"],
+                "structure_category": structure["category"],
             }
         )
 
@@ -489,10 +602,16 @@ def _normalise(
         )
     items = items[:item_count]
 
+    if len(offered) == 1:
+        title = " ".join(str(raw.get("title") or "").split()) or f"Rephrasing · {offered[0]['text']}"
+    else:
+        # A title naming a structure would give away what the learner has to work
+        # out, and a mixed exercise has no single name anyway.
+        title = "Rephrasing · mezcla"
+
     return {
-        "title": " ".join(str(raw.get("title") or "").split())
-        or f"Rephrasing · {structure.text}",
-        "level": structure.level,
+        "title": title,
+        "level": level,
         "skill": "USE_OF_ENGLISH",
         "exercise_type": "KEY_WORD_TRANSFORMATION",
         "part": 4,
@@ -511,16 +630,18 @@ def _normalise(
 def _store(
     db: Session,
     payload: dict[str, Any],
-    structure: RephrasingStructure,
+    *,
+    level: str,
+    offered: list[dict[str, Any]],
     llm,
     validation,
 ) -> Exercise:
     exercise_id = uuid.uuid4().hex
-    exam = db.scalar(select(ExamType).where(ExamType.level_code == structure.level))
+    exam = db.scalar(select(ExamType).where(ExamType.level_code == level))
 
     exercise = Exercise(
         id=exercise_id,
-        level_code=structure.level,
+        level_code=level,
         skill="USE_OF_ENGLISH",
         exam_type_id=exam.id if exam else None,
         part=4,
@@ -537,10 +658,19 @@ def _store(
         prompt_version=PROMPT_VERSION,
         validator_version=VALIDATOR_VERSION,
         generation_meta={
-            "structure_id": structure.id,
-            "structure_text": structure.text,
-            "structure_category": structure.category,
+            # Every structure the exercise draws on, so a mixed exercise counts
+            # as practice for all of them and none of them is served again for
+            # as long as this exercise is the most recent one.
+            "structure_ids": [row["id"] for row in offered],
+            "structures": [
+                {"id": row["id"], "text": row["text"], "category": row["category"]}
+                for row in offered
+            ],
+            "structure_id": offered[0]["id"],
+            "structure_text": offered[0]["text"],
+            "structure_category": offered[0]["category"],
             "requested_items": len(payload["items"]),
+            "mixed": len(offered) > 1,
         },
         validation=validation.as_dict(),
     )
@@ -554,7 +684,14 @@ def _store(
             prompt=entry["prompt"],
             options=[],
             max_score=1.0,
-            metadata_json={"key_word": entry["key_word"]},
+            metadata_json={
+                "key_word": entry["key_word"],
+                # Revealed only after grading: before that, naming the structure
+                # is the answer.
+                "structure_id": entry["structure_id"],
+                "structure_text": entry["structure_text"],
+                "structure_category": entry["structure_category"],
+            },
         )
         item.answer_key = AnswerKey(
             accepted_answers=entry["answers"],
@@ -588,9 +725,9 @@ def structure_progress(db: Session, *, level: str) -> dict[int, dict[str, int]]:
 
     counts: dict[int, dict[str, int]] = {}
     for meta, _ in rows:
-        structure_id = (meta or {}).get("structure_id")
-        if not isinstance(structure_id, int):
-            continue
-        entry = counts.setdefault(structure_id, {"exercises": 0})
-        entry["exercises"] += 1
+        # A mixed exercise covers several structures, so it counts for each of
+        # them: the question this answers is "which of these has been practised".
+        for structure_id in _meta_structure_ids(meta):
+            entry = counts.setdefault(structure_id, {"exercises": 0})
+            entry["exercises"] += 1
     return counts

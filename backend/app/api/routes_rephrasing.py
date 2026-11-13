@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_profile
+from app.api.deps import get_optional_profile
 from app.api.serializers import serialize_exercise
 from app.config import get_settings
 from app.constants import LEVEL_CODES
@@ -44,39 +44,18 @@ class GenerateRephrasingRequest(BaseModel):
     item_count: int = Field(default=service.ITEMS_PER_EXERCISE, ge=1, le=service.MAX_ITEMS)
 
 
+class MixedRephrasingRequest(BaseModel):
+    level: str
+    item_count: int = Field(default=service.ITEMS_PER_EXERCISE, ge=2, le=service.MAX_ITEMS)
+    category: str | None = None
+    q: str | None = Field(default=None, max_length=100)
+
+
 @router.get("/catalogue")
 def catalogue(db: Session = Depends(get_db)) -> list[dict[str, object]]:
     """Every structure, grouped by level and category, with counts."""
 
     return service.catalogue(db)
-
-
-@router.get("/next")
-def next_practice(
-    level: str = Query(description="CEFR level, e.g. B2"),
-    category: str | None = Query(default=None),
-    q: str | None = Query(default=None, max_length=100),
-    profile: User = Depends(get_current_profile),
-    db: Session = Depends(get_db),
-) -> dict[str, object]:
-    """One structure to practise right now.
-
-    Never practised first, then the one untouched for longest, with the choice
-    random inside each tier so the button does not always serve the same
-    structure. The profile matters: only attempts the learner submitted count as
-    practice, so a structure they merely generated an exercise for is still due.
-    """
-
-    try:
-        return service.next_structure(
-            db,
-            level=_level(level),
-            category=category,
-            query=q,
-            user_id=profile.id,
-        )
-    except service.RephrasingError as exc:
-        raise _fail(exc) from exc
 
 
 @router.get("/structures")
@@ -118,6 +97,35 @@ def generate(
             db,
             get_settings(),
             structure_id=payload.structure_id,
+            item_count=payload.item_count,
+        )
+    except service.RephrasingError as exc:
+        raise _fail(exc) from exc
+    return serialize_exercise(exercise)
+
+
+@router.post("/mixed")
+def generate_mixed(
+    payload: MixedRephrasingRequest,
+    profile: User | None = Depends(get_optional_profile),
+    db: Session = Depends(get_db),
+) -> dict[str, object]:
+    """Write one exercise whose items each test a different structure.
+
+    This is what \"practise now\" asks for: six items of one transformation stop
+    testing anything after the first, because the learner has already worked out
+    the pattern. The structures are the ones most in need of practice for this
+    profile, so the variety is still the variety that matters.
+    """
+
+    try:
+        exercise = service.generate_mixed_exercise(
+            db,
+            get_settings(),
+            level=_level(payload.level),
+            category=payload.category,
+            query=payload.q,
+            user_id=profile.id if profile else None,
             item_count=payload.item_count,
         )
     except service.RephrasingError as exc:

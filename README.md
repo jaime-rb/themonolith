@@ -15,7 +15,7 @@ provider interface.
 
 ## Status
 
-- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 391 tests passing.
+- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 398 tests passing.
 - **Frontend:** React + TypeScript + Vite. Production build passing.
 - **Levels:** A2, B1, B2, C1 and C2 with catalogue, exam structure and
   objectives.
@@ -228,10 +228,13 @@ Notes on behaviour:
     example *At no time*, *Hardly… when*, *Wish*), generate a Part 4 exercise,
     complete the gaps and get a deterministic score with an explanation per
     item. The list is what you imported, so it reflects the list you are
-    studying. **Practicar ahora** picks for you: structures you have never
-    answered first, then the ones you have left alone longest. Adaptive sessions
-    mix rephrasing steps into the plan, so the format is practised without
-    leaving the session.
+    studying. **Practicar ahora** writes a mixed set instead: one item per
+    structure, starting with the ones you have never answered and then the
+    longest untouched, because six items of one transformation stop testing
+    anything after the first. The structure is not named above the exercise —
+    working out which transformation a sentence needs is the exercise — and each
+    item reveals it with the correction. Adaptive sessions mix rephrasing steps
+    into the plan too.
 
 ## Project layout
 
@@ -377,8 +380,8 @@ All endpoints are under `/api`.
 | POST | `/vocabulary/review` | Grade a word: known, forgot or unsure |
 | GET | `/vocabulary/words`, `/stats`, `/topics` | Browse, metrics and facets |
 | GET | `/rephrasing/catalogue`, `/rephrasing/structures`, `/rephrasing/progress` | Transformation structures, grouped and filtered |
-| GET | `/rephrasing/next` | The structure to practise now: unpractised first, then the stalest |
-| POST | `/rephrasing/generate` | Generate a validated key word transformation exercise |
+| POST | `/rephrasing/mixed` | One item per structure: a varied set, most-needed structures first |
+| POST | `/rephrasing/generate` | Generate a validated key word transformation exercise for one structure |
 
 Interactive documentation: <http://127.0.0.1:8000/docs>.
 

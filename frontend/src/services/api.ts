@@ -480,10 +480,6 @@ export const api = {
     q?: string;
   }) => request<RephrasingStructure[]>(`/rephrasing/structures${query(params)}`),
 
-  // Unpractised structures first, then the one untouched for longest.
-  rephrasingNext: (params: { level: string; category?: string; q?: string }) =>
-    request<RephrasingStructure>(`/rephrasing/next${query(params)}`),
-
   rephrasingProgress: (level: string) =>
     request<Record<string, { exercises: number }>>(`/rephrasing/progress${query({ level })}`),
 
@@ -491,6 +487,19 @@ export const api = {
     request<Exercise>("/rephrasing/generate", {
       method: "POST",
       body: JSON.stringify({ structure_id: structureId, item_count: itemCount }),
+    }),
+
+  // One item per structure, so the exercise does not teach the pattern by the
+  // second item and stop testing anything.
+  generateMixedRephrasing: (payload: {
+    level: string;
+    item_count?: number;
+    category?: string;
+    q?: string;
+  }) =>
+    request<Exercise>("/rephrasing/mixed", {
+      method: "POST",
+      body: JSON.stringify(payload),
     }),
 
   exercise: (exerciseId: string) => request<Exercise>(`/exercises/${exerciseId}`),
