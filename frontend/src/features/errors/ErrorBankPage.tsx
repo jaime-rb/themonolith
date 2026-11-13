@@ -35,7 +35,7 @@ export function ErrorBankPage() {
   return (
     <div className="stack">
       <PageHeader
-        title="Error bank"
+        title="Banco de errores"
         subtitle={`Classified mistakes from your ${level} attempts, with explanations and retry links.`}
         actions={
           <Link to="/practice" className="button">
@@ -46,9 +46,9 @@ export function ErrorBankPage() {
 
       <div className="filters filters--compact">
         <label className="field">
-          <span>Category</span>
+          <span>Categoría</span>
           <select value={category} onChange={(event) => setCategory(event.target.value)}>
-            <option value="">All categories</option>
+            <option value="">Todas las categorías</option>
             {(categoriesState.data?.categories ?? []).map((entry) => (
               <option key={entry} value={entry}>
                 {categoryLabel(entry)}
@@ -57,24 +57,24 @@ export function ErrorBankPage() {
           </select>
         </label>
         <label className="field">
-          <span>Status</span>
+          <span>Estado</span>
           <select
             value={resolvedFilter}
             onChange={(event) => setResolvedFilter(event.target.value as ResolvedFilter)}
           >
-            <option value="open">Open</option>
+            <option value="open">Abiertos</option>
             <option value="all">All</option>
-            <option value="resolved">Resolved</option>
+            <option value="resolved">Resueltos</option>
           </select>
         </label>
       </div>
 
       {errorsState.loading && !errorsState.data ? (
-        <Loading label="Loading errors…" />
+        <Loading label="Cargando los errores…" />
       ) : errorsState.error ? (
         <ErrorPanel message={errorsState.error} onRetry={errorsState.reload} />
       ) : !errorsState.data || errorsState.data.length === 0 ? (
-        <EmptyState title="No errors in this view">
+        <EmptyState title="No hay errores en esta vista">
           Either your answers are all correct, or the filters hide the remaining errors.
         </EmptyState>
       ) : (
@@ -85,7 +85,7 @@ export function ErrorBankPage() {
                 <div className="chip-row">
                   <Badge tone="danger">{categoryLabel(record.category)}</Badge>
                   {record.topic_name && <Badge tone="info">{record.topic_name}</Badge>}
-                  {record.resolved && <Badge tone="success">Resolved</Badge>}
+                  {record.resolved && <Badge tone="success">Resuelto</Badge>}
                 </div>
                 <span className="muted">{formatDate(record.created_at)}</span>
               </div>
@@ -93,11 +93,11 @@ export function ErrorBankPage() {
               <p className="error-card__prompt">{record.item_prompt}</p>
               <div className="answer-comparison">
                 <div>
-                  <span className="answer-comparison__label">Your answer</span>
+                  <span className="answer-comparison__label">Tu respuesta</span>
                   <strong className="is-wrong">{record.user_answer || "(blank)"}</strong>
                 </div>
                 <div>
-                  <span className="answer-comparison__label">Correct answer</span>
+                  <span className="answer-comparison__label">Respuesta correcta</span>
                   <strong className="is-right">{record.correct_answer || "—"}</strong>
                 </div>
               </div>

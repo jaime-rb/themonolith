@@ -24,7 +24,7 @@ export function HistoryPage() {
   return (
     <div className="stack">
       <PageHeader
-        title="Attempt history"
+        title="Historial de intentos"
         subtitle={`Every answer is stored as an immutable record at level ${level}.`}
         actions={
           <Link to="/progress" className="button button--secondary">
@@ -35,37 +35,37 @@ export function HistoryPage() {
 
       <section className="stat-grid stat-grid--three">
         <div className="stat-card">
-          <span className="stat-card__label">Attempts</span>
+          <span className="stat-card__label">Intentos</span>
           <strong className="stat-card__value">{total}</strong>
         </div>
         <div className="stat-card">
-          <span className="stat-card__label">Correct</span>
+          <span className="stat-card__label">Correctas</span>
           <strong className="stat-card__value">{correct}</strong>
         </div>
         <div className="stat-card">
-          <span className="stat-card__label">Accuracy</span>
+          <span className="stat-card__label">Acierto</span>
           <strong className="stat-card__value">{percent(total ? correct / total : 0)}</strong>
         </div>
       </section>
 
       <div className="filters filters--compact">
         <label className="field">
-          <span>Show</span>
+          <span>Mostrar</span>
           <select value={filter} onChange={(event) => setFilter(event.target.value as Filter)}>
-            <option value="all">All answers</option>
-            <option value="correct">Correct only</option>
-            <option value="incorrect">Incorrect only</option>
+            <option value="all">Todas las respuestas</option>
+            <option value="correct">Solo correctas</option>
+            <option value="incorrect">Solo incorrectas</option>
           </select>
         </label>
       </div>
 
       {state.loading && !state.data ? (
-        <Loading label="Loading history…" />
+        <Loading label="Cargando el historial…" />
       ) : state.error ? (
         <ErrorPanel message={state.error} onRetry={state.reload} />
       ) : attempts.length === 0 ? (
         <EmptyState
-          title="No attempts yet"
+          title="Todavía no hay intentos"
           action={
             <Link to="/practice" className="button">
               Start practising
@@ -82,7 +82,7 @@ export function HistoryPage() {
                 className={`activity-list__status activity-list__status--${
                   attempt.is_correct ? "correct" : "incorrect"
                 }`}
-                aria-label={attempt.is_correct ? "Correct" : "Incorrect"}
+                aria-label={attempt.is_correct ? "Correcta" : "Incorrecta"}
               >
                 {attempt.is_correct ? "✓" : "×"}
               </span>

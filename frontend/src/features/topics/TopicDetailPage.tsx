@@ -16,7 +16,7 @@ export function TopicDetailPage() {
   if (!topicId) {
     return (
       <EmptyState
-        title="Topic not specified"
+        title="Tema no indicado"
         action={
           <Link to="/practice" className="button">
             Back to practice
@@ -25,7 +25,7 @@ export function TopicDetailPage() {
       />
     );
   }
-  if (topicState.loading && !topicState.data) return <Loading label="Loading topic…" />;
+  if (topicState.loading && !topicState.data) return <Loading label="Cargando el tema…" />;
   if (topicState.error) return <ErrorPanel message={topicState.error} onRetry={topicState.reload} />;
   const topic = topicState.data;
   if (!topic) return null;
@@ -42,7 +42,7 @@ export function TopicDetailPage() {
   const practiceDisabledReason = !levelSupported
     ? `This topic is not part of the ${level} catalogue.`
     : !available
-      ? "The offline bank has no verified exercise for this topic yet."
+      ? "El banco local aún no tiene un ejercicio verificado para este tema."
       : null;
 
   return (
@@ -111,7 +111,7 @@ export function TopicDetailPage() {
             )}
             {topic.subtopics.length > 0 && (
               <>
-                <h3>Subtopics</h3>
+                <h3>Subtemas</h3>
                 <div className="chip-row">
                   {topic.subtopics.map((subtopic) => (
                     <span key={subtopic} className="chip chip--static">
@@ -121,7 +121,7 @@ export function TopicDetailPage() {
                 </div>
               </>
             )}
-            <h3>Compatible exercise formats</h3>
+            <h3>Formatos de ejercicio compatibles</h3>
             <div className="chip-row">
               {topic.exercise_types.map((type) => (
                 <span key={type} className="chip chip--static">
@@ -133,7 +133,7 @@ export function TopicDetailPage() {
 
           {topic.examples.length > 0 && (
             <section className="panel">
-              <h2>Reference examples</h2>
+              <h2>Ejemplos de referencia</h2>
               <ul className="example-list">
                 {topic.examples.map((example, index) => {
                   if (typeof example === "string") {
@@ -152,7 +152,7 @@ export function TopicDetailPage() {
 
           {objectives.length > 0 && (
             <section className="panel">
-              <h2>Learning objectives</h2>
+              <h2>Objetivos de aprendizaje</h2>
               <ul className="objective-list">
                 {objectives.map((objective) => (
                   <li key={objective.id}>
@@ -171,7 +171,7 @@ export function TopicDetailPage() {
 
           {topic.prerequisites.length > 0 && (
             <section className="panel">
-              <h2>Builds on</h2>
+              <h2>Parte de</h2>
               <div className="chip-row">
                 {topic.prerequisites.map((prerequisite) => (
                   <Link key={prerequisite} to={`/topics/${prerequisite}`} className="chip">
@@ -185,7 +185,7 @@ export function TopicDetailPage() {
 
         <aside className="stack">
           <section className="panel">
-            <h2>Your progress</h2>
+            <h2>Tu progreso</h2>
             {topic.progress ? (
               <div className="stack stack--tight">
                 <div className="progress-headline">
@@ -205,31 +205,31 @@ export function TopicDetailPage() {
                 <MasteryBar value={topic.progress.mastery} showValue={false} />
                 <dl className="facts">
                   <div>
-                    <dt>Attempts</dt>
+                    <dt>Intentos</dt>
                     <dd>{topic.progress.attempts}</dd>
                   </div>
                   <div>
-                    <dt>Accuracy</dt>
+                    <dt>Acierto</dt>
                     <dd>{percent(topic.progress.accuracy)}</dd>
                   </div>
                   <div>
-                    <dt>Streak</dt>
+                    <dt>Racha</dt>
                     <dd>{topic.progress.streak}</dd>
                   </div>
                   <div>
-                    <dt>Next review</dt>
+                    <dt>Próximo repaso</dt>
                     <dd>{formatDay(topic.progress.next_review_at)}</dd>
                   </div>
                 </dl>
               </div>
             ) : (
-              <p className="muted">No attempts yet. Your first exercise sets a baseline.</p>
+              <p className="muted">Todavía no hay intentos. Tu primer ejercicio marca la referencia.</p>
             )}
           </section>
 
           {topic.related_topics.length > 0 && (
             <section className="panel">
-              <h2>Related content</h2>
+              <h2>Contenido relacionado</h2>
               <ul className="link-list">
                 {topic.related_topics.map((item) => (
                   <li key={`${item.relation_type}-${item.topic_id}`}>
@@ -242,18 +242,18 @@ export function TopicDetailPage() {
           )}
 
           <section className="panel">
-            <h2>Metadata</h2>
+            <h2>Metadatos</h2>
             <dl className="facts facts--single">
               <div>
-                <dt>Catalogue id</dt>
+                <dt>Id de catálogo</dt>
                 <dd className="mono">{topic.id}</dd>
               </div>
               <div>
-                <dt>Version</dt>
+                <dt>Versión</dt>
                 <dd>{topic.version}</dd>
               </div>
               <div>
-                <dt>Exercise types</dt>
+                <dt>Tipos de ejercicio</dt>
                 <dd>{topic.exercise_types.join(", ")}</dd>
               </div>
             </dl>

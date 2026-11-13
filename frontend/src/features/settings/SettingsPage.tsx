@@ -26,7 +26,7 @@ export function SettingsPage() {
     try {
       setReport(await api.importCatalog());
     } catch (caught) {
-      setImportError(caught instanceof Error ? caught.message : "Import failed");
+      setImportError(caught instanceof Error ? caught.message : "La importación ha fallado");
     } finally {
       setImporting(false);
     }
@@ -35,8 +35,8 @@ export function SettingsPage() {
   return (
     <div className="stack">
       <PageHeader
-        title="Settings & runtime"
-        subtitle="Local profiles keep each learner's history separate. There is no password; API keys and LLM calls stay in the backend."
+        title="Ajustes y entorno"
+        subtitle="Los perfiles locales mantienen separado el historial de cada alumno. No hay contraseña; las claves de API y las llamadas al modelo se quedan en el backend."
         actions={
           <Link to="/profiles" className="button button--secondary">
             Manage profiles
@@ -47,7 +47,7 @@ export function SettingsPage() {
       <section className="panel">
         <div className="panel__header">
           <div>
-            <h2>Profiles</h2>
+            <h2>Perfiles</h2>
             <p>
               A profile identifies a learner on this device. It is not authentication: anyone with
               access to this computer can open any profile.
@@ -57,11 +57,11 @@ export function SettingsPage() {
         </div>
         <dl className="facts">
           <div>
-            <dt>Active profile</dt>
+            <dt>Perfil activo</dt>
             <dd>{profile ? profile.display_name : "None"}</dd>
           </div>
           <div>
-            <dt>Preferred level</dt>
+            <dt>Nivel preferido</dt>
             <dd>{profile?.preferred_level ?? level}</dd>
           </div>
         </dl>
@@ -69,7 +69,7 @@ export function SettingsPage() {
         {profile && (
           <div className="filters filters--compact">
             <label className="field">
-              <span>Practice level</span>
+              <span>Nivel de práctica</span>
               <select
                 value={profile.preferred_level ?? level}
                 onChange={(event) => {
@@ -86,14 +86,14 @@ export function SettingsPage() {
               </select>
             </label>
             <label className="field">
-              <span>Exam goal</span>
+              <span>Objetivo de examen</span>
               <select
                 value={profile.target_exam ?? ""}
                 onChange={(event) =>
                   void update(profile.id, { target_exam: event.target.value || null })
                 }
               >
-                <option value="">No specific exam</option>
+                <option value="">Sin examen concreto</option>
                 {(examState.data ?? []).map((exam) => (
                   <option key={exam.id} value={exam.id}>
                     {exam.level} · {exam.name}
@@ -125,7 +125,7 @@ export function SettingsPage() {
       <section className="panel">
         <div className="panel__header">
           <div>
-            <h2>Answer sounds</h2>
+            <h2>Sonidos de respuesta</h2>
             <p>
               A short clip when you answer, so you do not have to look away from the question to
               know whether it was right. It plays once per submission, not once per item, and
@@ -145,7 +145,7 @@ export function SettingsPage() {
               if (next) playSound("correct");
             }}
           />
-          <span>Play a sound when an answer is right or wrong</span>
+          <span>Reproducir un sonido cuando una respuesta es correcta o incorrecta</span>
         </label>
         <div className="button-row">
           <button
@@ -173,25 +173,25 @@ export function SettingsPage() {
 
       <div className="columns">
         <section className="panel">
-          <h2>Runtime</h2>
+          <h2>Entorno</h2>
           {healthState.loading && !healthState.data ? (
-            <Loading label="Checking API…" />
+            <Loading label="Comprobando la API…" />
           ) : healthState.error ? (
             <ErrorPanel message={healthState.error} onRetry={healthState.reload} />
           ) : healthState.data ? (
             <dl className="facts facts--single">
               <div>
-                <dt>Status</dt>
+                <dt>Estado</dt>
                 <dd>
                   <Badge tone="success">{healthState.data.status}</Badge>
                 </dd>
               </div>
               <div>
-                <dt>Backend version</dt>
+                <dt>Versión del backend</dt>
                 <dd>{healthState.data.version}</dd>
               </div>
               <div>
-                <dt>Environment</dt>
+                <dt>Entorno</dt>
                 <dd>{healthState.data.environment}</dd>
               </div>
               <div>
@@ -208,15 +208,15 @@ export function SettingsPage() {
                 <dd>{healthState.data.llm_model}</dd>
               </div>
               <div>
-                <dt>Topics imported</dt>
+                <dt>Temas importados</dt>
                 <dd>{healthState.data.counts.topics}</dd>
               </div>
               <div>
-                <dt>Exercises generated</dt>
+                <dt>Ejercicios generados</dt>
                 <dd>{healthState.data.counts.exercises}</dd>
               </div>
               <div>
-                <dt>Answers recorded</dt>
+                <dt>Respuestas registradas</dt>
                 <dd>{healthState.data.counts.attempts}</dd>
               </div>
             </dl>
@@ -231,7 +231,7 @@ export function SettingsPage() {
         </section>
 
         <section className="panel">
-          <h2>Levels</h2>
+          <h2>Niveles</h2>
           <ul className="link-list">
             {levels.map((entry) => (
               <li key={entry.code}>
@@ -253,8 +253,8 @@ export function SettingsPage() {
       <section className="panel">
         <div className="panel__header">
           <div>
-            <h2>Catalogue maintenance</h2>
-            <p>Re-import JSON content into SQLite. The operation is idempotent.</p>
+            <h2>Mantenimiento del catálogo</h2>
+            <p>Vuelve a importar el contenido JSON en SQLite. La operación es idempotente.</p>
           </div>
           <button
             type="button"
@@ -262,7 +262,7 @@ export function SettingsPage() {
             onClick={() => void importCatalog()}
             disabled={importing}
           >
-            {importing ? "Importing…" : "Re-import catalogue"}
+            {importing ? "Importando…" : "Reimportar catálogo"}
           </button>
         </div>
         {importError && <ErrorPanel message={importError} />}
@@ -272,13 +272,13 @@ export function SettingsPage() {
       </section>
 
       <section className="panel">
-        <h2>Data & privacy</h2>
+        <h2>Datos y privacidad</h2>
         <ul className="check-list">
-          <li>Attempts are append-only: answers are never rewritten.</li>
-          <li>Progress is recomputed from attempts, not edited manually.</li>
-          <li>Exercises keep the provider, model, prompt version and validation result.</li>
-          <li>Only curated content is stored in the offline bank; user audio is not recorded yet.</li>
-          <li>Export and delete-data endpoints are scheduled for Phase 6.</li>
+          <li>Los intentos solo se añaden: las respuestas nunca se reescriben.</li>
+          <li>El progreso se recalcula a partir de los intentos, no se edita a mano.</li>
+          <li>Los ejercicios guardan el proveedor, el modelo, la versión del prompt y el resultado de la validación.</li>
+          <li>En el banco local solo se guarda contenido curado; el audio del usuario todavía no se graba.</li>
+          <li>La exportación y el borrado de datos están previstos para la fase 6.</li>
         </ul>
       </section>
     </div>

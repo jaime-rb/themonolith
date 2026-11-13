@@ -19,14 +19,14 @@ export function ProfilePickerPage({ manage = false }: Props) {
 
   const palette = ["#0f5f5a", "#2b5e8a", "#8a4b2b", "#6b3f8a", "#2f7a4c", "#a33b52", "#8a6b1f"];
 
-  if (loading) return <Loading label="Loading profiles…" />;
+  if (loading) return <Loading label="Cargando perfiles…" />;
   if (error && !profiles.length) return <ErrorPanel message={error} />;
 
   async function handleCreate(event: React.FormEvent) {
     event.preventDefault();
     setLocalError(null);
     if (name.trim().length < 2) {
-      setLocalError("Enter a name with at least 2 characters.");
+      setLocalError("Escribe un nombre de al menos 2 caracteres.");
       return;
     }
     setBusy(true);
@@ -34,7 +34,7 @@ export function ProfilePickerPage({ manage = false }: Props) {
       await create(name.trim(), color || undefined);
       setName("");
     } catch (caught) {
-      setLocalError(caught instanceof Error ? caught.message : "Could not create the profile");
+      setLocalError(caught instanceof Error ? caught.message : "No se pudo crear el perfil");
     } finally {
       setBusy(false);
     }
@@ -45,7 +45,7 @@ export function ProfilePickerPage({ manage = false }: Props) {
     try {
       await select(id);
     } catch (caught) {
-      setLocalError(caught instanceof Error ? caught.message : "Could not select the profile");
+      setLocalError(caught instanceof Error ? caught.message : "No se pudo seleccionar el perfil");
     } finally {
       setBusy(false);
     }
@@ -57,7 +57,7 @@ export function ProfilePickerPage({ manage = false }: Props) {
       await remove(id);
       setConfirmDelete(null);
     } catch (caught) {
-      setLocalError(caught instanceof Error ? caught.message : "Could not delete the profile");
+      setLocalError(caught instanceof Error ? caught.message : "No se pudo borrar el perfil");
     } finally {
       setBusy(false);
     }
@@ -73,7 +73,7 @@ export function ProfilePickerPage({ manage = false }: Props) {
             C
           </span>
           <div>
-            <h1>{manage ? "Manage profiles" : "Who is practising?"}</h1>
+            <h1>{manage ? "Gestionar perfiles" : "¿Quién practica?"}</h1>
             <p className="muted">
               Profiles keep each learner's history, progress and statistics separate. There is no
               password: anyone with access to this device can open any profile.
@@ -84,7 +84,7 @@ export function ProfilePickerPage({ manage = false }: Props) {
         {localError && <ErrorPanel message={localError} />}
 
         {profiles.length === 0 ? (
-          <p className="muted">No profiles yet. Create the first one to start.</p>
+          <p className="muted">Todavía no hay perfiles. Crea el primero para empezar.</p>
         ) : (
           <ul className="profile-list">
             {profiles.map((entry) => {
@@ -113,10 +113,10 @@ export function ProfilePickerPage({ manage = false }: Props) {
                         disabled={busy}
                         onClick={() => void handleSelect(entry.id)}
                       >
-                        {isActive ? "Switch back" : "Use profile"}
+                        {isActive ? "Volver a este" : "Usar perfil"}
                       </button>
                     ) : (
-                      <span className="badge badge--success">Active</span>
+                      <span className="badge badge--success">Activo</span>
                     )}
                     {manage && (
                       <>
@@ -125,11 +125,11 @@ export function ProfilePickerPage({ manage = false }: Props) {
                           className="button button--small button--secondary"
                           disabled={busy}
                           onClick={() => {
-                            const next = window.prompt("New name", entry.display_name);
+                            const next = window.prompt("Nombre nuevo", entry.display_name);
                             if (next && next.trim().length >= 2) {
                               void update(entry.id, { display_name: next.trim() }).catch((caught) =>
                                 setLocalError(
-                                  caught instanceof Error ? caught.message : "Could not rename",
+                                  caught instanceof Error ? caught.message : "No se pudo renombrar",
                                 ),
                               );
                             }
@@ -144,7 +144,7 @@ export function ProfilePickerPage({ manage = false }: Props) {
                           onClick={() => {
                             void update(entry.id, { archived: true }).catch((caught) =>
                               setLocalError(
-                                caught instanceof Error ? caught.message : "Could not archive",
+                                caught instanceof Error ? caught.message : "No se pudo archivar",
                               ),
                             );
                           }}
@@ -180,9 +180,9 @@ export function ProfilePickerPage({ manage = false }: Props) {
         )}
 
         <form className="profile-form" onSubmit={handleCreate}>
-          <h2>New profile</h2>
+          <h2>Nuevo perfil</h2>
           <label className="field">
-            <span>Name</span>
+            <span>Nombre</span>
             <input
               type="text"
               value={name}
@@ -192,8 +192,8 @@ export function ProfilePickerPage({ manage = false }: Props) {
             />
           </label>
           <div className="field">
-            <span>Colour</span>
-            <div className="swatches" role="group" aria-label="Avatar colour">
+            <span>Color</span>
+            <div className="swatches" role="group" aria-label="Color del avatar">
               {palette.map((option) => (
                 <button
                   key={option}

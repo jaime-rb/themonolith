@@ -20,8 +20,8 @@ export function ProgressPage() {
   return (
     <div className="stack">
       <PageHeader
-        title="Progress"
-        subtitle={`Mastery estimates and review schedule for ${level}. Mastery combines accuracy, difficulty and confidence.`}
+        title="Progreso"
+        subtitle={`Estimaciones de dominio y calendario de repaso para ${level}. El dominio combina acierto, dificultad y confianza.`}
         actions={
           <Link to="/history" className="button button--secondary">
             Attempt history
@@ -30,12 +30,12 @@ export function ProgressPage() {
       />
 
       {progressState.loading && !progressState.data ? (
-        <Loading label="Loading progress…" />
+        <Loading label="Cargando el progreso…" />
       ) : progressState.error ? (
         <ErrorPanel message={progressState.error} onRetry={progressState.reload} />
       ) : !progressState.data || progressState.data.length === 0 ? (
         <EmptyState
-          title="No topic progress yet"
+          title="Todavía no hay progreso por tema"
           action={
             <Link to="/practice" className="button">
               Practise a topic
@@ -48,8 +48,8 @@ export function ProgressPage() {
         <section className="panel">
           <div className="panel__header">
             <div>
-              <h2>Mastery by topic</h2>
-              <p>Lowest first. Review dates come from spaced repetition.</p>
+              <h2>Dominio por tema</h2>
+              <p>Primero los más bajos. Las fechas de repaso vienen de la repetición espaciada.</p>
             </div>
             <Badge tone="neutral">{progressState.data.length} topics</Badge>
           </div>
@@ -57,12 +57,12 @@ export function ProgressPage() {
             <table className="data-table">
               <thead>
                 <tr>
-                  <th scope="col">Topic</th>
-                  <th scope="col">Category</th>
-                  <th scope="col">Mastery</th>
-                  <th scope="col">Accuracy</th>
-                  <th scope="col">Attempts</th>
-                  <th scope="col">Next review</th>
+                  <th scope="col">Tema</th>
+                  <th scope="col">Categoría</th>
+                  <th scope="col">Dominio</th>
+                  <th scope="col">Acierto</th>
+                  <th scope="col">Intentos</th>
+                  <th scope="col">Próximo repaso</th>
                   <th scope="col" />
                 </tr>
               </thead>
@@ -99,8 +99,8 @@ export function ProgressPage() {
         <section className="panel">
           <div className="panel__header">
             <div>
-              <h2>Next recommendations</h2>
-              <p>Adaptive suggestions combining weak areas and due reviews.</p>
+              <h2>Próximas recomendaciones</h2>
+              <p>Sugerencias adaptativas que combinan puntos flojos y repasos pendientes.</p>
             </div>
           </div>
           <ul className="recommendation-list">
