@@ -36,10 +36,10 @@ export function ErrorBankPage() {
     <div className="stack">
       <PageHeader
         title="Banco de errores"
-        subtitle={`Classified mistakes from your ${level} attempts, with explanations and retry links.`}
+        subtitle={`Errores clasificados de tus intentos en ${level}, con explicaciones y enlaces para reintentar.`}
         actions={
           <Link to="/practice" className="button">
-            New practice
+            Práctica nueva
           </Link>
         }
       />

@@ -14,7 +14,7 @@ import type {
 const LETTERS = "ABCDEFGH";
 
 const SKILL_LABEL: Record<string, string> = {
-  USE_OF_ENGLISH: "Reading and Use of English",
+  USE_OF_ENGLISH: "Reading y Use of English",
   READING: "Reading",
   LISTENING: "Listening",
   WRITING: "Writing",
@@ -29,10 +29,10 @@ const READINESS_TONE: Record<string, "success" | "warning" | "danger" | "neutral
 };
 
 const READINESS_LABEL: Record<string, string> = {
-  likely_ready: "Likely ready",
-  borderline: "Borderline",
-  not_ready: "Not ready yet",
-  unknown: "Not enough data",
+  likely_ready: "Probablemente preparado",
+  borderline: "En el límite",
+  not_ready: "Aún no preparado",
+  unknown: "Datos insuficientes",
 };
 
 function clock(totalSeconds: number): string {
@@ -97,7 +97,7 @@ export function MockExamsPage() {
       setActivePart(loaded.content?.[0]?.part ?? null);
       setReport(loaded.graded ? loaded : null);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Could not open the mock exam");
+      setError(caught instanceof Error ? caught.message : "No se pudo abrir el examen");
     } finally {
       setBusy(false);
     }
@@ -120,8 +120,8 @@ export function MockExamsPage() {
           caught instanceof Error
             ? caught.message
             : auto
-              ? "Time expired and the exam could not be submitted"
-              : "Could not submit the mock exam",
+              ? "Se acabó el tiempo y el examen no se pudo entregar"
+              : "No se pudo entregar el examen",
         );
       } finally {
         setBusy(false);
@@ -163,7 +163,7 @@ export function MockExamsPage() {
       setReport(null);
       setActivePart(created.content?.[0]?.part ?? null);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Could not start the mock exam");
+      setError(caught instanceof Error ? caught.message : "No se pudo empezar el examen");
     } finally {
       setStarting(null);
     }
@@ -188,7 +188,7 @@ export function MockExamsPage() {
     [exam],
   );
 
-  if (sectionsState.loading && !sectionsState.data) return <Loading label="Loading mock exams…" />;
+  if (sectionsState.loading && !sectionsState.data) return <Loading label="Cargando los exámenes…" />;
   if (sectionsState.error)
     return <ErrorPanel message={sectionsState.error} onRetry={sectionsState.reload} />;
 
@@ -223,7 +223,7 @@ export function MockExamsPage() {
       <div className="stack">
         <PageHeader
           title={`${exam.level} ${SKILL_LABEL[exam.skill] ?? exam.skill} mock`}
-          subtitle="Timed exam. Your answers are saved as you go, and answer keys stay hidden until you submit."
+          subtitle="Examen cronometrado. Tus respuestas se guardan sobre la marcha y las claves no se muestran hasta que lo entregues."
           actions={
             <button type="button" className="button button--secondary" onClick={closeExam}>
               Leave (saves progress)
@@ -235,7 +235,7 @@ export function MockExamsPage() {
 
         <section className={`mock-timer ${lowTime ? "mock-timer--low" : ""}`}>
           <div>
-            <span className="mock-timer__label">Time left</span>
+            <span className="mock-timer__label">Tiempo restante</span>
             <strong className="mock-timer__value">{clock(remaining)}</strong>
           </div>
           <div className="mock-timer__meta">
@@ -246,7 +246,7 @@ export function MockExamsPage() {
               Coverage {Math.round((exam.report.coverage ?? 0) * 100)}% of the real paper
             </span>
             <span className="muted">
-              {savedAt ? `Saved ${savedAt.toLocaleTimeString()}` : "Not saved yet"}
+              {savedAt ? `Guardado a las ${savedAt.toLocaleTimeString()}` : "Todavía sin guardar"}
             </span>
           </div>
           <button
@@ -255,11 +255,11 @@ export function MockExamsPage() {
             onClick={() => void submit()}
             disabled={busy}
           >
-            {busy ? "Marking…" : "Submit exam"}
+            {busy ? "Corrigiendo…" : "Entregar examen"}
           </button>
         </section>
 
-        <nav className="mock-parts" aria-label="Exam parts">
+        <nav className="mock-parts" aria-label="Partes del examen">
           {blocks.map((block) => {
             const answered = block.items.filter(
               (item) => (answers[item.id] ?? "").trim().length > 0,
@@ -300,7 +300,7 @@ export function MockExamsPage() {
                 </div>
                 {item.options.length > 0 ? (
                   <fieldset className="options">
-                    <legend className="sr-only">Choose one option</legend>
+                    <legend className="sr-only">Elige una opción</legend>
                     {item.options.map((option, index) => {
                       const inputId = `${item.id}-${index}`;
                       return (
@@ -323,7 +323,7 @@ export function MockExamsPage() {
                   </fieldset>
                 ) : (
                   <label className="field">
-                    <span>Your answer</span>
+                    <span>Tu respuesta</span>
                     <input
                       type="text"
                       value={answers[item.id] ?? ""}
@@ -342,7 +342,7 @@ export function MockExamsPage() {
 
         {exam.plan.some((entry) => !entry.exercise_id) && (
           <section className="panel">
-            <h2>Parts not included</h2>
+            <h2>Partes no incluidas</h2>
             <p className="muted">
               These parts of the real paper are not in this mock, so the timing and the score are
               adjusted to what is here. Nothing is silently replaced.
@@ -368,8 +368,8 @@ export function MockExamsPage() {
   return (
     <div className="stack">
       <PageHeader
-        title="Mock Exams"
-        subtitle="Sit a timed section under exam conditions. The server keeps the clock and the answers stay hidden until you submit."
+        title="Exámenes completos"
+        subtitle="Haz una sección cronometrada en condiciones de examen. El servidor lleva el reloj y las respuestas permanecen ocultas hasta que entregas."
       />
 
       {error && <ErrorPanel message={error} />}
@@ -378,7 +378,7 @@ export function MockExamsPage() {
         <section className="panel">
           <div className="panel__header">
             <div>
-              <h2>Readiness</h2>
+              <h2>Preparación estimada</h2>
               <p>Indicative estimate for {readiness.level}.</p>
             </div>
             <Badge tone={READINESS_TONE[readiness.label] ?? "neutral"}>
@@ -387,11 +387,11 @@ export function MockExamsPage() {
           </div>
           <dl className="facts">
             <div>
-              <dt>Estimate</dt>
+              <dt>Estimación</dt>
               <dd>{readiness.score === null ? "—" : `${readiness.score}%`}</dd>
             </div>
             <div>
-              <dt>Mock average</dt>
+              <dt>Media en exámenes</dt>
               <dd>
                 {readiness.mock_average === null || readiness.mock_average === undefined
                   ? "—"
@@ -399,11 +399,11 @@ export function MockExamsPage() {
               </dd>
             </div>
             <div>
-              <dt>Mocks used</dt>
+              <dt>Exámenes usados</dt>
               <dd>{readiness.mocks_used}</dd>
             </div>
             <div>
-              <dt>Confidence</dt>
+              <dt>Confianza</dt>
               <dd>{readiness.confidence.replace(/_/g, " ")}</dd>
             </div>
           </dl>
@@ -414,12 +414,12 @@ export function MockExamsPage() {
       <section className="panel">
         <div className="panel__header">
           <div>
-            <h2>Sections</h2>
-            <p>Choose a section to sit. Coverage shows how much of the real paper is included.</p>
+            <h2>Secciones</h2>
+            <p>Elige una sección para hacerla. La cobertura indica qué parte del examen real está incluida.</p>
           </div>
         </div>
         {sections.length === 0 ? (
-          <EmptyState title="No sections for this level" />
+          <EmptyState title="No hay secciones para este nivel" />
         ) : (
           <div className="topic-grid">
             {sections.map((section) => (
@@ -438,8 +438,8 @@ export function MockExamsPage() {
         <section className="panel">
           <div className="panel__header">
             <div>
-              <h2>History</h2>
-              <p>Each row compares with your previous attempt at the same section and level.</p>
+              <h2>Historial</h2>
+              <p>Cada fila se compara con tu intento anterior en la misma sección y nivel.</p>
             </div>
             {history.best && (
               <Badge tone="success">Best {history.best.percentage}%</Badge>
@@ -448,10 +448,10 @@ export function MockExamsPage() {
           <table className="data-table">
             <thead>
               <tr>
-                <th>When</th>
-                <th>Section</th>
-                <th>Score</th>
-                <th>Change</th>
+                <th>Cuándo</th>
+                <th>Sección</th>
+                <th>Puntuación</th>
+                <th>Cambio</th>
                 <th />
               </tr>
             </thead>
@@ -460,7 +460,7 @@ export function MockExamsPage() {
                 <tr key={row.id}>
                   <td>
                     {row.submitted_at ? new Date(row.submitted_at).toLocaleString() : "—"}
-                    {row.timed_out && <Badge tone="warning">timed out</Badge>}
+                    {row.timed_out && <Badge tone="warning">tiempo agotado</Badge>}
                   </td>
                   <td>
                     {row.level} · {SKILL_LABEL[row.skill] ?? row.skill}
@@ -468,12 +468,12 @@ export function MockExamsPage() {
                   <td>
                     {row.percentage}%
                     {row.scale_score !== null && (
-                      <span className="muted"> · scale {row.scale_score}</span>
+                      <span className="muted"> · escala {row.scale_score}</span>
                     )}
                   </td>
                   <td>
                     {row.delta === null || row.delta === undefined ? (
-                      <span className="muted">first</span>
+                      <span className="muted">primero</span>
                     ) : (
                       <span className={row.delta >= 0 ? "delta delta--up" : "delta delta--down"}>
                         {row.delta > 0 ? "+" : ""}
@@ -488,7 +488,7 @@ export function MockExamsPage() {
                       onClick={() => void openExam(row.id)}
                       disabled={busy}
                     >
-                      Open
+                      Abrir
                     </button>
                   </td>
                 </tr>
@@ -525,7 +525,7 @@ function MockSectionCard({
       {section.supported ? (
         <>
           <p className="muted">
-            {section.available_items} of {section.total_items} questions · {coverage}% coverage
+            {section.available_items} de {section.total_items} preguntas · {coverage}% de cobertura
           </p>
           <div className="progress-bar" aria-hidden="true">
             <span style={{ width: `${Math.max(4, coverage)}%` }} />
@@ -533,14 +533,14 @@ function MockSectionCard({
           {section.parts.some((part) => !part.available) && (
             <details>
               <summary className="muted">
-                {section.parts.filter((part) => !part.available).length} part(s) not included
+                {section.parts.filter((part) => !part.available).length} partes no incluidas
               </summary>
               <ul>
                 {section.parts
                   .filter((part) => !part.available)
                   .map((part) => (
                     <li key={part.part}>
-                      Part {part.part} · {part.name}: {part.reason}
+                      Parte {part.part} · {part.name}: {part.reason}
                     </li>
                   ))}
               </ul>
@@ -553,7 +553,7 @@ function MockSectionCard({
               onClick={onStart}
               disabled={busy || !section.available}
             >
-              {busy ? "Preparing…" : "Start timed mock"}
+              {busy ? "Preparando…" : "Empezar examen cronometrado"}
             </button>
           </div>
         </>
@@ -580,15 +580,15 @@ function MockReport({
   return (
     <div className="stack">
       <PageHeader
-        title="Mock exam report"
+        title="Informe del examen"
         subtitle={`${exam.level} · ${SKILL_LABEL[exam.skill] ?? exam.skill}`}
         actions={
           <div className="inline-actions">
             <button type="button" className="button button--secondary" onClick={onRestart}>
-              Back to mocks
+              Volver a los exámenes
             </button>
             <button type="button" className="button" onClick={onClose}>
-              Done
+              Hecho
             </button>
           </div>
         }
@@ -604,7 +604,7 @@ function MockReport({
         }`}
       >
         <div>
-          <span className="score-banner__label">Result</span>
+          <span className="score-banner__label">Resultado</span>
           <strong>
             {exam.score} / {exam.max_score} · {exam.percentage}%
           </strong>
@@ -620,17 +620,17 @@ function MockReport({
       </section>
 
       <section className="panel">
-        <h2>By part</h2>
+        <h2>Por parte</h2>
         {parts.length === 0 ? (
-          <p className="muted">No per-part breakdown was produced.</p>
+          <p className="muted">No se generó el desglose por parte.</p>
         ) : (
           <table className="data-table">
             <thead>
               <tr>
-                <th>Part</th>
-                <th>Correct</th>
-                <th>Score</th>
-                <th>Percentage</th>
+                <th>Parte</th>
+                <th>Correctas</th>
+                <th>Puntuación</th>
+                <th>Porcentaje</th>
               </tr>
             </thead>
             <tbody>
@@ -659,24 +659,24 @@ function MockReport({
       </section>
 
       <section className="panel">
-        <h2>Conditions</h2>
+        <h2>Condiciones</h2>
         <dl className="facts">
           <div>
-            <dt>Time limit</dt>
+            <dt>Tiempo límite</dt>
             <dd>{clock(report.time_limit_seconds ?? 0)}</dd>
           </div>
           <div>
-            <dt>Time used</dt>
+            <dt>Tiempo empleado</dt>
             <dd>{clock(report.time_used_seconds ?? 0)}</dd>
           </div>
           <div>
-            <dt>Answers given</dt>
+            <dt>Respuestas dadas</dt>
             <dd>
               {report.answers_given ?? 0} of {report.items_marked ?? results.length}
             </dd>
           </div>
           <div>
-            <dt>Timed out</dt>
+            <dt>Tiempo agotado</dt>
             <dd>{report.timed_out ? "Yes" : "No"}</dd>
           </div>
         </dl>
@@ -685,7 +685,7 @@ function MockReport({
 
       {(report.skipped_parts ?? []).length > 0 && (
         <section className="panel">
-          <h2>Parts excluded from this mock</h2>
+          <h2>Partes excluidas de este examen</h2>
           <ul>
             {(report.skipped_parts ?? []).map((entry) => (
               <li key={entry.part}>
@@ -697,7 +697,7 @@ function MockReport({
       )}
 
       <section className="panel">
-        <h2>Every question</h2>
+        <h2>Todas las preguntas</h2>
         <div className="mock-review">
           {results.map((row) => (
             <article
@@ -711,7 +711,7 @@ function MockReport({
                 <p className="item-prompt">{row.prompt}</p>
               </div>
               <div className="feedback feedback--neutral">
-                <strong>{row.is_correct ? "Correct" : "Incorrect"}</strong>
+                <strong>{row.is_correct ? "Correcto" : "Incorrecto"}</strong>
                 <p>
                   Your answer: {row.user_answer || <em>left blank</em>}
                   {!row.is_correct && row.correct_answers.length > 0 && (

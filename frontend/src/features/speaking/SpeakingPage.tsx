@@ -4,13 +4,13 @@ import { useLevel } from "../../context/LevelContext";
 import { useAsync } from "../../hooks/useAsync";
 import { api } from "../../services/api";
 import type { SpeakingSubmission, SpeakingTask } from "../../types";
-import { categoryLabel, formatDate, percent } from "../../utils/format";
+import { categoryLabel, criterionLabel, formatDate, percent } from "../../utils/format";
 
 const TREND_LABELS: Record<string, string> = {
-  improving: "Improving",
-  declining: "Declining",
-  stable: "Stable",
-  insufficient_data: "Not enough data",
+  improving: "Mejorando",
+  declining: "Empeorando",
+  stable: "Estable",
+  insufficient_data: "Datos insuficientes",
 };
 
 const SpeechRecognitionCtor: (new () => any) | undefined =
@@ -181,7 +181,7 @@ export function SpeakingPage() {
       setError(
         caught instanceof Error
           ? `Microphone unavailable: ${caught.message}. You can still type a transcript.`
-          : "Microphone unavailable. You can still type a transcript.",
+          : "Micrófono no disponible. Aun así puedes escribir la transcripción.",
       );
       setPhase("review");
     }
@@ -223,7 +223,7 @@ export function SpeakingPage() {
       submissionsState.reload();
       statsState.reload();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Could not evaluate your answer");
+      setError(caught instanceof Error ? caught.message : "No se pudo evaluar tu respuesta");
     } finally {
       setBusy(false);
     }
@@ -237,7 +237,7 @@ export function SpeakingPage() {
       statsState.reload();
       if (result?.id === id) setResult(null);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Could not delete the recording");
+      setError(caught instanceof Error ? caught.message : "No se pudo borrar la grabación");
     } finally {
       setBusy(false);
     }
@@ -249,7 +249,7 @@ export function SpeakingPage() {
       await api.deleteSpeakingAudio();
       submissionsState.reload();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Could not delete the recordings");
+      setError(caught instanceof Error ? caught.message : "No se pudieron borrar las grabaciones");
     } finally {
       setBusy(false);
     }
@@ -259,18 +259,18 @@ export function SpeakingPage() {
   const submissions = submissionsState.data ?? [];
   const stats = statsState.data;
 
-  if (tasksState.loading && !tasksState.data) return <Loading label="Loading speaking tasks…" />;
+  if (tasksState.loading && !tasksState.data) return <Loading label="Cargando las tareas de speaking…" />;
   if (tasksState.error) return <ErrorPanel message={tasksState.error} onRetry={tasksState.reload} />;
 
   return (
     <div className="stack">
       <PageHeader
         title="Speaking"
-        subtitle={`${level} speaking tasks with self-recording and transcript-based feedback. Pronunciation is not assessed automatically.`}
+        subtitle={`Tareas de speaking de ${level} con grabación propia y feedback basado en la transcripción. La pronunciación no se evalúa automáticamente.`}
         actions={
           task ? (
             <button type="button" className="button button--secondary" onClick={reset}>
-              Back to tasks
+              Volver a las tareas
             </button>
           ) : submissions.some((entry) => entry.has_audio) ? (
             <button
@@ -279,7 +279,7 @@ export function SpeakingPage() {
               onClick={() => void removeAllAudio()}
               disabled={busy}
             >
-              Delete stored recordings
+              Borrar las grabaciones guardadas
             </button>
           ) : undefined
         }
@@ -288,16 +288,16 @@ export function SpeakingPage() {
       {error && <ErrorPanel message={error} />}
       {!SpeechRecognitionCtor && (
         <p className="notice notice--warning">
-          This browser has no speech recognition, so you will need to type what you said. Recording
-          still works, but the audio is not transcribed automatically.
+          Este navegador no tiene reconocimiento de voz, así que tendrás que escribir lo que has
+          dicho. La grabación funciona igual, pero el audio no se transcribe automáticamente.
         </p>
       )}
 
       {stats && stats.submissions > 0 && (
-        <section className="stat-grid" aria-label="Speaking summary">
-          <StatCard label="Attempts" value={stats.submissions} helper={`${stats.recorded} with audio`} />
+        <section className="stat-grid" aria-label="Resumen de speaking">
+          <StatCard label="Intentos" value={stats.submissions} helper={`${stats.recorded} con audio`} />
           <StatCard
-            label="Latest band"
+            label="Última banda"
             value={stats.latest_band ? `${stats.latest_band}/5` : "—"}
             helper={stats.first_band ? `first ${stats.first_band}/5` : undefined}
           />
@@ -306,7 +306,7 @@ export function SpeakingPage() {
             value={TREND_LABELS[stats.trend] ?? categoryLabel(stats.trend)}
             helper={stats.delta !== undefined ? `${stats.delta >= 0 ? "+" : ""}${stats.delta}` : undefined}
           />
-          <StatCard label="Speech rate" value={`${stats.average_wpm}`} helper="words per minute" />
+          <StatCard label="Ritmo de habla" value={`${stats.average_wpm}`} helper="palabras por minuto" />
         </section>
       )}
 
@@ -315,13 +315,13 @@ export function SpeakingPage() {
           <section className="panel">
             <div className="panel__header">
               <div>
-                <h2>Tasks</h2>
-                <p>Read the prompts, prepare, then record your answer.</p>
+                <h2>Tareas</h2>
+                <p>Lee las consignas, prepárate y graba tu respuesta.</p>
               </div>
               <Badge tone="neutral">{tasks.length} tasks</Badge>
             </div>
             {tasks.length === 0 ? (
-              <EmptyState title="No speaking tasks for this level" />
+              <EmptyState title="No hay tareas de speaking para este nivel" />
             ) : (
               <div className="topic-grid">
                 {tasks.map((entry) => (
@@ -361,14 +361,14 @@ export function SpeakingPage() {
             <section className="panel">
               <div className="panel__header">
                 <div>
-                  <h2>Your attempts</h2>
-                  <p>Transcripts and feedback are kept; audio only if you consented.</p>
+                  <h2>Tus intentos</h2>
+                  <p>Se guardan las transcripciones y el feedback; el audio solo si lo has autorizado.</p>
                 </div>
               </div>
               {submissionsState.loading && !submissionsState.data ? (
-                <Loading label="Loading attempts…" />
+                <Loading label="Cargando los intentos…" />
               ) : submissions.length === 0 ? (
-                <EmptyState title="Nothing recorded yet">Choose a task above to start.</EmptyState>
+                <EmptyState title="Todavía no has grabado nada">Elige una tarea arriba para empezar.</EmptyState>
               ) : (
                 <ul className="attempt-list">
                   {submissions.map((entry) => (
@@ -389,7 +389,7 @@ export function SpeakingPage() {
                             </Badge>
                           )}
                           <Badge tone="neutral">
-                            {entry.has_audio ? "Audio stored" : "Audio not stored"}
+                            {entry.has_audio ? "Audio guardado" : "Audio no guardado"}
                           </Badge>
                           <button
                             type="button"
@@ -420,8 +420,8 @@ export function SpeakingPage() {
             <section className="panel">
               <div className="panel__header">
                 <div>
-                  <h2>Average band by criterion</h2>
-                  <p>Pronunciation is excluded because it is not measured.</p>
+                  <h2>Banda media por criterio</h2>
+                  <p>La pronunciación queda fuera porque no se mide.</p>
                 </div>
               </div>
               {stats && stats.criteria.length > 0 ? (
@@ -441,7 +441,7 @@ export function SpeakingPage() {
                   ))}
                 </ul>
               ) : (
-                <EmptyState title="No criteria measured yet" />
+                <EmptyState title="Todavía no hay criterios medidos" />
               )}
             </section>
           </div>
@@ -469,11 +469,11 @@ export function SpeakingPage() {
 
           {phase === "preparing" && (
             <section className="panel panel--accent">
-              <h2>Preparation: {formatClock(prepLeft)}</h2>
-              <p>Make notes in your head. Recording will start when the timer ends or when you choose.</p>
+              <h2>Preparación: {formatClock(prepLeft)}</h2>
+              <p>Toma notas mentalmente. La grabación empieza al acabar el tiempo o cuando tú quieras.</p>
               <div className="button-row">
                 <button type="button" className="button" onClick={() => void startRecording()}>
-                  Start speaking now
+                  Empezar a hablar ya
                 </button>
                 <button
                   type="button"
@@ -487,7 +487,7 @@ export function SpeakingPage() {
           )}
 
           {phase === "preparing" && prepLeft === 0 && (
-            <p className="notice">Preparation time is over. Start recording when you are ready.</p>
+            <p className="notice">Se ha acabado el tiempo de preparación. Empieza a grabar cuando quieras.</p>
           )}
 
           {phase === "recording" && (
@@ -510,22 +510,22 @@ export function SpeakingPage() {
             <section className="panel">
               <div className="panel__header">
                 <div>
-                  <h2>Transcript</h2>
+                  <h2>Transcripción</h2>
                   <p>
                     {source === "BROWSER"
-                      ? "Transcribed by your browser. Correct any errors before submitting."
-                      : "Type what you said, or record again if your browser supports transcription."}
+                      ? "Transcrito por tu navegador. Corrige los errores antes de enviar."
+                      : "Escribe lo que has dicho, o vuelve a grabar si tu navegador permite transcribir."}
                   </p>
                 </div>
                 <Badge tone="neutral">{words} words</Badge>
               </div>
               <label className="field field--grow">
-                <span>Transcript of your answer</span>
+                <span>Transcripción de tu respuesta</span>
                 <textarea
                   className="writing-editor writing-editor--short"
                   rows={10}
                   value={transcript}
-                  placeholder="Type what you said, as accurately as you can."
+                  placeholder="Escribe lo que has dicho, con la mayor exactitud posible."
                   onChange={(event) => {
                     setTranscript(event.target.value);
                     setSource("MANUAL");
@@ -545,7 +545,7 @@ export function SpeakingPage() {
               </label>
               {!recorded && (
                 <label className="field">
-                  <span>Approximate speaking time (seconds)</span>
+                  <span>Tiempo de habla aproximado (segundos)</span>
                   <input
                     type="number"
                     min={5}
@@ -557,7 +557,7 @@ export function SpeakingPage() {
               )}
               <div className="button-row">
                 <button type="button" className="button" onClick={() => void submit()} disabled={busy}>
-                  {busy ? "Analysing…" : "Submit for feedback"}
+                  {busy ? "Analizando…" : "Enviar para feedback"}
                 </button>
                 <button
                   type="button"
@@ -605,7 +605,7 @@ export function SpeakingPage() {
                   onClick={() => void removeSubmission(result.id)}
                   disabled={busy}
                 >
-                  Delete this recording
+                  Borrar esta grabación
                 </button>
               )}
             </div>
@@ -616,11 +616,11 @@ export function SpeakingPage() {
               <section key={criterion.criterion} className="panel">
                 <div className="panel__header">
                   <div>
-                    <h2>{criterion.criterion}</h2>
+                    <h2>{criterionLabel(criterion.criterion)}</h2>
                     <p className="muted">{criterion.label}</p>
                   </div>
                   {criterion.band === null ? (
-                    <Badge tone="neutral">Not assessed</Badge>
+                    <Badge tone="neutral">No evaluado</Badge>
                   ) : (
                     <Badge tone={bandTone(criterion.band)}>{criterion.band}/5</Badge>
                   )}
@@ -643,31 +643,31 @@ export function SpeakingPage() {
           </div>
 
           <section className="panel">
-            <h2>Measured statistics</h2>
+            <h2>Estadísticas medidas</h2>
             <dl className="facts">
               <div>
-                <dt>Speech rate</dt>
+                <dt>Ritmo de habla</dt>
                 <dd>{result.evaluation.statistics.words_per_minute} wpm</dd>
               </div>
               <div>
-                <dt>Fillers</dt>
+                <dt>Muletillas</dt>
                 <dd>{result.evaluation.statistics.filler_total}</dd>
               </div>
               <div>
-                <dt>Lexical diversity</dt>
+                <dt>Diversidad léxica</dt>
                 <dd>{result.evaluation.statistics.lexical_diversity}</dd>
               </div>
               <div>
-                <dt>Average sentence</dt>
+                <dt>Oración media</dt>
                 <dd>{result.evaluation.statistics.average_sentence_words} words</dd>
               </div>
               <div>
-                <dt>Discourse markers</dt>
+                <dt>Marcadores del discurso</dt>
                 <dd>{result.evaluation.statistics.discourse_markers.join(", ") || "—"}</dd>
               </div>
               <div>
-                <dt>Audio stored</dt>
-                <dd>{result.has_audio ? "Yes, on this device" : "No"}</dd>
+                <dt>Audio guardado</dt>
+                <dd>{result.has_audio ? "Sí, en este dispositivo" : "No"}</dd>
               </div>
             </dl>
             <h3>Your transcript</h3>

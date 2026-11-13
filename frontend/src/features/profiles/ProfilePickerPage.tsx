@@ -75,8 +75,9 @@ export function ProfilePickerPage({ manage = false }: Props) {
           <div>
             <h1>{manage ? "Gestionar perfiles" : "¿Quién practica?"}</h1>
             <p className="muted">
-              Profiles keep each learner's history, progress and statistics separate. There is no
-              password: anyone with access to this device can open any profile.
+              Los perfiles mantienen separados el historial, el progreso y las estadísticas de cada
+              alumno. No hay contraseña: cualquiera con acceso a este dispositivo puede abrir
+              cualquier perfil.
             </p>
           </div>
         </header>

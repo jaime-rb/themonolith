@@ -105,6 +105,35 @@ export function examGoalLabel(value: string | null | undefined): string {
     .join(" ");
 }
 
+/**
+ * Cambridge assessment criteria, which the backend returns in English because
+ * they are the official names of the bands.
+ */
+const CRITERION_LABELS: Record<string, string> = {
+  CONTENT: "Contenido",
+  COMMUNICATIVE_ACHIEVEMENT: "Logro comunicativo",
+  ORGANISATION: "Organización",
+  ORGANIZATION: "Organización",
+  LANGUAGE: "Lengua",
+  COHERENCE: "Coherencia",
+  COHESION: "Cohesión",
+  GRAMMAR: "Gramática",
+  VOCABULARY: "Vocabulario",
+  RANGE: "Riqueza de recursos",
+  ACCURACY: "Corrección",
+  FLUENCY: "Fluidez",
+  PRONUNCIATION: "Pronunciación",
+  INTERACTION: "Interacción",
+  TASK_ACHIEVEMENT: "Logro de la tarea",
+  LEXICAL_RESOURCE: "Recursos léxicos",
+  GRAMMATICAL_RANGE: "Rango gramatical",
+};
+
+export function criterionLabel(value: string | null | undefined): string {
+  if (!value) return "";
+  return CRITERION_LABELS[value.trim().toUpperCase()] ?? titleCase(value);
+}
+
 export function reasonLabel(reason: string): string {
   const labels: Record<string, string> = {
     review_due: "Repaso pendiente",

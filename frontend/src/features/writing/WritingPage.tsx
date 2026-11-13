@@ -12,7 +12,7 @@ import { useLevel } from "../../context/LevelContext";
 import { useAsync } from "../../hooks/useAsync";
 import { api } from "../../services/api";
 import type { WritingComparison, WritingSubmission, WritingTask } from "../../types";
-import { categoryLabel, formatDate, percent } from "../../utils/format";
+import { categoryLabel, criterionLabel, formatDate, percent } from "../../utils/format";
 
 const DRAFT_KEY = "cambridge:writing:draft";
 
@@ -30,10 +30,10 @@ function formatTimer(seconds: number): string {
 }
 
 const TREND_LABELS: Record<string, string> = {
-  improving: "Improving",
-  declining: "Declining",
-  stable: "Stable",
-  insufficient_data: "Not enough data",
+  improving: "Mejorando",
+  declining: "Empeorando",
+  stable: "Estable",
+  insufficient_data: "Datos insuficientes",
 };
 
 function bandTone(band: number): "success" | "warning" | "danger" {
@@ -88,10 +88,10 @@ export function WritingPage() {
 
   const limit = useMemo(() => {
     if (!selectedTask) return null;
-    if (words < selectedTask.min_words) return { tone: "warning" as const, text: `${selectedTask.min_words - words} words below the minimum` };
+    if (words < selectedTask.min_words) return { tone: "warning" as const, text: `${selectedTask.min_words - words} palabras por debajo del mínimo` };
     if (words > selectedTask.max_words)
-      return { tone: "danger" as const, text: `${words - selectedTask.max_words} words above the maximum` };
-    return { tone: "success" as const, text: "Within the word limit" };
+      return { tone: "danger" as const, text: `${words - selectedTask.max_words} palabras por encima del máximo` };
+    return { tone: "success" as const, text: "Dentro del límite de palabras" };
   }, [selectedTask, words]);
 
   function startTask(task: WritingTask, revision?: WritingSubmission) {
@@ -148,7 +148,7 @@ export function WritingPage() {
         setComparison(null);
       }
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Could not evaluate your text");
+      setError(caught instanceof Error ? caught.message : "No se pudo evaluar tu texto");
     } finally {
       setBusy(false);
     }
@@ -166,7 +166,7 @@ export function WritingPage() {
         api.writingComparison(full.id).then(setComparison).catch(() => undefined);
       }
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Could not open the submission");
+      setError(caught instanceof Error ? caught.message : "No se pudo abrir el envío");
     } finally {
       setBusy(false);
     }
@@ -193,30 +193,30 @@ export function WritingPage() {
     <div className="stack">
       <PageHeader
         title="Writing"
-        subtitle={`Cambridge writing tasks for ${level} with automated, indicative feedback on Content, Communicative Achievement, Organisation and Language.`}
+        subtitle={`Tareas de writing de Cambridge para ${level} con feedback automático e indicativo sobre contenido, logro comunicativo, organización y lengua.`}
         actions={
           active || selectedTask ? (
             <button type="button" className="button button--secondary" onClick={reset}>
-              Back to tasks
+              Volver a las tareas
             </button>
           ) : undefined
         }
       />
 
       {stats && stats.submissions > 0 && (
-        <section className="stat-grid" aria-label="Writing summary">
-          <StatCard label="Submissions" value={stats.submissions} helper={`${stats.revisions} revisions`} />
+        <section className="stat-grid" aria-label="Resumen de writing">
+          <StatCard label="Envíos" value={stats.submissions} helper={`${stats.revisions} revisiones`} />
           <StatCard
-            label="Latest band"
+            label="Última banda"
             value={stats.latest_band ? `${stats.latest_band}/5` : "—"}
-            helper={stats.first_band ? `first ${stats.first_band}/5` : undefined}
+            helper={stats.first_band ? `primera ${stats.first_band}/5` : undefined}
           />
           <StatCard
-            label="Trend"
+            label="Tendencia"
             value={TREND_LABELS[stats.trend] ?? categoryLabel(stats.trend)}
             helper={stats.delta !== undefined ? `${stats.delta >= 0 ? "+" : ""}${stats.delta}` : undefined}
           />
-          <StatCard label="Average length" value={`${stats.average_words}`} helper="words per text" />
+          <StatCard label="Longitud media" value={`${stats.average_words}`} helper="palabras por texto" />
         </section>
       )}
 
@@ -227,17 +227,17 @@ export function WritingPage() {
           <section className="panel">
             <div className="panel__header">
               <div>
-                <h2>Choose a task</h2>
+                <h2>Elige una tarea</h2>
                 <p>Tasks follow the {level} paper structure and word limits.</p>
               </div>
               <Badge tone="neutral">{tasks.length} tasks</Badge>
             </div>
             {tasksState.loading && !tasksState.data ? (
-              <Loading label="Loading writing tasks…" />
+              <Loading label="Cargando las tareas de writing…" />
             ) : tasksState.error ? (
               <ErrorPanel message={tasksState.error} onRetry={tasksState.reload} />
             ) : tasks.length === 0 ? (
-              <EmptyState title="No writing tasks for this level" />
+              <EmptyState title="No hay tareas de writing para este nivel" />
             ) : (
               <div className="topic-grid">
                 {tasks.map((task) => (
@@ -270,14 +270,14 @@ export function WritingPage() {
             <section className="panel">
               <div className="panel__header">
                 <div>
-                  <h2>Your submissions</h2>
-                  <p>Every text is stored with its evaluation and version number.</p>
+                  <h2>Tus envíos</h2>
+                  <p>Cada texto se guarda con su evaluación y su número de versión.</p>
                 </div>
               </div>
               {submissionsState.loading && !submissionsState.data ? (
-                <Loading label="Loading submissions…" />
+                <Loading label="Cargando los envíos…" />
               ) : submissions.length === 0 ? (
-                <EmptyState title="Nothing written yet">Choose a task above to start.</EmptyState>
+                <EmptyState title="Todavía no has escrito nada">Elige una tarea arriba para empezar.</EmptyState>
               ) : (
                 <ul className="attempt-list">
                   {submissions.map((submission) => (
@@ -313,14 +313,14 @@ export function WritingPage() {
             <section className="panel">
               <div className="panel__header">
                 <div>
-                  <h2>Recurring patterns</h2>
-                  <p>Features flagged repeatedly by the automated checks.</p>
+                  <h2>Patrones recurrentes</h2>
+                  <p>Rasgos que las comprobaciones automáticas señalan una y otra vez.</p>
                 </div>
               </div>
               {insightsState.loading && !insightsState.data ? (
-                <Loading label="Loading insights…" />
+                <Loading label="Cargando los análisis…" />
               ) : !insightsState.data || insightsState.data.evaluated === 0 ? (
-                <EmptyState title="No patterns yet" />
+                <EmptyState title="Todavía no hay patrones" />
               ) : (
                 <>
                   <ul className="bar-list">
@@ -342,7 +342,7 @@ export function WritingPage() {
               )}
               {stats && stats.criteria.length > 0 && (
                 <>
-                  <h3>Average band by criterion</h3>
+                  <h3>Banda media por criterio</h3>
                   <ul className="bar-list">
                     {stats.criteria.map((row) => (
                       <li key={row.criterion}>
@@ -391,13 +391,13 @@ export function WritingPage() {
 
           <section className="panel">
             <label className="field field--grow">
-              <span>Your text</span>
+              <span>Tu texto</span>
               <textarea
                 className="writing-editor"
                 value={text}
                 rows={18}
                 spellCheck
-                placeholder="Write your text here. Use blank lines to separate paragraphs."
+                placeholder="Escribe aquí tu texto. Usa líneas en blanco para separar párrafos."
                 onChange={(event) => setText(event.target.value)}
               />
             </label>
@@ -411,7 +411,7 @@ export function WritingPage() {
                   </>
                 )}
               </span>
-              <span className="timer" aria-label="Elapsed writing time">
+              <span className="timer" aria-label="Tiempo de escritura transcurrido">
                 {formatTimer(elapsed)}
               </span>
               <div className="button-row">
@@ -420,16 +420,16 @@ export function WritingPage() {
                   className="button button--small button--secondary"
                   onClick={() => setRunning((value) => !value)}
                 >
-                  {running ? "Pause timer" : "Start timer"}
+                  {running ? "Pausar cronómetro" : "Iniciar cronómetro"}
                 </button>
                 <button
                   type="button"
                   className="button"
                   onClick={() => void submit()}
                   disabled={busy || words < 10}
-                  title={words < 10 ? "Write at least 10 words" : undefined}
+                  title={words < 10 ? "Escribe al menos 10 palabras" : undefined}
                 >
-                  {busy ? "Evaluating…" : revisionOf ? "Submit revision" : "Submit for feedback"}
+                  {busy ? "Evaluando…" : revisionOf ? "Enviar revisión" : "Enviar para feedback"}
                 </button>
               </div>
             </div>
@@ -466,10 +466,10 @@ export function WritingPage() {
                   if (task) startTask(task, active);
                 }}
               >
-                Revise this text
+                Revisar este texto
               </button>
               <Link to="/statistics" className="button button--small button--secondary">
-                See statistics
+                Ver estadísticas
               </Link>
             </div>
           </section>
@@ -479,7 +479,7 @@ export function WritingPage() {
               <section key={criterion.criterion} className="panel">
                 <div className="panel__header">
                   <div>
-                    <h2>{criterion.criterion}</h2>
+                    <h2>{criterionLabel(criterion.criterion)}</h2>
                     <p className="muted">{criterion.label}</p>
                   </div>
                   <Badge tone={bandTone(criterion.band)}>{criterion.band}/5</Badge>
@@ -501,7 +501,7 @@ export function WritingPage() {
 
           {active.evaluation.overall.improvements.length > 0 && (
             <section className="panel">
-              <h2>Next priorities</h2>
+              <h2>Próximas prioridades</h2>
               <ul className="priority-list">
                 {active.evaluation.overall.improvements.map((item) => (
                   <li key={item}>{item}</li>
@@ -514,10 +514,10 @@ export function WritingPage() {
             <section className="panel">
               <div className="panel__header">
                 <div>
-                  <h2>Compared with the previous version</h2>
+                  <h2>Comparado con la versión anterior</h2>
                   <p>
                     {comparison.word_count
-                      ? `${comparison.word_count.previous} → ${comparison.word_count.current} words`
+                      ? `${comparison.word_count.previous} → ${comparison.word_count.current} palabras`
                       : ""}
                   </p>
                 </div>
@@ -535,10 +535,10 @@ export function WritingPage() {
                 <table className="data-table">
                   <thead>
                     <tr>
-                      <th scope="col">Criterion</th>
-                      <th scope="col">Previous</th>
-                      <th scope="col">Current</th>
-                      <th scope="col">Change</th>
+                      <th scope="col">Criterio</th>
+                      <th scope="col">Anterior</th>
+                      <th scope="col">Actual</th>
+                      <th scope="col">Cambio</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -566,31 +566,31 @@ export function WritingPage() {
           )}
 
           <section className="panel">
-            <h2>Text and statistics</h2>
+            <h2>Texto y estadísticas</h2>
             <div className="writing-text">{active.text}</div>
             <dl className="facts">
               <div>
-                <dt>Sentences</dt>
+                <dt>Oraciones</dt>
                 <dd>{active.evaluation.statistics.sentences}</dd>
               </div>
               <div>
-                <dt>Paragraphs</dt>
+                <dt>Párrafos</dt>
                 <dd>{active.evaluation.statistics.paragraphs}</dd>
               </div>
               <div>
-                <dt>Avg. sentence</dt>
+                <dt>Media por oración</dt>
                 <dd>{active.evaluation.statistics.average_sentence_words} words</dd>
               </div>
               <div>
-                <dt>Lexical diversity</dt>
+                <dt>Diversidad léxica</dt>
                 <dd>{active.evaluation.statistics.lexical_diversity}</dd>
               </div>
               <div>
-                <dt>Linkers</dt>
+                <dt>Conectores</dt>
                 <dd>{active.evaluation.statistics.linkers.join(", ") || "—"}</dd>
               </div>
               <div>
-                <dt>Flagged spelling</dt>
+                <dt>Ortografía señalada</dt>
                 <dd>{active.evaluation.statistics.suspected_spelling.join(", ") || "—"}</dd>
               </div>
             </dl>

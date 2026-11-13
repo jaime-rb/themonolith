@@ -25,10 +25,10 @@ export function HistoryPage() {
     <div className="stack">
       <PageHeader
         title="Historial de intentos"
-        subtitle={`Every answer is stored as an immutable record at level ${level}.`}
+        subtitle={`Cada respuesta se guarda como un registro inmutable en el nivel ${level}.`}
         actions={
           <Link to="/progress" className="button button--secondary">
-            Topic progress
+            Progreso por tema
           </Link>
         }
       />

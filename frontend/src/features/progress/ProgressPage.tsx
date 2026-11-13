@@ -24,7 +24,7 @@ export function ProgressPage() {
         subtitle={`Estimaciones de dominio y calendario de repaso para ${level}. El dominio combina acierto, dificultad y confianza.`}
         actions={
           <Link to="/history" className="button button--secondary">
-            Attempt history
+            Historial de intentos
           </Link>
         }
       />

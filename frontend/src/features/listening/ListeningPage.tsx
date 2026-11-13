@@ -11,7 +11,7 @@ import type {
   ListeningTask,
   SubmissionResult,
 } from "../../types";
-import { categoryLabel } from "../../utils/format";
+import { categoryLabel, exerciseLabel } from "../../utils/format";
 import { AutoPaperPanel } from "./AutoPaperPanel";
 import { TranscriptionPanel } from "./TranscriptionPanel";
 
@@ -316,11 +316,11 @@ export function ListeningPage() {
     <div className="stack">
       <PageHeader
         title="Listening"
-        subtitle={`${level} listening tasks. Tasks with a recording are streamed by the server; the others are read aloud by your browser so the offline catalogue still works.`}
+        subtitle={`Tareas de listening de ${level}. Las que tienen grabación las sirve el servidor; el resto las lee tu navegador en voz alta, para que el catálogo local siga funcionando.`}
         actions={
           task ? (
             <button type="button" className="button button--secondary" onClick={closeTask}>
-              Back to tasks
+              Volver a las tareas
             </button>
           ) : undefined
         }
@@ -336,7 +336,7 @@ export function ListeningPage() {
               <p>Elige una tarea, escucha y responde antes de revelar la transcripción.</p>
             </div>
             <div className="inline-actions">
-              <Badge tone="neutral">{tasks.length} tasks</Badge>
+              <Badge tone="neutral">{tasks.length} tareas</Badge>
               <button
                 type="button"
                 className="button button--secondary button--small"
@@ -538,15 +538,15 @@ export function ListeningPage() {
               {tasks.map((entry) => (
                 <article key={entry.id} className="topic-card topic-card--static">
                   <div className="topic-card__top">
-                    <Badge tone="info">Part {entry.part}</Badge>
-                    <span className="muted">{categoryLabel(entry.exercise_type)}</span>
+                    <Badge tone="info">Parte {entry.part}</Badge>
+                    <span className="muted">{exerciseLabel(entry.exercise_type)}</span>
                     {entry.custom && <Badge tone="neutral">Tuya</Badge>}
                   </div>
                   <h3>{entry.title}</h3>
                   <p>{entry.instructions}</p>
                   <div className="topic-card__footer">
                     <span className="muted">
-                      {entry.item_count} questions · up to {entry.play_limit} plays
+                      {entry.item_count} preguntas · hasta {entry.play_limit} reproducciones
                     </span>
                     {entry.attempted && <Badge tone="success">Hecha</Badge>}
                     <button
@@ -555,7 +555,7 @@ export function ListeningPage() {
                       onClick={() => void openTask(entry.id)}
                       disabled={busy}
                     >
-                      Open
+                      Abrir
                     </button>
                     {entry.custom && (
                       <button
@@ -564,7 +564,7 @@ export function ListeningPage() {
                         onClick={() => void removeTask(entry.id)}
                         disabled={busy}
                       >
-                        Delete
+                        Borrar
                       </button>
                     )}
                   </div>
