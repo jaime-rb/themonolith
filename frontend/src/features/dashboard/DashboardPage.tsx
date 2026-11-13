@@ -5,6 +5,7 @@ import { useAsync } from "../../hooks/useAsync";
 import { api } from "../../services/api";
 import {
   categoryLabel,
+  examGoalLabel,
   formatDate,
   masteryTone,
   percent,
@@ -29,12 +30,7 @@ export function DashboardPage() {
   const examName = levels.find((entry) => entry.code === level)?.exam_name ?? level;
   // The stored goal is a snake_case id (`C1_ADVANCED`); it is a proper name, so
   // it keeps its capitals instead of being lowercased into running text.
-  const goal = profile?.target_exam
-    ? profile.target_exam
-        .split("_")
-        .map((word) => (word.length <= 2 ? word.toUpperCase() : word.charAt(0) + word.slice(1).toLowerCase()))
-        .join(" ")
-    : null;
+  const goal = profile?.target_exam ? examGoalLabel(profile.target_exam) : null;
 
   if (loading && !data) return <Loading label="Cargando tu panel…" />;
   if (error && !data) return <ErrorPanel message={error} onRetry={reload} />;

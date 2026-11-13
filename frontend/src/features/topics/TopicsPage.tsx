@@ -31,10 +31,10 @@ export function TopicsPage({ variant = "practice" }: { variant?: "practice" | "c
   );
 
   const isCatalog = variant === "catalog";
-  const title = isCatalog ? "Grammar & Vocabulary" : "Practice";
+  const title = isCatalog ? "Gramática y vocabulario" : "Práctica";
   const subtitle = isCatalog
-    ? `Browse the ${level} catalogue by category, topic and subtopic.`
-    : `Choose a ${level} topic to generate a validated exercise.`;
+    ? `Explora el catálogo de ${level} por categoría, tema y subtema.`
+    : `Elige un tema de ${level} para generar un ejercicio validado.`;
 
   const coverage = coverageState.data;
 
@@ -45,25 +45,25 @@ export function TopicsPage({ variant = "practice" }: { variant?: "practice" | "c
         subtitle={subtitle}
         actions={
           <Link to="/progress" className="button button--secondary">
-            View progress
+            Ver progreso
           </Link>
         }
       />
 
-      <section className="filters" aria-label="Topic filters">
+      <section className="filters" aria-label="Filtros de temas">
         <label className="field field--grow">
-          <span>Search topics</span>
+          <span>Buscar temas</span>
           <input
             type="search"
             value={query}
-            placeholder="e.g. relative clauses, inversion, collocations"
+            placeholder="p. ej. oraciones de relativo, inversión, colocaciones"
             onChange={(event) => setQuery(event.target.value)}
           />
         </label>
         <label className="field">
-          <span>Category</span>
+          <span>Categoría</span>
           <select value={category} onChange={(event) => setCategory(event.target.value)}>
-            <option value="">All categories</option>
+            <option value="">Todas las categorías</option>
             {(categoriesState.data?.categories ?? []).map((entry) => (
               <option key={entry} value={entry}>
                 {categoryLabel(entry)}
@@ -75,19 +75,19 @@ export function TopicsPage({ variant = "practice" }: { variant?: "practice" | "c
 
       {coverage && !coverage.unrestricted && (
         <p className="notice">
-          Offline bank: {coverage.covered_topic_count} topic
-          {coverage.covered_topic_count === 1 ? "" : "s"} with verified exercises at {level}. Other
-          topics are available once an LLM provider is configured.
+          Banco local: {coverage.covered_topic_count}{" "}
+          {coverage.covered_topic_count === 1 ? "tema" : "temas"} con ejercicios verificados en{" "}
+          {level}. El resto de temas estarán disponibles al configurar un proveedor de LLM.
         </p>
       )}
 
       {topicsState.loading && !topicsState.data ? (
-        <Loading label="Loading topics…" />
+        <Loading label="Cargando temas…" />
       ) : topicsState.error ? (
         <ErrorPanel message={topicsState.error} onRetry={topicsState.reload} />
       ) : !topicsState.data || topicsState.data.length === 0 ? (
         <EmptyState
-          title="No topics match these filters"
+          title="Ningún tema coincide con estos filtros"
           action={
             <button
               type="button"
@@ -98,16 +98,16 @@ export function TopicsPage({ variant = "practice" }: { variant?: "practice" | "c
                 setCategory("");
               }}
             >
-              Clear filters
+              Limpiar filtros
             </button>
           }
         >
-          Try another search term or category.
+          Prueba con otra búsqueda u otra categoría.
         </EmptyState>
       ) : (
         <>
           <p className="muted result-count">
-            {topicsState.data.length} topic{topicsState.data.length === 1 ? "" : "s"} at {level}
+            {topicsState.data.length} {topicsState.data.length === 1 ? "tema" : "temas"} en {level}
           </p>
           <div className="topic-grid">
             {topicsState.data.map((topic) => (

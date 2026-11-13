@@ -85,6 +85,26 @@ export function posLabel(value: string | null | undefined): string {
   return POS_LABELS[value.trim().toUpperCase()] ?? value;
 }
 
+/**
+ * Turn a stored exam id into its display name.
+ *
+ * `C1_ADVANCED` is a proper name, not running text: every part keeps its
+ * capital, including the two-character level, so it reads "C1 Advanced" rather
+ * than "Advanced" or "c1 advanced".
+ */
+export function examGoalLabel(value: string | null | undefined): string {
+  if (!value) return "";
+  return value
+    .split("_")
+    .filter(Boolean)
+    .map((word) =>
+      word.length <= 2
+        ? word.toUpperCase()
+        : word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(),
+    )
+    .join(" ");
+}
+
 export function reasonLabel(reason: string): string {
   const labels: Record<string, string> = {
     review_due: "Repaso pendiente",

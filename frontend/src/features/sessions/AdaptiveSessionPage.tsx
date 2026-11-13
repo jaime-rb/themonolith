@@ -6,7 +6,13 @@ import { useProfile } from "../../context/ProfileContext";
 import { ApiError, api } from "../../services/api";
 import { playOutcome } from "../../services/sound";
 import type { Exercise, PlanStep, StudySession, SubmissionResult } from "../../types";
-import { categoryLabel, percent, reasonLabel, reasonTone } from "../../utils/format";
+import {
+  categoryLabel,
+  examGoalLabel,
+  percent,
+  reasonLabel,
+  reasonTone,
+} from "../../utils/format";
 
 const SIZES = [3, 5, 7];
 
@@ -65,7 +71,7 @@ export function AdaptiveSessionPage() {
       });
       setExercise(generated);
     } catch (caught) {
-      const message = caught instanceof Error ? caught.message : "Could not generate this step";
+      const message = caught instanceof Error ? caught.message : "No se pudo generar este paso";
       setError(`${target.topic_name}: ${message}`);
     } finally {
       setBusy(false);
@@ -87,7 +93,7 @@ export function AdaptiveSessionPage() {
           ? caught.detail
           : caught instanceof Error
             ? caught.message
-            : "Could not start the session";
+            : "No se pudo iniciar la sesión";
       setError(detail);
     } finally {
       setBusy(false);
@@ -116,7 +122,7 @@ export function AdaptiveSessionPage() {
         },
       ]);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Could not submit your answers");
+      setError(caught instanceof Error ? caught.message : "No se pudieron enviar tus respuestas");
     } finally {
       setBusy(false);
     }
@@ -137,7 +143,7 @@ export function AdaptiveSessionPage() {
       setExercise(null);
       setResult(null);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Could not finish the session");
+      setError(caught instanceof Error ? caught.message : "No se pudo cerrar la sesión");
     } finally {
       setBusy(false);
     }
@@ -166,29 +172,29 @@ export function AdaptiveSessionPage() {
   return (
     <div className="stack">
       <PageHeader
-        title="Adaptive session"
-        subtitle={`A short sequence chosen from your ${level} evidence: due reviews first, then weak topics, then new content.`}
+        title="Sesión adaptativa"
+        subtitle={`Una secuencia corta elegida con tu evidencia de ${level}: primero los repasos pendientes, luego los temas flojos y por último contenido nuevo.`}
         actions={
           <Link to="/practice" className="button button--secondary">
-            Choose a single topic
+            Elegir un solo tema
           </Link>
         }
       />
 
       {!session && (
         <section className="panel panel--accent">
-          <h2>Build a session</h2>
+          <h2>Preparar una sesión</h2>
           <p>
-            Steps are selected from your mastery, spaced-repetition schedule and recent errors. Each
-            step uses a format the current provider can generate.
+            Los pasos se eligen a partir de tu dominio, tu calendario de repetición espaciada y
+            tus errores recientes. Cada paso usa un formato que el proveedor actual sabe generar.
           </p>
           <div className="filters filters--compact">
             <label className="field">
-              <span>Steps</span>
+              <span>Pasos</span>
               <select value={size} onChange={(event) => setSize(Number(event.target.value))}>
                 {SIZES.map((value) => (
                   <option key={value} value={value}>
-                    {value} steps
+                    {value} pasos
                   </option>
                 ))}
               </select>
@@ -196,12 +202,12 @@ export function AdaptiveSessionPage() {
           </div>
           <div className="button-row">
             <button type="button" className="button" onClick={() => void start()} disabled={busy}>
-              {busy ? "Planning…" : "Start session"}
+              {busy ? "Planificando…" : "Empezar sesión"}
             </button>
             <span className="muted">
               {profile?.target_exam
-                ? `Preparing towards ${profile.target_exam.replace("_", " ").toLowerCase()}`
-                : "No exam goal selected"}
+                ? `Preparando ${examGoalLabel(profile.target_exam)}`
+                : "Sin examen objetivo"}
             </span>
           </div>
         </section>
@@ -215,19 +221,19 @@ export function AdaptiveSessionPage() {
             <div className="session-progress__head">
               <div>
                 <h2>
-                  Step {Math.min(stepIndex + 1, plan.length)} of {plan.length}
+                  Paso {Math.min(stepIndex + 1, plan.length)} de {plan.length}
                 </h2>
                 <p className="muted">
-                  {session.level_code} · session started{" "}
+                  {session.level_code} · sesión iniciada{" "}
                   {session.started_at ? new Date(session.started_at).toLocaleTimeString() : "—"}
                 </p>
               </div>
               <div className="chip-row">
-                <Badge tone="success">{totals.correct} correct</Badge>
+                <Badge tone="success">{totals.correct} correctas</Badge>
                 <Badge tone="neutral">
-                  {totals.total} answers · {percent(totals.total ? totals.correct / totals.total : 0)}
+                  {totals.total} respuestas · {percent(totals.total ? totals.correct / totals.total : 0)}
                 </Badge>
-                {totals.skipped > 0 && <Badge tone="warning">{totals.skipped} skipped</Badge>}
+                {totals.skipped > 0 && <Badge tone="warning">{totals.skipped} omitidas</Badge>}
               </div>
             </div>
             <ol className="session-steps">
@@ -252,7 +258,7 @@ export function AdaptiveSessionPage() {
                         {outcome.correct}/{outcome.total}
                       </Badge>
                     )}
-                    {outcome?.skipped && <Badge tone="neutral">Skipped</Badge>}
+                    {outcome?.skipped && <Badge tone="neutral">Omitido</Badge>}
                   </li>
                 );
               })}
@@ -261,21 +267,21 @@ export function AdaptiveSessionPage() {
 
           {finished ? (
             <section className="panel panel--accent">
-              <h2>Session complete</h2>
+              <h2>Sesión completada</h2>
               <p>
-                {totals.correct} of {totals.total} answers correct across {totals.completed} step
-                {totals.completed === 1 ? "" : "s"}. Errors are already in your error bank and the
-                review schedule has been updated.
+                {totals.correct} de {totals.total} respuestas correctas en {totals.completed}{" "}
+                {totals.completed === 1 ? "paso" : "pasos"}. Los errores ya están en tu banco de
+                errores y el calendario de repaso se ha actualizado.
               </p>
               <div className="button-row">
                 <button type="button" className="button" onClick={reset}>
-                  Start another session
+                  Empezar otra sesión
                 </button>
                 <Link to="/statistics" className="button button--secondary">
-                  See statistics
+                  Ver estadísticas
                 </Link>
                 <Link to="/errors" className="button button--secondary">
-                  Review errors
+                  Revisar errores
                 </Link>
               </div>
             </section>
@@ -287,13 +293,13 @@ export function AdaptiveSessionPage() {
                     <Badge tone={reasonTone(step.reason)}>{reasonLabel(step.reason)}</Badge>
                     <span className="muted">
                       {step.topic_name} · {categoryLabel(step.exercise_type)}
-                      {step.attempts > 0 ? ` · ${percent(step.mastery)} mastery` : " · first time"}
+                      {step.attempts > 0 ? ` · ${percent(step.mastery)} de dominio` : " · primera vez"}
                     </span>
                   </div>
                 </section>
               )}
 
-              {busy && !exercise && <Loading label="Generating this step…" />}
+              {busy && !exercise && <Loading label="Generando este paso…" />}
 
               {!busy && !exercise && step && (
                 <section className="panel">
@@ -341,7 +347,7 @@ export function AdaptiveSessionPage() {
                       }`}
                     >
                       <div>
-                        <span className="score-banner__label">Step score</span>
+                        <span className="score-banner__label">Puntuación del paso</span>
                         <strong>
                           {result.score} / {result.max_score} · {result.percentage}%
                         </strong>
@@ -368,7 +374,7 @@ export function AdaptiveSessionPage() {
 
                         {item.options.length > 0 ? (
                           <fieldset className="options" disabled={Boolean(result)}>
-                            <legend className="sr-only">Choose one option</legend>
+                            <legend className="sr-only">Elige una opción</legend>
                             {item.options.map((option, index) => {
                               const inputId = `${item.id}-${index}`;
                               return (
@@ -391,14 +397,14 @@ export function AdaptiveSessionPage() {
                           </fieldset>
                         ) : (
                           <label className="field">
-                            <span>Your answer</span>
+                            <span>Tu respuesta</span>
                             <input
                               type="text"
                               value={answers[item.id] ?? ""}
                               disabled={Boolean(result)}
                               autoComplete="off"
                               spellCheck={false}
-                              placeholder="Type the missing words"
+                              placeholder="Escribe las palabras que faltan"
                               onChange={(event) =>
                                 setAnswers((previous) => ({
                                   ...previous,
@@ -415,7 +421,7 @@ export function AdaptiveSessionPage() {
                               outcome.is_correct ? "correct" : "incorrect"
                             }`}
                           >
-                            <strong>{outcome.is_correct ? "Correct" : "Incorrect"}</strong>
+                            <strong>{outcome.is_correct ? "Correcto" : "Incorrecto"}</strong>
                             {!outcome.is_correct && outcome.correct_answers.length > 0 && (
                               <p>
                                 Correct answer: <strong>{outcome.correct_answers[0]}</strong>
@@ -435,11 +441,11 @@ export function AdaptiveSessionPage() {
                     </span>
                     {result ? (
                       <button type="button" className="button" onClick={() => void next()} disabled={busy}>
-                        {stepIndex + 1 < plan.length ? "Next step" : "Finish session"}
+                        {stepIndex + 1 < plan.length ? "Siguiente paso" : "Terminar sesión"}
                       </button>
                     ) : (
                       <button type="submit" className="button" disabled={!allAnswered || busy}>
-                        {busy ? "Correcting…" : "Submit answers"}
+                        {busy ? "Corrigiendo…" : "Enviar respuestas"}
                       </button>
                     )}
                   </div>

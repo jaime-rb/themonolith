@@ -6,7 +6,7 @@ import { useAsync } from "../../hooks/useAsync";
 import { ApiError, api } from "../../services/api";
 import { playOutcome } from "../../services/sound";
 import type { Exercise, SubmissionResult, TopicDetail } from "../../types";
-import { categoryLabel } from "../../utils/format";
+import { categoryLabel, exerciseLabel } from "../../utils/format";
 
 const LETTERS = "ABCDEFGH";
 
@@ -112,7 +112,7 @@ export function PracticePage() {
         .catch(() => undefined);
     } catch (caught) {
       const apiError = caught instanceof ApiError ? caught : null;
-      setError(caught instanceof Error ? caught.message : "Could not generate an exercise");
+      setError(caught instanceof Error ? caught.message : "No se pudo generar un ejercicio");
       setErrorStatus(apiError?.status ?? null);
       setErrorDetail(apiError?.detail ?? null);
     } finally {
@@ -155,7 +155,7 @@ export function PracticePage() {
       }
     } catch (caught) {
       const apiError = caught instanceof ApiError ? caught : null;
-      setError(caught instanceof Error ? caught.message : "Could not submit your answers");
+      setError(caught instanceof Error ? caught.message : "No se pudieron enviar tus respuestas");
       setErrorStatus(apiError?.status ?? null);
       setErrorDetail(apiError?.detail ?? null);
     } finally {
@@ -182,21 +182,21 @@ export function PracticePage() {
   return (
     <div className="stack">
       <Link to="/practice" className="text-link">
-        ← Back to topics
+        ← Volver a los temas
       </Link>
 
       <PageHeader
-        title={topic?.name ?? topicId ?? "Practice"}
+        title={topic?.name ?? topicId ?? "Práctica"}
         subtitle={
           exercise
-            ? `${exercise.level} · ${categoryLabel(exercise.skill)} · ${categoryLabel(
+            ? `${exercise.level} · ${categoryLabel(exercise.skill)} · ${exerciseLabel(
                 exercise.exercise_type,
               )}${exercise.part ? ` · Part ${exercise.part}` : ""}`
-            : `A ${level} exercise will be generated and validated before you see it.`
+            : `Se generará un ejercicio de ${level} y se validará antes de mostrártelo.`
         }
         actions={
           exercise && !result ? (
-            <span className="timer" aria-label="Elapsed time">
+            <span className="timer" aria-label="Tiempo transcurrido">
               {formatElapsed(elapsed)}
             </span>
           ) : undefined
@@ -212,16 +212,16 @@ export function PracticePage() {
 
       {errorStatus === 503 && unavailableTopics && (
         <div className="panel panel--accent">
-          <h2>This topic has no verified exercise yet</h2>
+          <h2>Este tema aún no tiene ejercicio verificado</h2>
           <p className="muted">
-            The offline bank currently covers: {unavailableTopics.join(", ")}.
+            El banco local cubre ahora mismo: {unavailableTopics.join(", ")}.
           </p>
           <div className="button-row">
             <Link to="/practice" className="button">
-              Choose a covered topic
+              Elegir un tema cubierto
             </Link>
             <Link to="/settings" className="button button--secondary">
-              Check configuration
+              Revisar la configuración
             </Link>
           </div>
         </div>
@@ -229,8 +229,8 @@ export function PracticePage() {
 
       {!exercise && !generating && (
         <section className="panel panel--accent">
-          <h2>{topic?.name ?? "Generate an exercise"}</h2>
-          {topicState.loading && <Loading label="Loading topic details…" />}
+          <h2>{topic?.name ?? "Generar un ejercicio"}</h2>
+          {topicState.loading && <Loading label="Cargando el tema…" />}
           {topic && (
             <>
               <p>{topic.description}</p>
@@ -239,29 +239,29 @@ export function PracticePage() {
                 <DifficultyDots value={topic.difficulty} />
               </div>
               <p className="muted">
-                The generator selects the level focus, creates a structured exercise, validates the
-                answer key and explanations, and only then shows it to you.
+                El generador elige el foco del nivel, crea un ejercicio estructurado, valida la
+                clave de respuestas y las explicaciones, y solo entonces te lo muestra.
               </p>
             </>
           )}
           <button type="button" className="button" onClick={() => void generate()}>
-            Generate exercise
+            Generar ejercicio
           </button>
         </section>
       )}
 
-      {generating && <Loading label="Generating and validating your exercise…" />}
+      {generating && <Loading label="Generando y validando tu ejercicio…" />}
 
       {exercise && (
         <div className="stack">
           <section className="panel exercise-intro">
             <div className="exercise-intro__meta">
               <Badge tone={exercise.source === "CURATED" ? "neutral" : "info"}>
-                {exercise.source === "CURATED" ? "Verified bank" : "AI generated"}
+                {exercise.source === "CURATED" ? "Banco verificado" : "Generado por IA"}
               </Badge>
               <DifficultyDots value={exercise.difficulty} />
               <span className="muted">
-                {exercise.items.length} question{exercise.items.length === 1 ? "" : "s"} ·{" "}
+                {exercise.items.length} {exercise.items.length === 1 ? "pregunta" : "preguntas"} ·{" "}
                 {exercise.provider}
               </span>
             </div>
@@ -281,13 +281,13 @@ export function PracticePage() {
               }`}
             >
               <div>
-                <span className="score-banner__label">Your score</span>
+                <span className="score-banner__label">Tu puntuación</span>
                 <strong>
                   {result.score} / {result.max_score} · {result.percentage}%
                 </strong>
               </div>
               <span>
-                {result.correct_count} of {result.item_count} correct
+                {result.correct_count} de {result.item_count} correctas
               </span>
             </section>
           )}
@@ -313,12 +313,12 @@ export function PracticePage() {
                   <div className="item-card__head">
                     <span className="item-number">{item.position}</span>
                     <p className="item-prompt">{item.prompt}</p>
-                    {keyWord && <Badge tone="warning">Key word: {keyWord}</Badge>}
+                    {keyWord && <Badge tone="warning">Palabra clave: {keyWord}</Badge>}
                   </div>
 
                   {item.options.length > 0 ? (
                     <fieldset className="options" disabled={Boolean(result)}>
-                      <legend className="sr-only">Choose one option</legend>
+                      <legend className="sr-only">Elige una opción</legend>
                       {item.options.map((option, index) => {
                         const inputId = `${item.id}-${index}`;
                         return (
@@ -339,14 +339,14 @@ export function PracticePage() {
                     </fieldset>
                   ) : (
                     <label className="field">
-                      <span>Your answer</span>
+                      <span>Tu respuesta</span>
                       <input
                         type="text"
                         value={answers[item.id] ?? ""}
                         disabled={Boolean(result)}
                         autoComplete="off"
                         spellCheck={false}
-                        placeholder="Type the missing words"
+                        placeholder="Escribe las palabras que faltan"
                         onChange={(event) =>
                           setAnswers((previous) => ({ ...previous, [item.id]: event.target.value }))
                         }
@@ -358,14 +358,14 @@ export function PracticePage() {
                     <div
                       className={`feedback feedback--${outcome.is_correct ? "correct" : "incorrect"}`}
                     >
-                      <strong>{outcome.is_correct ? "Correct" : "Incorrect"}</strong>
+                      <strong>{outcome.is_correct ? "Correcto" : "Incorrecto"}</strong>
                       {!outcome.is_correct && outcome.correct_answers.length > 0 && (
                         <p>
-                          Correct answer: <strong>{outcome.correct_answers[0]}</strong>
+                          Respuesta correcta: <strong>{outcome.correct_answers[0]}</strong>
                           {outcome.correct_answers.length > 1 && (
                             <span className="muted">
                               {" "}
-                              (also accepted: {outcome.correct_answers.slice(1).join(", ")})
+                              (también se acepta: {outcome.correct_answers.slice(1).join(", ")})
                             </span>
                           )}
                         </p>
@@ -381,20 +381,20 @@ export function PracticePage() {
 
             <div className="exercise-actions">
               <span className="muted">
-                {answeredCount} of {exercise.items.length} answered
+                {answeredCount} de {exercise.items.length} respondidas
               </span>
               {result ? (
                 <button type="button" className="button" onClick={practiseAgain}>
-                  New exercise
+                  Nuevo ejercicio
                 </button>
               ) : (
                 <button
                   type="submit"
                   className="button"
                   disabled={!allAnswered || submitting}
-                  title={allAnswered ? undefined : "Answer every question first"}
+                  title={allAnswered ? undefined : "Responde todas las preguntas primero"}
                 >
-                  {submitting ? "Correcting…" : "Submit answers"}
+                  {submitting ? "Corrigiendo…" : "Enviar respuestas"}
                 </button>
               )}
             </div>
