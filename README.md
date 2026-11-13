@@ -15,7 +15,7 @@ provider interface.
 
 ## Status
 
-- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 381 tests passing.
+- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 391 tests passing.
 - **Frontend:** React + TypeScript + Vite. Production build passing.
 - **Levels:** A2, B1, B2, C1 and C2 with catalogue, exam structure and
   objectives.
@@ -228,7 +228,10 @@ Notes on behaviour:
     example *At no time*, *Hardly… when*, *Wish*), generate a Part 4 exercise,
     complete the gaps and get a deterministic score with an explanation per
     item. The list is what you imported, so it reflects the list you are
-    studying.
+    studying. **Practicar ahora** picks for you: structures you have never
+    answered first, then the ones you have left alone longest. Adaptive sessions
+    mix rephrasing steps into the plan, so the format is practised without
+    leaving the session.
 
 ## Project layout
 
@@ -374,6 +377,7 @@ All endpoints are under `/api`.
 | POST | `/vocabulary/review` | Grade a word: known, forgot or unsure |
 | GET | `/vocabulary/words`, `/stats`, `/topics` | Browse, metrics and facets |
 | GET | `/rephrasing/catalogue`, `/rephrasing/structures`, `/rephrasing/progress` | Transformation structures, grouped and filtered |
+| GET | `/rephrasing/next` | The structure to practise now: unpractised first, then the stalest |
 | POST | `/rephrasing/generate` | Generate a validated key word transformation exercise |
 
 Interactive documentation: <http://127.0.0.1:8000/docs>.
@@ -440,9 +444,9 @@ Backend tests cover normalisation, validation rules, the scheduler, the full
 practice cycle, generation fallback, idempotent catalogue import, profile
 isolation, cookie tampering, deletion cascade, the statistics calculations,
 multilevel coverage, adaptive planning, bank/catalogue consistency, writing
-evaluation, listening/speaking contracts, rephrasing generation and import, and
-the DeepSeek adapter (request shape, error mapping, JSON tolerance and rejection
-of invalid output).
+evaluation, listening/speaking contracts, rephrasing generation, import and
+structure picking, and the DeepSeek adapter (request shape, error mapping, JSON
+tolerance and rejection of invalid output).
 
 ## Documentation
 

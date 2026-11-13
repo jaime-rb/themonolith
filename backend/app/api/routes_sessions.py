@@ -67,7 +67,16 @@ def start_adaptive_session(
     level = _resolve_level(profile, payload.level)
     index = _bank_index(level)
     try:
-        steps = build_plan(db, profile.id, level, size=payload.size, bank_index=index)
+        steps = build_plan(
+            db,
+            profile.id,
+            level,
+            size=payload.size,
+            bank_index=index,
+            # The offline bank has no key word transformations, so asking for
+            # rephrasing there would produce steps that can never be generated.
+            include_rephrasing=not is_stub_provider(get_settings().llm_provider),
+        )
     except AdaptiveSessionError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 

@@ -21,10 +21,17 @@ from sqlalchemy.orm import Session
 
 from app.engines.learning.recommender import recommend_topics
 from app.models import Topic
+from app.services.rephrasing import pick_structures
 
 MIN_STEPS = 2
 MAX_STEPS = 10
 DEFAULT_STEPS = 5
+
+# Rephrasing enters the plan as its own kind of step. One every four steps keeps
+# a session varied without turning it into a Use of English part 4 drill; two is
+# the ceiling because the planner cannot know how many structures were imported.
+REPHRASING_EVERY = 4
+MAX_REPHRASING_STEPS = 2
 
 
 class AdaptiveSessionError(Exception):
@@ -34,16 +41,64 @@ class AdaptiveSessionError(Exception):
 @dataclass
 class PlanStep:
     position: int
-    topic_id: str
+    topic_id: str | None
     topic_name: str
     category: str
     exercise_type: str
     reason: str
     mastery: float
     attempts: int
+    # "topic" asks the client for a normal exercise on `topic_id`; "rephrasing"
+    # asks for a key word transformation of `structure_id`. Two different
+    # endpoints, so the plan has to say which one.
+    kind: str = "topic"
+    structure_id: int | None = None
 
     def as_dict(self) -> dict[str, object]:
         return asdict(self)
+
+
+def _rephrasing_steps(
+    db: Session, user_id: int, level: str, *, count: int
+) -> list[PlanStep]:
+    """Rephrasing structures for this session, chosen like the Practise button."""
+
+    picks = pick_structures(db, level=level, user_id=user_id, count=count)
+    return [
+        PlanStep(
+            position=0,
+            topic_id=None,
+            topic_name=str(row["text"]),
+            category=str(row["category"]),
+            exercise_type="KEY_WORD_TRANSFORMATION",
+            # A structure already practised once is a review, and one that was
+            # never touched is new content. The reason is what the learner sees.
+            reason="new" if row["last_practised_at"] is None else "review_due",
+            mastery=0.0,
+            attempts=0,
+            kind="rephrasing",
+            structure_id=int(row["id"]),
+        )
+        for row in picks
+    ]
+
+
+def _interleave(
+    topic_steps: list[PlanStep], rephrasing_steps: list[PlanStep]
+) -> list[PlanStep]:
+    """Spread the rephrasing steps through the session, then renumber.
+
+    Appending them at the end would mean a learner who stops early never reaches
+    one, and putting both together would read as a separate exercise rather than
+    part of the same session.
+    """
+    combined = list(topic_steps)
+    for index, step in enumerate(rephrasing_steps):
+        slot = round((index + 1) * len(combined) / (len(rephrasing_steps) + 1))
+        combined.insert(min(slot, len(combined)), step)
+    for position, step in enumerate(combined, start=1):
+        step.position = position
+    return combined
 
 
 def _pick_exercise_type(topic: Topic, bank_index: dict[str, list[dict[str, str]]] | None) -> str:
@@ -77,6 +132,7 @@ def build_plan(
     *,
     size: int = DEFAULT_STEPS,
     bank_index: dict[str, list[dict[str, str]]] | None = None,
+    include_rephrasing: bool = False,
     now: datetime | None = None,
 ) -> list[PlanStep]:
     """Return up to ``size`` steps, ordered by learning priority.
@@ -86,6 +142,10 @@ def build_plan(
     exercise twice in one session. Pass ``None`` when a real provider can
     generate any format.
 
+    ``include_rephrasing`` adds key word transformation steps from the imported
+    structure catalogue. It is off for the offline bank, which cannot write
+    them; the caller decides because only it knows the provider.
+
     The plan may be shorter than ``size`` when the available content would
     otherwise repeat.
     """
@@ -93,12 +153,26 @@ def build_plan(
     if not MIN_STEPS <= size <= MAX_STEPS:
         raise AdaptiveSessionError(f"Session size must be between {MIN_STEPS} and {MAX_STEPS}.")
 
+    # Reserve the rephrasing slots first and size the topic part around them, so
+    # a level with no imported structures still fills the whole session with
+    # topics instead of leaving holes.
+    rephrasing_steps: list[PlanStep] = []
+    if include_rephrasing:
+        wanted = min(
+            MAX_REPHRASING_STEPS,
+            max(1, round(size / REPHRASING_EVERY)),
+            size - 1,
+        )
+        if wanted > 0:
+            rephrasing_steps = _rephrasing_steps(db, user_id, level, count=wanted)
+    topic_target = size - len(rephrasing_steps)
+
     available_topic_ids = set(bank_index.keys()) if bank_index is not None else None
     recommendations = recommend_topics(
         db,
         user_id,
         level,
-        limit=max(size, 1) * 3,
+        limit=max(topic_target, 1) * 3,
         now=now,
         available_topic_ids=available_topic_ids,
     )
@@ -132,7 +206,7 @@ def build_plan(
         return True
 
     for recommendation in recommendations:
-        if len(selected) >= size:
+        if len(selected) >= topic_target:
             break
         add(
             recommendation.topic_id,
@@ -141,14 +215,14 @@ def build_plan(
             recommendation.attempts,
         )
 
-    if len(selected) < size:
+    if len(selected) < topic_target:
         # Fill the remaining slots with other practicable topics, easiest
         # first, so a new learner still gets a coherent session.
         topics = db.scalars(
             select(Topic).where(Topic.active.is_(True)).order_by(Topic.difficulty, Topic.name)
         ).all()
         for topic in topics:
-            if len(selected) >= size:
+            if len(selected) >= topic_target:
                 break
             if level not in (topic.levels or []):
                 continue
@@ -156,6 +230,8 @@ def build_plan(
                 continue
             add(topic.id, "new", 0.0, 0)
 
+    if rephrasing_steps:
+        return _interleave(selected, rephrasing_steps)
     return selected
 
 

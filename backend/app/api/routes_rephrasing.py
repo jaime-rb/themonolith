@@ -6,10 +6,12 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from app.api.deps import get_current_profile
 from app.api.serializers import serialize_exercise
 from app.config import get_settings
 from app.constants import LEVEL_CODES
 from app.db import get_db
+from app.models import User
 from app.services import rephrasing as service
 
 router = APIRouter(prefix="/rephrasing", tags=["rephrasing"])
@@ -47,6 +49,34 @@ def catalogue(db: Session = Depends(get_db)) -> list[dict[str, object]]:
     """Every structure, grouped by level and category, with counts."""
 
     return service.catalogue(db)
+
+
+@router.get("/next")
+def next_practice(
+    level: str = Query(description="CEFR level, e.g. B2"),
+    category: str | None = Query(default=None),
+    q: str | None = Query(default=None, max_length=100),
+    profile: User = Depends(get_current_profile),
+    db: Session = Depends(get_db),
+) -> dict[str, object]:
+    """One structure to practise right now.
+
+    Never practised first, then the one untouched for longest, with the choice
+    random inside each tier so the button does not always serve the same
+    structure. The profile matters: only attempts the learner submitted count as
+    practice, so a structure they merely generated an exercise for is still due.
+    """
+
+    try:
+        return service.next_structure(
+            db,
+            level=_level(level),
+            category=category,
+            query=q,
+            user_id=profile.id,
+        )
+    except service.RephrasingError as exc:
+        raise _fail(exc) from exc
 
 
 @router.get("/structures")

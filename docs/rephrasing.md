@@ -36,6 +36,21 @@ words.
 
 ## What practising a structure does
 
+There are two ways in: **Practicar ahora** at the top of the screen, or
+**Practicar** on a row of the list.
+
+*Practicar ahora* asks the server which structure to serve
+(`GET /api/rephrasing/next`). The rule is: a structure the learner has never
+answered comes first, then the one that has gone untouched for longest, and the
+choice is random inside each of those two groups. Randomness matters — with two
+hundred unpractised structures, strict ordering would serve the same first
+entries forever — but it never lets a practised structure overtake an
+unpractised one. Abandoning an exercise does not count as practice: only a
+submitted attempt does, so the structure stays in the queue.
+
+The button respects the current level, category and search box, so it is a
+shortcut through the filters rather than a separate mode.
+
 Choosing **Practicar** on a structure calls `POST /api/rephrasing/generate`,
 which asks the configured provider to write `N` items (default 6, maximum 10)
 that all test **that one structure**. The reply is then shaped and validated:
@@ -79,11 +94,29 @@ by the model. All accepted variants are listed, so an inversion with either
 | --- | --- | --- |
 | GET | `/api/rephrasing/catalogue` | Structures grouped by level and category, with counts |
 | GET | `/api/rephrasing/structures?level=&category=&q=` | Filtered list for one level |
+| GET | `/api/rephrasing/next?level=&category=&q=` | One structure to practise now (unpractised first, then the stalest) |
 | GET | `/api/rephrasing/progress?level=` | Exercises generated per structure id |
 | POST | `/api/rephrasing/generate` | Generate and validate one exercise for a structure |
 
-Failure codes: `404` unknown structure, `409` no matching grammar topics,
-`503` provider unsupported, `502` provider or validation error.
+Failure codes: `404` unknown structure or no match for the filters, `409` no
+matching grammar topics, `503` provider unsupported, `502` provider or
+validation error. `/next` needs an active profile, because "practised" is a
+fact about one learner.
+
+## Inside adaptive sessions
+
+Adaptive sessions mix rephrasing into the plan instead of leaving it in its own
+screen. A step of kind `rephrasing` carries a `structure_id` rather than a
+`topic_id`, and the client calls `POST /api/rephrasing/generate` for it; a step
+of kind `topic` keeps using `POST /api/exercises/generate`. Everything after
+that is the same path, so a rephrasing mistake reaches the error bank and the
+statistics like any other answer.
+
+- One step every four, capped at two, and never the first or last step of a
+  session: a session should open with a topic and not end on a drill.
+- Structures are chosen with the same rule as the *Practicar ahora* button.
+- The offline bank cannot write key word transformations, so with the `stub`
+  provider the plan contains topic steps only.
 
 ## Fidelity
 

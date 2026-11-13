@@ -8,6 +8,7 @@ about refusing an exercise that would teach the wrong transformation.
 from __future__ import annotations
 
 import importlib.util
+import random
 import uuid
 from pathlib import Path
 
@@ -190,6 +191,49 @@ def test_the_prompt_carries_the_structure_and_the_allowed_topics(client, monkeyp
         _drop(structure_id)
 
 
+def test_a_flattened_prompt_is_rebuilt_into_three_lines(client):
+    """Some replies join the sentences; the item is unreadable if that survives."""
+
+    structure_id = _structure()
+    payload = _raw(structure_id)
+    for item in payload["items"]:
+        item["prompt"] = "I have never seen such a view. Not only ___ such a view. ONLY"
+        item["key_word"] = "ONLY"
+    provider = _Provider(payload)
+    try:
+        with SessionLocal() as db:
+            exercise = service.generate_exercise(
+                db, get_settings(), structure_id=structure_id, item_count=3, provider=provider
+            )
+
+        prompt = exercise.items[0].prompt
+        assert prompt.splitlines() == [
+            "I have never seen such a view.",
+            "Not only ___ such a view.",
+            "ONLY",
+        ]
+        assert exercise.status == "VALIDATED"
+    finally:
+        _drop(structure_id)
+
+
+def test_an_item_without_a_gap_is_refused(client):
+    structure_id = _structure()
+    payload = _raw(structure_id)
+    for item in payload["items"]:
+        item["prompt"] = "I have never seen such a view.\nNot only such a view.\nONLY"
+    provider = _Provider(payload)
+    try:
+        with SessionLocal() as db:
+            with pytest.raises(service.RephrasingError) as error:
+                service.generate_exercise(
+                    db, get_settings(), structure_id=structure_id, item_count=3, provider=provider
+                )
+        assert error.value.code == "provider_error"
+    finally:
+        _drop(structure_id)
+
+
 def test_an_exercise_attaches_to_real_grammar_topics(client):
     """Progress needs somewhere to land, so the topics must exist at the level."""
 
@@ -332,6 +376,196 @@ def test_generated_exercises_are_counted_per_structure(client):
         assert progress[str(structure_id)]["exercises"] == 1
     finally:
         _drop(structure_id)
+
+
+# ---------------------------------------------------------------------------
+# Choosing what to practise next
+# ---------------------------------------------------------------------------
+
+
+def _structures(count: int, *, level: str = "C1", category: str | None = None) -> list[int]:
+    """``count`` fresh structures sharing one unique category.
+
+    The category is what keeps a test's structures apart from anything another
+    test or the imported list may have left at the same level.
+    """
+
+    category = category or f"Prueba {uuid.uuid4().hex[:8]}"
+    ids = []
+    for index in range(count):
+        marker = uuid.uuid4().hex[:8]
+        with SessionLocal() as db:
+            row = RephrasingStructure(
+                level=level,
+                category=category,
+                text=f"Structure {index} ({marker})",
+                text_key=f"structure {index} ({marker})",
+                source="test",
+                active=True,
+            )
+            db.add(row)
+            db.commit()
+            ids.append(row.id)
+    return ids
+
+
+def _attempt(structure_id: int, client) -> None:
+    """Generate an exercise for the structure and answer it, as a learner would.
+
+    Only a submitted attempt counts as practice, so the test has to go through
+    the same path the browser uses rather than stamping a date by hand.
+    """
+
+    provider = _Provider(_raw(structure_id))
+    with SessionLocal() as db:
+        exercise = service.generate_exercise(
+            db, get_settings(), structure_id=structure_id, item_count=3, provider=provider
+        )
+        answers = [{"item_id": item.id, "answer": "wrong"} for item in exercise.items]
+
+    response = client.post("/api/attempts", json={"exercise_id": exercise.id, "answers": answers})
+    assert response.status_code == 200, response.text
+
+
+def test_practise_now_returns_a_structure_of_the_level_and_category(client):
+    category = f"Prueba {uuid.uuid4().hex[:8]}"
+    ids = _structures(3, category=category)
+    try:
+        response = client.get(
+            "/api/rephrasing/next", params={"level": "C1", "category": category}
+        )
+
+        assert response.status_code == 200, response.text
+        picked = response.json()
+        assert picked["id"] in ids
+        assert picked["category"] == category
+        assert picked["last_practised_at"] is None
+    finally:
+        for structure_id in ids:
+            _drop(structure_id)
+
+
+def test_practise_now_prefers_a_structure_that_was_never_practised(client):
+    category = f"Prueba {uuid.uuid4().hex[:8]}"
+    first, second = _structures(2, category=category)
+    try:
+        _attempt(first, client)
+
+        # The practised structure is still eligible, but it has to wait: the
+        # learner asked for what they have not done yet.
+        for _ in range(15):
+            picked = client.get(
+                "/api/rephrasing/next", params={"level": "C1", "category": category}
+            ).json()
+            assert picked["id"] == second
+
+        ordered = service.pick_structures(
+            SessionLocal(), level="C1", category=category, count=2
+        )
+        assert [row["id"] for row in ordered][-1] == first
+        assert ordered[-1]["last_practised_at"] is not None
+    finally:
+        _drop(first)
+        _drop(second)
+
+
+def test_the_pick_is_random_inside_a_priority_tier(client):
+    """Six structures nobody has practised must not always serve the same one."""
+
+    category = f"Prueba {uuid.uuid4().hex[:8]}"
+    ids = _structures(6, category=category)
+    try:
+        seen = set()
+        with SessionLocal() as db:
+            for seed in range(30):
+                picked = service.pick_structures(
+                    db,
+                    level="C1",
+                    category=category,
+                    count=1,
+                    rng=random.Random(seed),
+                )
+                seen.add(picked[0]["id"])
+
+        assert len(seen) > 1, "the choice is not random inside the unpractised tier"
+        assert seen <= set(ids)
+    finally:
+        for structure_id in ids:
+            _drop(structure_id)
+
+
+def test_practise_now_reports_no_match_for_an_empty_filter(client):
+    response = client.get(
+        "/api/rephrasing/next",
+        params={"level": "C1", "q": f"nothing-matches-{uuid.uuid4().hex}"},
+    )
+
+    assert response.status_code == 404
+
+
+def test_practise_now_needs_a_profile(fresh_client):
+    response = fresh_client.get("/api/rephrasing/next", params={"level": "C1"})
+
+    assert response.status_code == 401
+
+
+# ---------------------------------------------------------------------------
+# Rephrasing inside adaptive sessions
+# ---------------------------------------------------------------------------
+
+
+def test_the_adaptive_plan_can_include_rephrasing_steps(client):
+    from app.services.adaptive import build_plan
+
+    category = f"Prueba {uuid.uuid4().hex[:8]}"
+    ids = _structures(3, category=category)
+    try:
+        profile = client.get("/api/profiles/me").json()["profile"]
+        with SessionLocal() as db:
+            steps = build_plan(
+                db, profile["id"], "C1", size=5, bank_index=None, include_rephrasing=True
+            )
+
+        rephrasing = [step for step in steps if step.kind == "rephrasing"]
+        assert len(rephrasing) == 1, "one rephrasing step every four steps"
+        assert rephrasing[0].structure_id in ids
+        assert rephrasing[0].topic_id is None
+        assert rephrasing[0].exercise_type == "KEY_WORD_TRANSFORMATION"
+        assert [step.position for step in steps] == list(range(1, len(steps) + 1))
+        assert len(steps) <= 5
+    finally:
+        for structure_id in ids:
+            _drop(structure_id)
+
+
+def test_rephrasing_steps_are_spread_through_the_session(client):
+    from app.services.adaptive import build_plan
+
+    category = f"Prueba {uuid.uuid4().hex[:8]}"
+    ids = _structures(4, category=category)
+    try:
+        profile = client.get("/api/profiles/me").json()["profile"]
+        with SessionLocal() as db:
+            steps = build_plan(
+                db, profile["id"], "C1", size=7, bank_index=None, include_rephrasing=True
+            )
+
+        kinds = [step.kind for step in steps]
+        assert kinds.count("rephrasing") == 2
+        assert kinds[0] == "topic", "a session should still open with a topic step"
+        assert kinds[-1] == "topic", "and not end on a rephrasing drill"
+    finally:
+        for structure_id in ids:
+            _drop(structure_id)
+
+
+def test_the_stub_provider_never_plans_rephrasing(client):
+    """The offline bank has no key word transformations to serve."""
+
+    session = client.post("/api/sessions/adaptive", json={"level": "C1", "size": 5}).json()
+
+    assert session["plan"], "the session still has its topic steps"
+    assert all(step["kind"] == "topic" for step in session["plan"])
 
 
 # ---------------------------------------------------------------------------

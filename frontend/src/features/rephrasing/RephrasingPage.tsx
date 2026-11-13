@@ -4,6 +4,7 @@ import { useLevel } from "../../context/LevelContext";
 import { useAsync } from "../../hooks/useAsync";
 import { api } from "../../services/api";
 import { playOutcome } from "../../services/sound";
+import { relativeTime } from "../../utils/format";
 import type {
   Exercise,
   ExerciseItem,
@@ -33,6 +34,8 @@ export function RephrasingPage() {
   const [category, setCategory] = useState("");
   const [search, setSearch] = useState("");
   const [practising, setPractising] = useState<RephrasingStructure | null>(null);
+  const [picking, setPicking] = useState(false);
+  const [pickError, setPickError] = useState<string | null>(null);
 
   const catalogueState = useAsync(() => api.rephrasingCatalogue(), []);
   const structuresState = useAsync(
@@ -58,11 +61,43 @@ export function RephrasingPage() {
 
   const structures = structuresState.data ?? [];
 
+  /** Let the server choose, so the priority rule lives in one place. */
+  async function practiseNow() {
+    setPicking(true);
+    setPickError(null);
+    try {
+      setPractising(
+        await api.rephrasingNext({
+          level: selectedLevel,
+          category: category || undefined,
+          q: search || undefined,
+        }),
+      );
+    } catch (caught) {
+      setPickError(
+        caught instanceof Error ? caught.message : "No se pudo elegir una estructura",
+      );
+    } finally {
+      setPicking(false);
+    }
+  }
+
   return (
     <div className="stack">
       <PageHeader
         title="Rephrasing"
         subtitle="Las transformaciones que pide Cambridge: di lo mismo de otra manera. Elige una estructura y practícala."
+        actions={
+          <button
+            type="button"
+            className="button"
+            onClick={() => void practiseNow()}
+            disabled={picking}
+            title="Elige una estructura sin practicar o la que lleve más tiempo sin tocarse"
+          >
+            {picking ? "Eligiendo…" : "Practicar ahora"}
+          </button>
+        }
       />
 
       <section className="panel">
@@ -110,6 +145,8 @@ export function RephrasingPage() {
           </div>
         )}
       </section>
+
+      {pickError && <ErrorPanel message={pickError} />}
 
       {practising ? (
         <RephrasingExercise
@@ -249,7 +286,17 @@ function RephrasingExercise({
       <div className="panel__header">
         <div>
           <h2>{structure.text}</h2>
-          <p>{structure.category}</p>
+          <p>
+            {structure.category}
+            {structure.last_practised_at !== undefined && (
+              <span className="muted">
+                {" · "}
+                {structure.last_practised_at
+                  ? relativeTime(structure.last_practised_at)
+                  : "sin practicar todavía"}
+              </span>
+            )}
+          </p>
         </div>
         <button type="button" className="button button--secondary button--small" onClick={onClose}>
           Volver a la lista

@@ -14,7 +14,10 @@ bank and the statistics all work without a parallel code path.
 
 from __future__ import annotations
 
+import random
 import uuid
+from collections.abc import Collection
+from datetime import UTC, datetime
 from typing import Any
 
 from sqlalchemy import func, select
@@ -25,11 +28,22 @@ from app.constants import PROMPT_VERSION, VALIDATOR_VERSION
 from app.engines.exercise.llm import get_provider
 from app.engines.exercise.llm.base import ExerciseGenerationUnavailable
 from app.engines.exercise.validator import validate_exercise
-from app.models import AnswerKey, Exercise, ExerciseItem, ExamType, RephrasingStructure, Topic
+from app.models import (
+    AnswerKey,
+    Attempt,
+    Exercise,
+    ExerciseItem,
+    ExamType,
+    RephrasingStructure,
+    Topic,
+)
 from app.models.vocabulary import CLOZE_GAP
 
 ITEMS_PER_EXERCISE = 6
 MAX_ITEMS = 10
+# How many structures one request may ask for. The adaptive planner needs a
+# couple of them; anything larger would be a different feature.
+MAX_PICKS = 5
 
 REPHRASING_SYSTEM = """You are an experienced Cambridge English item writer \
 writing Use of English Part 4 (key word transformations).
@@ -136,6 +150,152 @@ def _get_structure(db: Session, structure_id: int) -> RephrasingStructure:
     if structure is None or not structure.active:
         raise RephrasingError("Structure not found.", code="not_found")
     return structure
+
+
+# ---------------------------------------------------------------------------
+# Choosing what to practise next
+# ---------------------------------------------------------------------------
+
+
+def _epoch(value: datetime | None) -> float:
+    """Seconds since the epoch, reading naive values as UTC.
+
+    SQLite drops the timezone from `DateTime(timezone=True)`, so a naive value
+    here is UTC that has lost its label. Calling `timestamp()` on it directly
+    would quietly apply the server's local offset.
+    """
+    if value is None:
+        return 0.0
+    return (value if value.tzinfo else value.replace(tzinfo=UTC)).timestamp()
+
+
+def _practice_times(
+    db: Session, *, level: str, user_id: int | None
+) -> dict[int, float]:
+    """When each structure was last practised, as a sortable number.
+
+    For a learner this means the last attempt they *submitted*: generating an
+    exercise and closing the tab is not practice, so that structure keeps its
+    place in the queue. Without a profile the generation time is the only
+    evidence there is, and it is used instead.
+
+    Timestamps come back as floats because SQLite stores naive datetimes and the
+    only thing this map is used for is ordering.
+    """
+    rows = db.execute(
+        select(Exercise.id, Exercise.generation_meta, Exercise.created_at).where(
+            Exercise.exercise_type == "KEY_WORD_TRANSFORMATION",
+            Exercise.level_code == level.upper(),
+        )
+    ).all()
+
+    structure_of: dict[str, int] = {}
+    generated_at: dict[str, float] = {}
+    for exercise_id, meta, created_at in rows:
+        structure_id = (meta or {}).get("structure_id")
+        if not isinstance(structure_id, int):
+            continue
+        structure_of[exercise_id] = structure_id
+        generated_at[exercise_id] = _epoch(created_at)
+
+    if user_id is None:
+        latest = dict.fromkeys(structure_of.values(), 0.0)
+        for exercise_id, structure_id in structure_of.items():
+            latest[structure_id] = max(latest[structure_id], generated_at[exercise_id])
+        return latest
+
+    if not structure_of:
+        return {}
+
+    attempts = db.execute(
+        select(Attempt.exercise_id, func.max(Attempt.created_at))
+        .where(
+            Attempt.user_id == user_id,
+            Attempt.exercise_id.in_(list(structure_of)),
+        )
+        .group_by(Attempt.exercise_id)
+    ).all()
+
+    latest: dict[int, float] = {}
+    for exercise_id, stamp in attempts:
+        structure_id = structure_of.get(exercise_id)
+        if structure_id is None or stamp is None:
+            continue
+        latest[structure_id] = max(latest.get(structure_id, 0.0), _epoch(stamp))
+    return latest
+
+
+def pick_structures(
+    db: Session,
+    *,
+    level: str,
+    category: str | None = None,
+    query: str | None = None,
+    user_id: int | None = None,
+    count: int = 1,
+    exclude_ids: Collection[int] = (),
+    rng: random.Random | None = None,
+) -> list[dict[str, Any]]:
+    """Structures to practise next: never practised first, then the stalest.
+
+    The candidates are shuffled *before* the priority sort. That is what makes
+    the choice random inside a priority tier: with two hundred unpractised
+    structures, always taking the first one would serve the same four categories
+    forever. A stable sort keeps that randomness and still puts every
+    unpractised structure ahead of every practised one.
+    """
+    candidates = list_structures(
+        db, level=level, category=category, query=query, limit=MAX_PICKS * 1000
+    )
+    excluded = set(exclude_ids)
+    if excluded:
+        candidates = [row for row in candidates if row["id"] not in excluded]
+    if not candidates:
+        return []
+
+    last_practised = _practice_times(db, level=level, user_id=user_id)
+    (rng or random).shuffle(candidates)
+    candidates.sort(key=lambda row: last_practised.get(row["id"], 0.0))
+
+    picked = candidates[: max(1, min(count, MAX_PICKS))]
+    return [
+        {**row, "last_practised_at": _iso(last_practised.get(row["id"]))}
+        for row in picked
+    ]
+
+
+def _iso(stamp: float | None) -> str | None:
+    if not stamp:
+        return None
+    return datetime.fromtimestamp(stamp, tz=UTC).isoformat()
+
+
+def next_structure(
+    db: Session,
+    *,
+    level: str,
+    category: str | None = None,
+    query: str | None = None,
+    user_id: int | None = None,
+    rng: random.Random | None = None,
+) -> dict[str, Any]:
+    """One structure for a "practise now" button."""
+
+    picks = pick_structures(
+        db,
+        level=level,
+        category=category,
+        query=query,
+        user_id=user_id,
+        count=1,
+        rng=rng,
+    )
+    if not picks:
+        raise RephrasingError(
+            "No structures match these filters. Import a list or clear the filters.",
+            code="not_found",
+        )
+    return picks[0]
 
 
 # ---------------------------------------------------------------------------
@@ -250,36 +410,34 @@ def _prompt(
 
 
 def _clean_lines(value: str, key_word: str) -> str:
-    """Trim every line but keep the line breaks.
+    """Trim every line, keep the line breaks, and rebuild a flattened prompt.
 
     The prompt is meant to be three lines: first sentence, second sentence with
     the gap, then the key word. Collapsing them into one paragraph makes the
-    item unreadable on screen (the learner cannot tell which sentence they are
-    rewriting), so a single-line reply is rebuilt around the gap instead of
-    being shown as a blob.
+    item unreadable on screen, so a single-line reply is split around the gap.
+
+    The key word is *not* appended when the model left it out on its own lines:
+    the validator rejects such an item, and quietly adding the word back would
+    hide a model that printed a constraint it did not apply.
     """
 
     lines = [" ".join(line.split()) for line in value.splitlines() if line.strip()]
     if len(lines) >= 2:
-        # The key word is carried in metadata, so drop a trailing line that only
-        # repeats it; it would otherwise look like a third sentence.
-        if key_word and lines[-1].upper() == key_word.upper():
-            lines = lines[:-1]
         return "\n".join(lines)
 
     flat = " ".join(value.split())
-    if CLOZE_GAP not in flat:
+    if not flat or CLOZE_GAP not in flat:
         return flat
+
     # The key word sometimes leaks onto the end of the paragraph.
     if key_word and flat.upper().endswith(" " + key_word.upper()):
         flat = flat[: -(len(key_word) + 1)].rstrip()
     pos = flat.index(CLOZE_GAP)
     cut = max(flat[:pos].rfind(". "), flat[:pos].rfind("? "), flat[:pos].rfind("! "))
-    first = flat[: cut + 1].strip() if cut >= 0 else ""
-    second = flat[cut + 1 :].strip() if cut >= 0 else flat.strip()
-    if not first or not second:
+    first, second = flat[: cut + 1].strip(), flat[cut + 1 :].strip()
+    if cut < 0 or not first or not second:
         return flat
-    return f"{first}\n{second}"
+    return "\n".join([first, second, key_word] if key_word else [first, second])
 
 
 def _normalise(

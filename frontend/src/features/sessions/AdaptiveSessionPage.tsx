@@ -7,8 +7,8 @@ import { ApiError, api } from "../../services/api";
 import { playOutcome } from "../../services/sound";
 import type { Exercise, PlanStep, StudySession, SubmissionResult } from "../../types";
 import {
-  categoryLabel,
   examGoalLabel,
+  exerciseLabel,
   percent,
   reasonLabel,
   reasonTone,
@@ -64,11 +64,16 @@ export function AdaptiveSessionPage() {
 
     setBusy(true);
     try {
-      const generated = await api.generateExercise({
-        level: nextSession.level_code ?? level,
-        topic_id: target.topic_id,
-        exercise_type: target.exercise_type,
-      });
+      // A rephrasing step is a key word transformation of one imported structure,
+      // which is a different endpoint from a normal topic exercise.
+      const generated =
+        target.kind === "rephrasing" && target.structure_id !== null
+          ? await api.generateRephrasing(target.structure_id)
+          : await api.generateExercise({
+              level: nextSession.level_code ?? level,
+              topic_id: target.topic_id ?? undefined,
+              exercise_type: target.exercise_type,
+            });
       setExercise(generated);
     } catch (caught) {
       const message = caught instanceof Error ? caught.message : "No se pudo generar este paso";
@@ -241,7 +246,7 @@ export function AdaptiveSessionPage() {
                 const outcome = outcomes.find((item) => item.step.position === entry.position);
                 return (
                   <li
-                    key={entry.topic_id}
+                    key={`${entry.kind}-${entry.position}`}
                     className={`session-step ${index === stepIndex ? "is-current" : ""} ${
                       outcome ? "is-done" : ""
                     }`}
@@ -250,7 +255,7 @@ export function AdaptiveSessionPage() {
                     <div className="session-step__body">
                       <strong>{entry.topic_name}</strong>
                       <span className="muted">
-                        {categoryLabel(entry.exercise_type)} · {reasonLabel(entry.reason)}
+                        {exerciseLabel(entry.exercise_type)} · {reasonLabel(entry.reason)}
                       </span>
                     </div>
                     {outcome && !outcome.skipped && (
@@ -292,7 +297,7 @@ export function AdaptiveSessionPage() {
                   <div className="exercise-intro__meta">
                     <Badge tone={reasonTone(step.reason)}>{reasonLabel(step.reason)}</Badge>
                     <span className="muted">
-                      {step.topic_name} · {categoryLabel(step.exercise_type)}
+                      {step.topic_name} · {exerciseLabel(step.exercise_type)}
                       {step.attempts > 0 ? ` · ${percent(step.mastery)} de dominio` : " · primera vez"}
                     </span>
                   </div>
@@ -304,19 +309,19 @@ export function AdaptiveSessionPage() {
               {!busy && !exercise && step && (
                 <section className="panel">
                   <p className="muted">
-                    This step could not be generated. You can skip it and continue with the rest of
-                    the session.
+                    No se pudo generar este paso. Puedes omitirlo y seguir con el resto de la
+                    sesión.
                   </p>
                   <div className="button-row">
                     <button type="button" className="button button--secondary" onClick={skipStep}>
-                      Skip this step
+                      Omitir este paso
                     </button>
                     <button
                       type="button"
                       className="button button--secondary"
                       onClick={() => void loadStep(session, stepIndex)}
                     >
-                      Try again
+                      Reintentar
                     </button>
                   </div>
                 </section>
@@ -353,7 +358,7 @@ export function AdaptiveSessionPage() {
                         </strong>
                       </div>
                       <span>
-                        {result.correct_count} of {result.item_count} correct
+                        {result.correct_count} de {result.item_count} correctas
                       </span>
                     </section>
                   )}
@@ -370,6 +375,9 @@ export function AdaptiveSessionPage() {
                         <div className="item-card__head">
                           <span className="item-number">{item.position}</span>
                           <p className="item-prompt">{item.prompt}</p>
+                          {item.metadata?.key_word ? (
+                            <Badge tone="warning">Palabra: {String(item.metadata.key_word)}</Badge>
+                          ) : null}
                         </div>
 
                         {item.options.length > 0 ? (
@@ -424,7 +432,7 @@ export function AdaptiveSessionPage() {
                             <strong>{outcome.is_correct ? "Correcto" : "Incorrecto"}</strong>
                             {!outcome.is_correct && outcome.correct_answers.length > 0 && (
                               <p>
-                                Correct answer: <strong>{outcome.correct_answers[0]}</strong>
+                                Respuesta correcta: <strong>{outcome.correct_answers[0]}</strong>
                               </p>
                             )}
                             <p>{outcome.explanation || outcome.feedback}</p>
@@ -436,8 +444,8 @@ export function AdaptiveSessionPage() {
 
                   <div className="exercise-actions">
                     <span className="muted">
-                      {exercise.items.filter((item) => (answers[item.id] ?? "").trim()).length} of{" "}
-                      {exercise.items.length} answered
+                      {exercise.items.filter((item) => (answers[item.id] ?? "").trim()).length} de{" "}
+                      {exercise.items.length} respondidas
                     </span>
                     {result ? (
                       <button type="button" className="button" onClick={() => void next()} disabled={busy}>

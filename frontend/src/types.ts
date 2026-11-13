@@ -226,13 +226,18 @@ export interface StudySession {
 
 export interface PlanStep {
   position: number;
-  topic_id: string;
+  // Null for a rephrasing step, which hangs off a structure instead of a topic.
+  topic_id: string | null;
   topic_name: string;
   category: string;
   exercise_type: string;
   reason: string;
   mastery: number;
   attempts: number;
+  // "topic" generates an exercise on topic_id; "rephrasing" generates a key
+  // word transformation for structure_id. Different endpoints.
+  kind: "topic" | "rephrasing";
+  structure_id: number | null;
 }
 
 export interface ExamOption {
@@ -572,6 +577,8 @@ export interface RephrasingStructure {
   level: string;
   category: string;
   text: string;
+  // Only /rephrasing/next reports this; the list endpoint does not.
+  last_practised_at?: string | null;
 }
 
 export interface RephrasingCategory {

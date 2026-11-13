@@ -480,6 +480,10 @@ export const api = {
     q?: string;
   }) => request<RephrasingStructure[]>(`/rephrasing/structures${query(params)}`),
 
+  // Unpractised structures first, then the one untouched for longest.
+  rephrasingNext: (params: { level: string; category?: string; q?: string }) =>
+    request<RephrasingStructure>(`/rephrasing/next${query(params)}`),
+
   rephrasingProgress: (level: string) =>
     request<Record<string, { exercises: number }>>(`/rephrasing/progress${query({ level })}`),
 
