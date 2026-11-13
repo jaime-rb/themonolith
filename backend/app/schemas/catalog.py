@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -25,6 +26,9 @@ class TopicSummary(BaseModel):
     subtopics: list[str]
     tags: list[str]
     exercise_types: list[str]
+    # When this profile last answered something on the topic, or None if it has
+    # never been practised. The practice list sorts and labels by it.
+    last_practised_at: datetime | None = None
 
 
 class TopicRelationOut(BaseModel):

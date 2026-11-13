@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from datetime import datetime
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -65,15 +66,50 @@ def list_topics(
     category: str | None = Query(default=None),
     q: str | None = Query(default=None, max_length=100),
     limit: int = Query(default=200, ge=1, le=500),
+    profile: User | None = Depends(get_optional_profile),
     db: Session = Depends(get_db),
-) -> list[Topic]:
+) -> list[dict[str, object]]:
+    """Topics that match the filters, with when the profile last practised each.
+
+    The timestamp is what lets the practice screen say "hace 3 días" and put the
+    topics that have never been touched first, so it is part of the summary
+    rather than a second request per topic.
+    """
+
     if level:
         level = level.upper()
         if level not in LEVEL_CODES:
             raise HTTPException(status_code=400, detail=f"Unknown level '{level}'")
     topics = db.scalars(select(Topic).order_by(Topic.category, Topic.name)).all()
     filtered = [topic for topic in topics if _matches(topic, level, category, q)]
-    return filtered[:limit]
+
+    practised: dict[str, datetime | None] = {}
+    if profile is not None and filtered:
+        rows = db.execute(
+            select(TopicProgress.topic_id, TopicProgress.last_attempt_at).where(
+                TopicProgress.user_id == profile.id,
+                TopicProgress.topic_id.in_([topic.id for topic in filtered]),
+            )
+        ).all()
+        practised = {topic_id: last for topic_id, last in rows}
+
+    return [
+        {
+            "id": topic.id,
+            "name": topic.name,
+            "description": topic.description,
+            "category": topic.category,
+            "difficulty": topic.difficulty,
+            "levels": list(topic.levels or []),
+            "subtopics": list(topic.subtopics or []),
+            "tags": list(topic.tags or []),
+            "exercise_types": list(topic.exercise_types or []),
+            # SQLite stores naive datetimes; without a timezone the browser
+            # reads the value as local time and the label is off by the offset.
+            "last_practised_at": as_utc(practised.get(topic.id)),
+        }
+        for topic in filtered[:limit]
+    ]
 
 
 @router.get("/topics/{topic_id}", response_model=TopicDetail)

@@ -1460,6 +1460,20 @@ textarea {
   padding-top: 6px;
 }
 
+/* When this topic was last practised: a quiet line, since it is context rather
+   than the point of the card. */
+.topic-card__last {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  border-top: 1px dashed var(--line);
+  padding-top: 8px;
+}
+
+.topic-card__last--new {
+  color: var(--accent-dark);
+  font-weight: 600;
+}
+
 /* ---------- Topic detail ---------- */
 
 .detail-hero {

@@ -16,6 +16,8 @@ export interface TopicSummary {
   subtopics: string[];
   tags: string[];
   exercise_types: string[];
+  /** Null when this profile has never answered anything on the topic. */
+  last_practised_at: string | null;
 }
 
 export interface TopicProgressSummary {

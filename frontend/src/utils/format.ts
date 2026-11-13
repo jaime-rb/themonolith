@@ -134,6 +134,37 @@ export function criterionLabel(value: string | null | undefined): string {
   return CRITERION_LABELS[value.trim().toUpperCase()] ?? titleCase(value);
 }
 
+/**
+ * How long ago something happened, in the words a person would use.
+ *
+ * `toLocaleString` returns an absolute date, which is technically correct and
+ * useless for "when did I last practise this": the question is about distance,
+ * not about the date. Returns null when there is nothing to measure.
+ */
+export function relativeTime(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+
+  const seconds = Math.round((Date.now() - date.getTime()) / 1000);
+  if (seconds < 60) return "Hace un momento";
+
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `Hace ${minutes} ${minutes === 1 ? "minuto" : "minutos"}`;
+
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `Hace ${hours} ${hours === 1 ? "hora" : "horas"}`;
+
+  const days = Math.floor(hours / 24);
+  if (days < 30) return `Hace ${days} ${days === 1 ? "día" : "días"}`;
+
+  const months = Math.floor(days / 30);
+  if (months < 12) return `Hace ${months} ${months === 1 ? "mes" : "meses"}`;
+
+  const years = Math.floor(days / 365);
+  return `Hace ${years} ${years === 1 ? "año" : "años"}`;
+}
+
 export function reasonLabel(reason: string): string {
   const labels: Record<string, string> = {
     review_due: "Repaso pendiente",
