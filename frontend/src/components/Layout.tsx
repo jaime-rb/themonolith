@@ -8,6 +8,7 @@ const navigation = [
   { to: "/session", label: "Sesión adaptativa" },
   { to: "/practice", label: "Práctica" },
   { to: "/grammar-vocabulary", label: "Gramática y vocabulario" },
+  { to: "/rephrasing", label: "Rephrasing" },
   { to: "/vocabulary", label: "Repaso de palabras" },
   { to: "/writing", label: "Writing" },
   { to: "/listening", label: "Listening" },

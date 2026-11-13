@@ -25,6 +25,8 @@ import type {
   PaperParts,
   Profile,
   Recommendation,
+  RephrasingLevel,
+  RephrasingStructure,
   RetentionStats,
   SkillStats,
   SpeakingStats,
@@ -465,6 +467,26 @@ export const api = {
     request<Exercise>("/exercises/generate", {
       method: "POST",
       body: JSON.stringify(payload),
+    }),
+
+  // --- Rephrasing ---------------------------------------------------------
+
+  rephrasingCatalogue: () =>
+    request<RephrasingLevel[]>("/rephrasing/catalogue"),
+
+  rephrasingStructures: (params: {
+    level: string;
+    category?: string;
+    q?: string;
+  }) => request<RephrasingStructure[]>(`/rephrasing/structures${query(params)}`),
+
+  rephrasingProgress: (level: string) =>
+    request<Record<string, { exercises: number }>>(`/rephrasing/progress${query({ level })}`),
+
+  generateRephrasing: (structureId: number, itemCount?: number) =>
+    request<Exercise>("/rephrasing/generate", {
+      method: "POST",
+      body: JSON.stringify({ structure_id: structureId, item_count: itemCount }),
     }),
 
   exercise: (exerciseId: string) => request<Exercise>(`/exercises/${exerciseId}`),

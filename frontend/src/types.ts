@@ -566,6 +566,25 @@ export interface VocabularySession {
   total_available: number;
 }
 
+/** A structure the learner can practise, e.g. "Not only... but also" at C1. */
+export interface RephrasingStructure {
+  id: number;
+  level: string;
+  category: string;
+  text: string;
+}
+
+export interface RephrasingCategory {
+  category: string;
+  count: number;
+}
+
+export interface RephrasingLevel {
+  level: string;
+  total: number;
+  categories: RephrasingCategory[];
+}
+
 export interface VocabularyLevelCount {
   level: string;
   count: number;

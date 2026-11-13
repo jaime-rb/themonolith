@@ -6,6 +6,7 @@ from app.models.exercise import AnswerKey, Exercise, ExerciseItem
 from app.models.learning import Attempt, ErrorRecord, ReviewSchedule, StudySession, TopicProgress
 from app.models.listening import ListeningPlay
 from app.models.mock_exam import MockExam
+from app.models.rephrasing import RephrasingStructure
 from app.models.speaking import SpeakingEvaluation, SpeakingSubmission, SpeakingTask
 from app.models.transcription import TranscriptionJob
 from app.models.user import User
@@ -27,6 +28,7 @@ __all__ = [
     "AnswerKey",
     "ListeningPlay",
     "MockExam",
+    "RephrasingStructure",
     "StudySession",
     "Attempt",
     "ErrorRecord",

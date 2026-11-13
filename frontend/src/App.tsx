@@ -11,6 +11,7 @@ import { ListeningPage } from "./features/listening/ListeningPage";
 import { MockExamsPage } from "./features/mock-exams/MockExamsPage";
 import { ProfilePickerPage } from "./features/profiles/ProfilePickerPage";
 import { ProgressPage } from "./features/progress/ProgressPage";
+import { RephrasingPage } from "./features/rephrasing/RephrasingPage";
 import { AdaptiveSessionPage } from "./features/sessions/AdaptiveSessionPage";
 import { SettingsPage } from "./features/settings/SettingsPage";
 import { SpeakingPage } from "./features/speaking/SpeakingPage";
@@ -50,6 +51,7 @@ export default function App() {
           <Route path="practice" element={<TopicsPage />} />
           <Route path="practice/:topicId" element={<PracticePage />} />
           <Route path="grammar-vocabulary" element={<TopicsPage variant="catalog" />} />
+          <Route path="rephrasing" element={<RephrasingPage />} />
           <Route path="vocabulary" element={<VocabularyPage />} />
           <Route path="topics/:topicId" element={<TopicDetailPage />} />
           <Route path="history" element={<HistoryPage />} />

@@ -15,7 +15,7 @@ provider interface.
 
 ## Status
 
-- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 363 tests passing.
+- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 381 tests passing.
 - **Frontend:** React + TypeScript + Vite. Production build passing.
 - **Levels:** A2, B1, B2, C1 and C2 with catalogue, exam structure and
   objectives.
@@ -44,6 +44,10 @@ provider interface.
   indicative readiness estimate.
 - **Vocabulary:** word-level spaced repetition on a list you import yourself. No
   third-party word list is bundled.
+- **Rephrasing:** practise Cambridge key word transformations (Part 4) one
+  structure at a time — inversion, cleft sentences, conditionals. The structure
+  list is content you import, and each exercise is validated and corrected by
+  the same deterministic path as the rest of the app.
 - **Speaking:** self-recording, optional browser transcription and rule-based
   feedback per criterion. Pronunciation is deliberately not scored.
 - **Providers:** the offline curated bank by default; an optional DeepSeek
@@ -220,6 +224,11 @@ Notes on behaviour:
     or **Fill the gap** (pick the word for a blank among four options, two of
     them clearly wrong and one a real trap).
 16. **Re-import** the JSON catalogue from the Settings screen.
+17. **Practise rephrasing**: pick a level and a transformation structure (for
+    example *At no time*, *Hardly… when*, *Wish*), generate a Part 4 exercise,
+    complete the gaps and get a deterministic score with an explanation per
+    item. The list is what you imported, so it reflects the list you are
+    studying.
 
 ## Project layout
 
@@ -265,6 +274,7 @@ Notes on behaviour:
 ├── database/                    # SQLite file and stored speaking audio (gitignored)
 ├── docs/
 ├── scripts/import_catalog.py
+├── scripts/import_rephrasing.py # transformation list (content you supply)
 ├── .env.example
 └── Makefile
 ```
@@ -363,6 +373,8 @@ All endpoints are under `/api`.
 | GET | `/vocabulary/session?level=` | Due words plus new ones |
 | POST | `/vocabulary/review` | Grade a word: known, forgot or unsure |
 | GET | `/vocabulary/words`, `/stats`, `/topics` | Browse, metrics and facets |
+| GET | `/rephrasing/catalogue`, `/rephrasing/structures`, `/rephrasing/progress` | Transformation structures, grouped and filtered |
+| POST | `/rephrasing/generate` | Generate a validated key word transformation exercise |
 
 Interactive documentation: <http://127.0.0.1:8000/docs>.
 
@@ -428,8 +440,9 @@ Backend tests cover normalisation, validation rules, the scheduler, the full
 practice cycle, generation fallback, idempotent catalogue import, profile
 isolation, cookie tampering, deletion cascade, the statistics calculations,
 multilevel coverage, adaptive planning, bank/catalogue consistency, writing
-evaluation, listening/speaking contracts and the DeepSeek adapter (request
-shape, error mapping, JSON tolerance and rejection of invalid output).
+evaluation, listening/speaking contracts, rephrasing generation and import, and
+the DeepSeek adapter (request shape, error mapping, JSON tolerance and rejection
+of invalid output).
 
 ## Documentation
 
@@ -445,6 +458,8 @@ shape, error mapping, JSON tolerance and rejection of invalid output).
   modes
 - `docs/mock-exams.md` — timed mocks, coverage, marking and the readiness model
 - `docs/vocabulary.md` — word review, the import format and why no list is bundled
+- `docs/rephrasing.md` — key word transformations, the imported structure list and
+  the Part 4 format
 - `docs/catalog-format.md` — content files, overlays, validation and bank format
 - `docs/exercise-providers.md` — offline bank, DeepSeek adapter, prompts and
   failure modes
