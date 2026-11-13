@@ -30,6 +30,11 @@ from app.models.base import Base, TimestampMixin
 CEFR_LEVELS: tuple[str, ...] = ("A1", "A2", "B1", "B2", "C1", "C2")
 STATUSES: tuple[str, ...] = ("new", "learning", "known")
 
+# The marker a stored sentence uses where the word was removed. Kept as a
+# constant because the prompt, the validation and the renderer all have to agree
+# on it.
+CLOZE_GAP = "___"
+
 
 class VocabularyEntry(Base, TimestampMixin):
     """One dictionary sense: `abandon` as a B2 verb is not `abandon` as C1."""
@@ -107,3 +112,34 @@ class VocabularyState(Base):
     )
 
     entry: Mapped[VocabularyEntry] = relationship(back_populates="states")
+
+
+class VocabularyCloze(Base, TimestampMixin):
+    """One fill-the-gap sentence for a word, written once and reused.
+
+    Stored per entry rather than per learner: the sentence tests the word, not
+    the person, so regenerating it for every profile would pay for the same
+    content twice and give two learners two different exercises for one word.
+    """
+
+    __tablename__ = "vocabulary_clozes"
+    __table_args__ = (
+        UniqueConstraint("entry_id", name="uq_vocab_cloze_entry"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    entry_id: Mapped[int] = mapped_column(
+        ForeignKey("vocabulary_entries.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    # The sentence with CLOZE_GAP where the word was removed.
+    sentence: Mapped[str] = mapped_column(Text, nullable=False)
+    answer: Mapped[str] = mapped_column(String(120), nullable=False)
+    # JSON array of exactly three wrong options, as generated.
+    distractors: Mapped[str] = mapped_column(Text, nullable=False)
+    # "ai:<provider>/<model>", so a generated sentence is never mistaken for
+    # corpus material.
+    source: Mapped[str] = mapped_column(String(120), nullable=False, default="manual")
+
+    entry: Mapped[VocabularyEntry] = relationship()

@@ -15,6 +15,7 @@ from app.config import get_settings
 from app.db import get_db
 from app.models import User
 from app.services import vocabulary as service
+from app.services import vocabulary_cloze as cloze_service
 
 router = APIRouter(prefix="/vocabulary", tags=["vocabulary"])
 
@@ -23,6 +24,8 @@ _STATUS_FOR = {
     "unknown_level": 400,
     "invalid_result": 400,
     "definition_pending": 409,
+    "cloze_pending": 409,
+    "cloze_missing": 409,
     "provider_unsupported": 503,
     "provider_error": 502,
 }
@@ -38,6 +41,10 @@ def _fail(exc: service.VocabularyError) -> HTTPException:
 class ReviewRequest(BaseModel):
     entry_id: int
     result: str = Field(description="known, forgot or unsure")
+
+
+class ClozeAnswerRequest(BaseModel):
+    choice: str = Field(description="The option the learner picked")
 
 
 @router.get("/session")
@@ -99,6 +106,56 @@ def define(
         )
     except service.VocabularyError as exc:
         raise _fail(exc) from exc
+
+
+@router.get("/{entry_id}/cloze")
+def cloze(
+    entry_id: int,
+    profile: User = Depends(get_current_profile),
+    db: Session = Depends(get_db),
+) -> dict[str, object]:
+    """The fill-the-gap exercise for a word, written the first time it is asked for.
+
+    The word itself is not in the payload: it is the answer. It appears in the
+    response to an answer, together with the meaning, so the learner can see what
+    the sentence was actually saying.
+    """
+
+    try:
+        return cloze_service.build_or_get(
+            db, entry_id=entry_id, settings=get_settings()
+        )
+    except service.VocabularyError as exc:
+        raise _fail(exc) from exc
+
+
+@router.post("/{entry_id}/cloze/answer")
+def answer_cloze(
+    entry_id: int,
+    payload: ClozeAnswerRequest,
+    profile: User = Depends(get_current_profile),
+    db: Session = Depends(get_db),
+) -> dict[str, object]:
+    """Grade a choice and move the word's schedule, exactly as a card does."""
+
+    try:
+        return cloze_service.answer(
+            db, profile, entry_id=entry_id, choice=payload.choice
+        )
+    except service.VocabularyError as exc:
+        raise _fail(exc) from exc
+
+
+@router.delete("/{entry_id}/cloze", status_code=200)
+def reset_cloze(
+    entry_id: int,
+    profile: User = Depends(get_current_profile),
+    db: Session = Depends(get_db),
+) -> dict[str, object]:
+    """Throw away a sentence that does not work, so the next request writes a new one."""
+
+    cloze_service.reset(db, entry_id=entry_id)
+    return {"entry_id": entry_id, "reset": True}
 
 
 @router.post("/{entry_id}/dismiss")

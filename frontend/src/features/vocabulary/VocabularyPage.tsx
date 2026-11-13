@@ -4,7 +4,7 @@ import { useLevel } from "../../context/LevelContext";
 import { useAsync } from "../../hooks/useAsync";
 import { api } from "../../services/api";
 import { playSound } from "../../services/sound";
-import type { VocabularyStats, VocabularyWord } from "../../types";
+import type { VocabularyCloze, VocabularyStats, VocabularyWord } from "../../types";
 
 const STATUS_TONE: Record<VocabularyWord["status"], "neutral" | "info" | "success"> = {
   new: "neutral",
@@ -21,6 +21,25 @@ const STATUS_LABEL: Record<VocabularyWord["status"], string> = {
 /** In CEFR order, so a selection reads as a range however it was clicked. */
 const ALL_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
 const LEVELS_KEY = "cambridge:vocab-levels";
+const MODE_KEY = "cambridge:vocab-mode";
+
+/**
+ * Two ways to review the same word list.
+ *
+ * `know` asks whether the learner knows the word and is answered from memory.
+ * `cloze` puts the word in a gap with three wrong options, which cannot be
+ * answered by feel: one option is a near-miss and the other two are clearly
+ * wrong, so the card tests whether the word is really there.
+ */
+type ReviewMode = "know" | "cloze";
+
+function storedMode(): ReviewMode {
+  try {
+    return window.localStorage.getItem(MODE_KEY) === "cloze" ? "cloze" : "know";
+  } catch {
+    return "know";
+  }
+}
 
 /** The levels this device reviewed last time, if they are still meaningful. */
 function storedLevels(): string[] | null {
@@ -48,6 +67,42 @@ function storeLevels(levels: string[]): void {
 }
 
 /**
+ * Render the sentence with the gap as a visible blank.
+ *
+ * The sentence arrives as one string with a marker in it, so splitting on the
+ * marker is what lets the blank be styled like a blank instead of a row of
+ * underscores inside prose.
+ */
+function renderGap(sentence: string, gap: string) {
+  const parts = sentence.split(gap);
+  return parts.flatMap((part, index) =>
+    index === 0
+      ? [part]
+      : [
+          <span key={`gap-${index}`} className="vocab-cloze__blank" aria-label="gap">
+            &nbsp;
+          </span>,
+          part,
+        ],
+  );
+}
+
+/** The same sentence after answering, with the right word filling the gap. */
+function renderFilled(sentence: string, answer?: string) {
+  const parts = sentence.split("___");
+  return parts.flatMap((part, index) =>
+    index === 0
+      ? [part]
+      : [
+          <strong key={`filled-${index}`} className="vocab-cloze__filled">
+            {answer ?? "___"}
+          </strong>,
+          part,
+        ],
+  );
+}
+
+/**
  * Vocabulary review.
  *
  * The card hides the meaning until the learner commits to an answer, because
@@ -67,6 +122,7 @@ function storeLevels(levels: string[]): void {
  */
 export function VocabularyPage() {
   const { level } = useLevel();
+  const [mode, setMode] = useState<ReviewMode>(() => storedMode());
   const [levels, setLevels] = useState<string[]>(() => storedLevels() ?? [level]);
   // Only a deliberate header change resets the selection. Comparing against the
   // previous value keeps the restored selection from being wiped on mount.
@@ -112,6 +168,19 @@ export function VocabularyPage() {
   // word does not spend a second model call.
   const requested = useRef<Set<number>>(new Set());
 
+  // --- Gap exercise state -------------------------------------------------
+  const [cloze, setCloze] = useState<VocabularyCloze | null>(null);
+  const [clozeGraded, setClozeGraded] = useState<VocabularyCloze | null>(null);
+  const [clozeLoading, setClozeLoading] = useState(false);
+  const [clozeError, setClozeError] = useState<string | null>(null);
+  // Sentences already asked for in this session, so a rerender cannot bill the
+  // same word twice.
+  const clozeRequested = useRef<Set<number>>(new Set());
+  // The word currently on screen. A sentence requested for the previous card can
+  // arrive after the learner has moved on (or after a session reload), and
+  // showing it next to a different word is worse than showing nothing.
+  const onScreen = useRef<number | null>(null);
+
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -119,6 +188,9 @@ export function VocabularyPage() {
     setIndex(0);
     setRevealed(false);
     requested.current.clear();
+    clozeRequested.current.clear();
+    setCloze(null);
+    setClozeGraded(null);
     try {
       const session = await api.vocabularySession(selectedLevels);
       setCards(session.cards);
@@ -135,6 +207,89 @@ export function VocabularyPage() {
   }, [load, sessionKey]);
 
   const current = cards[index] ?? null;
+
+  /**
+   * Ask for the gap sentence of the card on screen.
+   *
+   * Only in gap mode, and only once per word: the sentence is written by the
+   * model the first time and stored, so coming back to the word later is free.
+   */
+  useEffect(() => {
+    if (mode !== "cloze" || !current || clozeGraded) return;
+    onScreen.current = current.id;
+    if (cloze?.entry_id === current.id) return;
+    if (clozeRequested.current.has(current.id)) return;
+
+    const requestedFor = current.id;
+    clozeRequested.current.add(requestedFor);
+    setClozeLoading(true);
+    setClozeError(null);
+    setCloze(null);
+    api
+      .vocabularyCloze(requestedFor)
+      .then((body) => {
+        // Discard an answer for a word that is no longer on screen.
+        if (onScreen.current === requestedFor) setCloze(body);
+      })
+      .catch((caught: unknown) => {
+        // Let a retry happen instead of remembering a failure as done.
+        clozeRequested.current.delete(requestedFor);
+        if (onScreen.current !== requestedFor) return;
+        setClozeError(
+          caught instanceof Error ? caught.message : "Could not build this exercise",
+        );
+      })
+      .finally(() => {
+        if (onScreen.current === requestedFor) setClozeLoading(false);
+      });
+  }, [mode, current, cloze, clozeGraded]);
+
+  async function answerCloze(choice: string) {
+    if (!current || busy || clozeGraded) return;
+    setBusy(true);
+    setClozeError(null);
+    try {
+      const graded = await api.answerVocabularyCloze(current.id, choice);
+      setClozeGraded(graded);
+      playSound(graded.correct ? "correct" : "incorrect");
+      // Grading moves the schedule, so the counters must not lag behind it.
+      statsState.reload();
+
+      // Getting it wrong is the moment the meaning is worth paying for: the
+      // word is now known to be unfamiliar, and the text is stored for good.
+      if (!graded.correct && !graded.definition) {
+        api
+          .defineWord(current.id)
+          .then((described) =>
+            setClozeGraded((previous) =>
+              previous && previous.entry_id === described.id
+                ? { ...previous, definition: described.definition }
+                : previous,
+            ),
+          )
+          // A missing explanation must not become an error on a graded card.
+          .catch(() => undefined);
+      }
+    } catch (caught) {
+      setClozeError(
+        caught instanceof Error ? caught.message : "Could not save the answer",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function retryCloze() {
+    if (!current) return;
+    setClozeError(null);
+    clozeRequested.current.delete(current.id);
+    try {
+      await api.resetVocabularyCloze(current.id);
+    } catch {
+      // The reset is best effort: fetching again still tries to build one.
+    }
+    setCloze(null);
+  }
 
   async function grade(result: "known" | "forgot" | "unsure") {
     if (!current) return;
@@ -220,9 +375,22 @@ export function VocabularyPage() {
     storeLevels(levels);
   }, [levels]);
 
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(MODE_KEY, mode);
+    } catch {
+      // Storage can be unavailable; the mode then lasts for this page view.
+    }
+  }, [mode]);
+
   function advance() {
     setRevealed(false);
     setError(null);
+    // Each word gets its own sentence, so nothing about the gap exercise may
+    // survive into the next card.
+    setCloze(null);
+    setClozeGraded(null);
+    setClozeError(null);
     if (index + 1 >= cards.length) {
       setFinished(true);
       statsState.reload();
@@ -331,6 +499,27 @@ export function VocabularyPage() {
         </section>
       )}
 
+      <div className="vocab-modes" role="group" aria-label="Review mode">
+        <button
+          type="button"
+          className={mode === "know" ? "vocab-mode vocab-mode--on" : "vocab-mode"}
+          aria-pressed={mode === "know"}
+          onClick={() => setMode("know")}
+        >
+          <strong>Know?</strong>
+          <span>Do you know what the word means?</span>
+        </button>
+        <button
+          type="button"
+          className={mode === "cloze" ? "vocab-mode vocab-mode--on" : "vocab-mode"}
+          aria-pressed={mode === "cloze"}
+          onClick={() => setMode("cloze")}
+        >
+          <strong>Fill the gap</strong>
+          <span>Pick the word that belongs in the sentence.</span>
+        </button>
+      </div>
+
       {stats && (
         <p className="muted">
           Accuracy counts the words you judged: &quot;I already know it&quot; and &quot;Knew
@@ -375,7 +564,119 @@ export function VocabularyPage() {
         </section>
       )}
 
-      {!loading && !finished && current && (
+      {!loading && !finished && current && mode === "cloze" && (
+        <section className="panel vocab-card vocab-cloze">
+          <div className="progress-bar" aria-hidden="true">
+            <span style={{ width: `${Math.max(2, progress)}%` }} />
+          </div>
+          <div className="vocab-card__meta">
+            <Badge tone="info">{current.level}</Badge>
+            {current.part_of_speech && <span className="muted">{current.part_of_speech}</span>}
+            {current.topic && <span className="muted">{current.topic}</span>}
+            <span className="muted">
+              {index + 1} / {cards.length}
+            </span>
+          </div>
+
+          {clozeError && <ErrorPanel message={clozeError} />}
+
+          {clozeLoading && <Loading label="Writing a sentence for this word…" />}
+
+          {clozeError && !clozeLoading && (
+            <div className="vocab-card__actions">
+              <button type="button" className="button" onClick={() => void retryCloze()}>
+                Try again
+              </button>
+              <button
+                type="button"
+                className="button button--secondary"
+                onClick={() => setMode("know")}
+              >
+                Use Know? for this session
+              </button>
+            </div>
+          )}
+
+          {cloze && cloze.entry_id === current.id && !clozeLoading && (
+            <>
+              <p className="muted">Which word belongs in the gap?</p>
+              <p className="vocab-cloze__sentence">
+                {clozeGraded
+                  ? renderFilled(clozeGraded.sentence, clozeGraded.answer)
+                  : renderGap(cloze.sentence, cloze.gap)}
+              </p>
+
+              <div className="vocab-cloze__options">
+                {cloze.options.map((option) => {
+                  const graded = clozeGraded;
+                  const chosen = graded?.choice === option;
+                  const isAnswer = graded?.answer === option;
+                  let className = "vocab-cloze__option";
+                  if (graded) {
+                    if (isAnswer) className += " vocab-cloze__option--correct";
+                    else if (chosen) className += " vocab-cloze__option--wrong";
+                    else className += " vocab-cloze__option--muted";
+                  }
+                  return (
+                    <button
+                      key={option}
+                      type="button"
+                      className={className}
+                      onClick={() => void answerCloze(option)}
+                      disabled={busy || Boolean(graded)}
+                      aria-pressed={chosen ?? false}
+                    >
+                      {option}
+                      {graded && isAnswer && <span className="vocab-cloze__tick">✓</span>}
+                      {graded && chosen && !isAnswer && (
+                        <span className="vocab-cloze__tick">✗</span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {clozeGraded && (
+                <div className="vocab-cloze__result" aria-live="polite">
+                  <p
+                    className={
+                      clozeGraded.correct
+                        ? "vocab-cloze__verdict vocab-cloze__verdict--correct"
+                        : "vocab-cloze__verdict vocab-cloze__verdict--wrong"
+                    }
+                  >
+                    {clozeGraded.correct ? "Correct" : "Not quite"}
+                  </p>
+                  <h2 className="vocab-card__word">{clozeGraded.word}</h2>
+                  {clozeGraded.definition ? (
+                    <p>{clozeGraded.definition}</p>
+                  ) : (
+                    <p className="muted">
+                      No meaning is stored for this word yet. Use Know? if you want one written.
+                    </p>
+                  )}
+                  {clozeGraded.example && (
+                    <blockquote className="vocab-card__example">
+                      {clozeGraded.example}
+                    </blockquote>
+                  )}
+                  <button type="button" className="button" onClick={advance}>
+                    Next word
+                  </button>
+                </div>
+              )}
+
+              {cloze.source.startsWith("ai:") && !clozeGraded && (
+                <p className="muted">
+                  Sentence written by {cloze.source.slice(3)}.
+                </p>
+              )}
+            </>
+          )}
+        </section>
+      )}
+
+      {!loading && !finished && current && mode === "know" && (
         <section className="panel vocab-card">
           <div className="progress-bar" aria-hidden="true">
             <span style={{ width: `${Math.max(2, progress)}%` }} />
@@ -408,7 +709,8 @@ export function VocabularyPage() {
                     ? "Writing the meaning…"
                     : "The meaning could not be written. Use your own knowledge for this one."}
                 </p>
-              )}              {current.example && (
+              )}
+              {current.example && (
                 <blockquote className="vocab-card__example">{current.example}</blockquote>
               )}
               <div className="vocab-card__actions">

@@ -15,7 +15,7 @@ provider interface.
 
 ## Status
 
-- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 323 tests passing.
+- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 345 tests passing.
 - **Frontend:** React + TypeScript + Vite. Production build passing.
 - **Levels:** A2, B1, B2, C1 and C2 with catalogue, exam structure and
   objectives.
@@ -216,7 +216,9 @@ Notes on behaviour:
     [`frontend/public/sounds/NOTICE.txt`](frontend/public/sounds/NOTICE.txt) for
     the origin and licence of the two files.
 15. **Review vocabulary** from an imported word list, choosing which levels to
-    mix in the session.
+    mix in the session, in either of two modes: **Know?** (do you know the word)
+    or **Fill the gap** (pick the word for a blank among four options, two of
+    them clearly wrong and one a real trap).
 16. **Re-import** the JSON catalogue from the Settings screen.
 
 ## Project layout

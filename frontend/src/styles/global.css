@@ -1189,6 +1189,153 @@ textarea {
   flex-wrap: wrap;
 }
 
+/* ---------- Review mode switch ---------- */
+
+.vocab-modes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.vocab-mode {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.vocab-mode strong {
+  font-size: 0.92rem;
+}
+
+.vocab-mode span {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+
+.vocab-mode:hover {
+  border-color: var(--accent);
+}
+
+.vocab-mode--on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.vocab-mode--on strong {
+  color: var(--accent-dark);
+}
+
+/* ---------- Fill the gap ---------- */
+
+.vocab-cloze__sentence {
+  font-size: 1.15rem;
+  line-height: 1.9;
+  margin: 4px 0;
+}
+
+/* The blank has to read as a blank, not as a run of underscores in prose. */
+.vocab-cloze__blank {
+  display: inline-block;
+  min-width: 90px;
+  margin: 0 4px;
+  border-bottom: 2px solid var(--accent);
+  vertical-align: baseline;
+}
+
+.vocab-cloze__filled {
+  color: var(--accent-dark);
+  border-bottom: 2px solid var(--accent);
+  padding: 0 4px;
+}
+
+.vocab-cloze__options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+  margin: 6px 0;
+}
+
+.vocab-cloze__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.95rem;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+}
+
+.vocab-cloze__option:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  transform: translateY(-1px);
+}
+
+.vocab-cloze__option:disabled {
+  cursor: default;
+}
+
+.vocab-cloze__option--correct {
+  border-color: var(--success);
+  background: var(--success-soft);
+  color: var(--success);
+  font-weight: 650;
+}
+
+.vocab-cloze__option--wrong {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-weight: 650;
+}
+
+.vocab-cloze__option--muted {
+  opacity: 0.55;
+}
+
+.vocab-cloze__tick {
+  font-weight: 700;
+}
+
+.vocab-cloze__result {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.vocab-cloze__verdict {
+  margin: 0;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.78rem;
+}
+
+.vocab-cloze__verdict--correct {
+  color: var(--success);
+}
+
+.vocab-cloze__verdict--wrong {
+  color: var(--danger);
+}
+
 .code-block {
   overflow-x: auto;
   padding: 12px 14px;

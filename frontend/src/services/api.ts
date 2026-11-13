@@ -39,6 +39,7 @@ import type {
   TopicSummary,
   TranscriptionInfo,
   TranscriptionJob,
+  VocabularyCloze,
   VocabularySession,
   VocabularyStats,
   VocabularyWord,
@@ -353,6 +354,20 @@ export const api = {
 
   vocabularyLevelCounts: () =>
     request<Array<{ level: string; count: number }>>("/vocabulary/levels"),
+
+  vocabularyCloze: (entryId: number) =>
+    request<VocabularyCloze>(`/vocabulary/${entryId}/cloze`),
+
+  answerVocabularyCloze: (entryId: number, choice: string) =>
+    request<VocabularyCloze>(`/vocabulary/${entryId}/cloze/answer`, {
+      method: "POST",
+      body: JSON.stringify({ choice }),
+    }),
+
+  resetVocabularyCloze: (entryId: number) =>
+    request<{ entry_id: number; reset: boolean }>(`/vocabulary/${entryId}/cloze`, {
+      method: "DELETE",
+    }),
 
   listeningTask: (exerciseId: string) =>
     request<ListeningTask>(`/listening/tasks/${exerciseId}`),

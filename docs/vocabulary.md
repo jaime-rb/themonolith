@@ -176,6 +176,46 @@ summed in the browser, which is why the total updates the instant a chip is
 clicked instead of after another request. A level with nothing imported shows a
 zero rather than vanishing from the picker.
 
+### Two exercises: Know? and Fill the gap
+
+The review screen has two modes, chosen with a switch at the top and remembered on
+the device.
+
+**Know?** shows the word and asks whether you know it. It is a recall prompt, and
+a learner can answer it by feel.
+
+**Fill the gap** puts the word in a sentence with a blank and offers four options:
+the answer plus three wrong ones. It cannot be answered by feel, because the word
+has to fit the sentence grammatically *and* mean the right thing.
+
+The three wrong options are not three random words:
+
+| Option | Why it is there |
+| --- | --- |
+| Two impossible ones | A different word class, or a meaning that makes the sentence impossible. Ruled out at a glance, so they do not turn the exercise into four guesses. |
+| One trap | Same word class, grammatically fine in the gap, wrong only in meaning. This is where a learner who half-knows the word gets caught. |
+
+The word itself is **not** in the payload until the answer is graded, because it
+is the answer. Grading happens on the server: the client sends the choice and
+`GET`/`POST` never expose the key first. A right answer moves the schedule as
+"Knew it" and a wrong one as "Forgot", so a gap exercise and a card feed the same
+spaced-repetition model rather than a parallel one.
+
+Sentences are written by the configured model when the word's exercise is first
+requested, and stored in `vocabulary_clozes` per word — not per learner — so a
+word costs one call ever and every profile sees the same sentence. Getting an
+answer wrong also fetches the meaning if none is stored, because that is the
+moment the learner needs it.
+
+A generated sentence is validated before it is stored, and kept only if it has a
+gap, has an answer, has three distinct usable options, and does not print the
+answer elsewhere in the sentence. Anything else is rejected with `provider_error`
+rather than shown: a gap exercise with the wrong answer in it teaches the wrong
+thing and the learner cannot tell it is broken.
+
+The words are shuffled on every request, so retrying a card does not teach "the
+answer is the second button".
+
 ### Three-way grading
 
 | Answer | Effect | Accuracy |
@@ -213,6 +253,9 @@ read as a broken 0%.
 | POST | `/api/vocabulary/review` | `{entry_id, result}` with `known`, `forgot` or `unsure` |
 | POST | `/api/vocabulary/{id}/dismiss` | Mark known without a review |
 | POST | `/api/vocabulary/{id}/define` | Write the meaning of a word that has none (what "I don't know it" calls) |
+| GET | `/api/vocabulary/{id}/cloze` | The fill-the-gap exercise, written on first request |
+| POST | `/api/vocabulary/{id}/cloze/answer` | `{choice}`; grades it and moves the word's schedule |
+| DELETE | `/api/vocabulary/{id}/cloze` | Throw away a bad sentence so the next request writes another |
 | DELETE | `/api/vocabulary/{id}/state` | Reset a word to `new` |
 | GET | `/api/vocabulary/words?level=&status=&topic=&q=` | Browse and search |
 | GET | `/api/vocabulary/stats?levels=` | Counts, due total, coverage, accuracy |
@@ -233,8 +276,10 @@ and never shared.
 | --- | --- |
 | `vocabulary_entries` | Shared content: the word, its sense, level and source |
 | `vocabulary_states` | Per-learner interval, ease, reps, lapses and counters |
+| `vocabulary_clozes` | One gap sentence and three wrong options per word, shared by all profiles |
 
-`active = false` hides an entry without deleting the learner's history for it.
+`active = false` hides an entry without deleting the learner's history for it. A
+cloze is deleted with its word: `ON DELETE CASCADE`.
 
 ## Meanings written by the model
 

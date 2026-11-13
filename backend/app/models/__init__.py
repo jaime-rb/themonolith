@@ -9,7 +9,7 @@ from app.models.mock_exam import MockExam
 from app.models.speaking import SpeakingEvaluation, SpeakingSubmission, SpeakingTask
 from app.models.transcription import TranscriptionJob
 from app.models.user import User
-from app.models.vocabulary import VocabularyEntry, VocabularyState
+from app.models.vocabulary import VocabularyCloze, VocabularyEntry, VocabularyState
 from app.models.writing import WritingEvaluation, WritingSubmission, WritingTask
 
 __all__ = [
@@ -41,4 +41,5 @@ __all__ = [
     "TranscriptionJob",
     "VocabularyEntry",
     "VocabularyState",
+    "VocabularyCloze",
 ]

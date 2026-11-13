@@ -569,6 +569,28 @@ export interface VocabularyLevelCount {
   count: number;
 }
 
+/** A fill-the-gap exercise. The word is absent until it has been answered. */
+export interface VocabularyCloze {
+  entry_id: number;
+  level: string;
+  part_of_speech: string;
+  topic: string | null;
+  /** The sentence, with `gap` where the word was removed. */
+  sentence: string;
+  gap: string;
+  options: string[];
+  option_count: number;
+  source: string;
+  /** Present only in the graded response. */
+  answer?: string;
+  word?: string;
+  definition?: string | null;
+  example?: string | null;
+  correct?: boolean;
+  choice?: string;
+  review?: VocabularyWord;
+}
+
 export interface VocabularyStats {
   levels: string[] | null;
   total_words: number;
