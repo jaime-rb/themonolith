@@ -1336,6 +1336,23 @@ textarea {
   color: var(--danger);
 }
 
+/* A text action inside a paragraph: used for "write another" when a generated
+   sentence is wrong, which must be available but must not look like the main
+   action. */
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-dark);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.link-button:hover {
+  color: var(--accent);
+}
+
 .code-block {
   overflow-x: auto;
   padding: 12px 14px;

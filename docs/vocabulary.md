@@ -207,11 +207,62 @@ word costs one call ever and every profile sees the same sentence. Getting an
 answer wrong also fetches the meaning if none is stored, because that is the
 moment the learner needs it.
 
-A generated sentence is validated before it is stored, and kept only if it has a
-gap, has an answer, has three distinct usable options, and does not print the
-answer elsewhere in the sentence. Anything else is rejected with `provider_error`
-rather than shown: a gap exercise with the wrong answer in it teaches the wrong
-thing and the learner cannot tell it is broken.
+#### Only one option may fit
+
+Structure checks are not enough. A sentence can be well formed and still have two
+true answers: `The apple is ___` with both `red` and `blue` offered is a broken
+exercise, and the learner cannot tell it is broken. So every candidate goes
+through a second pass that is shown the finished sentence and the four options and
+asked which of them fit — grammar *and* meaning.
+
+Two details make that check worth having:
+
+- **The answer is shown in a rotated slot.** Pinned to position A, a lazy checker
+  that always answers "A" looks right. Rotating by the entry id makes that reply
+  wrong for three words in four.
+- **The check must name the answer.** If the intended answer is not reported as
+  fitting, the sentence is wrong and no option swap can save it, so the sentence is
+  rewritten.
+
+A check that cannot be read at all is treated as "unknown" and the exercise is
+accepted, because a flaky second opinion should not make the mode unusable.
+
+#### Repair instead of discard
+
+When the answer fits but extra options do too, the sentence is usually good and
+only the distractor is wrong. In that case the offending options are replaced with
+new ones and the check runs again, which keeps the natural sentence the model
+already wrote and costs one call instead of a full rewrite. A wholly unusable
+generation is retried from scratch, `MAX_ATTEMPTS` times; after that the request
+fails with `provider_error` rather than showing a broken exercise.
+
+Residual ambiguity is possible — the check is a model judgement, not a proof.
+A learner who spots a bad sentence can ask for another one from the card itself,
+and the bad one is deleted so the next request writes a fresh one.
+
+#### No waiting for the sentence
+
+Fill the gap has to call a model for each card, so the session is written ahead of
+the learner:
+
+- As soon as the session arrives, the page asks the server to prepare the cards
+  after the first one (`POST /api/vocabulary/cloze/prefetch`). The reply is
+  immediate; the model works afterwards. The window keeps sliding as the learner
+  advances.
+- The window is most of a session (8 cards), because a window of three was
+  outrun by a learner who answers quickly. Nothing is written for a word the
+  session did not choose, and every sentence is cached for good, so work done for
+  an abandoned session is reused rather than wasted.
+- Up to three sentences are written at a time. One after another falls behind a
+  learner who reads quickly; more than a handful upsets SQLite's write lock.
+- The prefetch and a click on the same word share one claim, so a sentence is
+  never written twice. A request that arrives while the prefetch is still writing
+  waits for the stored result instead of failing, and the page retries once if
+  that race is lost.
+
+Measured against DeepSeek: the first card of a session takes 5–11 s (it is the one
+that cannot be prepared in advance), and every following card answers in about
+30 ms.
 
 The words are shuffled on every request, so retrying a card does not teach "the
 answer is the second button".
@@ -255,6 +306,7 @@ read as a broken 0%.
 | POST | `/api/vocabulary/{id}/define` | Write the meaning of a word that has none (what "I don't know it" calls) |
 | GET | `/api/vocabulary/{id}/cloze` | The fill-the-gap exercise, written on first request |
 | POST | `/api/vocabulary/{id}/cloze/answer` | `{choice}`; grades it and moves the word's schedule |
+| POST | `/api/vocabulary/cloze/prefetch` | `{entry_ids}`; writes the next few sentences in the background |
 | DELETE | `/api/vocabulary/{id}/cloze` | Throw away a bad sentence so the next request writes another |
 | DELETE | `/api/vocabulary/{id}/state` | Reset a word to `new` |
 | GET | `/api/vocabulary/words?level=&status=&topic=&q=` | Browse and search |

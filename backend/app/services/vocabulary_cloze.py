@@ -18,12 +18,15 @@ from __future__ import annotations
 import json
 import random
 import threading
-from typing import Any
+import time
+from concurrent.futures import ThreadPoolExecutor
+from typing import Any, Iterable, NamedTuple
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.config import Settings
+from app.config import Settings, get_settings
+from app.db import SessionLocal
 from app.engines.exercise.llm import get_provider
 from app.engines.exercise.llm.base import ExerciseGenerationUnavailable
 from app.models import User, VocabularyCloze, VocabularyEntry
@@ -35,11 +38,37 @@ DISTRACTOR_COUNT = 3
 OPTION_COUNT = DISTRACTOR_COUNT + 1
 MAX_SENTENCE_CHARS = 400
 MAX_OPTION_CHARS = 60
+# How many upcoming cards to write ahead. A learner reading the sentence and the
+# options spends a few seconds per card, and one sentence takes a few seconds to
+# write, so a window of three was not enough: answering quickly outran it and the
+# next card waited anyway. The window covers most of a session, and a session is
+# at most MAX_SESSION cards. Nothing is written for a word the session did not
+# choose, and every sentence is cached for good, so an abandoned session leaves
+# work that the next visit reuses rather than waste.
+PREFETCH_AHEAD = 8
+# Sentences written at the same time by the prefetch. One after another falls
+# behind a learner who answers quickly; more than a handful upsets SQLite's
+# write lock and gains little.
+PREFETCH_WORKERS = 3
+# How long a request waits for a sentence another request is already writing.
+# Generous on purpose: the alternative is either a duplicate model call or an
+# error on a card the learner is looking at.
+WAIT_TIMEOUT_SECONDS = 40.0
 
 CLOZE_SYSTEM = (
     "You write short English gap-fill exercises for learners, following the "
     "instructions exactly. Answer with JSON only."
 )
+
+VERIFY_SYSTEM = (
+    "You check English gap-fill exercises for a single correct answer. Be strict "
+    "about meaning: a word that makes the sentence true is a fitting word even "
+    "when it is not the original. Answer with JSON only."
+)
+
+# How many times to ask for a new sentence when the one that came back has more
+# than one fitting option. Bounded so a bad word cannot loop.
+MAX_ATTEMPTS = 2
 
 # Sentences being written right now, so two tabs cannot pay for the same one.
 _INFLIGHT: set[int] = set()
@@ -88,23 +117,110 @@ def build_or_get(
     )
     if cloze is None:
         if not _claim(entry_id):
-            # Another request is writing this one; report it rather than
-            # spending a second model call on the same sentence.
-            raise VocabularyError(
-                "This exercise is still being written. Try again in a moment.",
-                code="cloze_pending",
-            )
-        try:
-            # Re-check under the claim: the other request may have just finished.
-            cloze = db.scalar(
-                select(VocabularyCloze).where(VocabularyCloze.entry_id == entry_id)
-            )
+            # Another request is already writing this one, almost always the
+            # prefetch. Waiting is the right answer: the learner has this card
+            # on screen and the sentence is seconds away, so an error here would
+            # be a worse experience than a short pause for something that is
+            # already being paid for.
+            cloze = _wait_for_cloze(db, entry_id)
             if cloze is None:
-                cloze = _write(db, entry, provider or get_provider(settings))
-        finally:
-            _release(entry_id)
+                raise VocabularyError(
+                    "This exercise is taking longer than expected. Try again in a moment.",
+                    code="cloze_pending",
+                )
+        else:
+            try:
+                # Re-check under the claim: the other request may have just finished.
+                cloze = db.scalar(
+                    select(VocabularyCloze).where(VocabularyCloze.entry_id == entry_id)
+                )
+                if cloze is None:
+                    cloze = _write(db, entry, provider or get_provider(settings))
+            finally:
+                _release(entry_id)
 
     return _payload(entry, cloze, rng=rng, include_answer=False)
+
+
+def _wait_for_cloze(
+    db: Session, entry_id: int, timeout: float = WAIT_TIMEOUT_SECONDS
+) -> VocabularyCloze | None:
+    """Block until another request stores this sentence, or give up."""
+
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        # A rollback ends the read transaction, so the next read can see what the
+        # other connection committed instead of this session's first snapshot.
+        db.rollback()
+        cloze = db.scalar(
+            select(VocabularyCloze).where(VocabularyCloze.entry_id == entry_id)
+        )
+        if cloze is not None:
+            return cloze
+        time.sleep(0.25)
+    return None
+
+
+def prefetch(entry_ids: Iterable[int]) -> int:
+    """Write the sentences the next cards will need, after the reply is sent.
+
+    This is only worth doing because the learner chose Fill the gap: every card
+    in the session will need a sentence, so it is not a guess about what they
+    might study. Writing three at a time is what keeps up with a learner who
+    answers quickly; done one after another, the queue falls behind and the later
+    cards wait exactly as they did before.
+
+    Failures are swallowed on purpose. This runs in a thread with nobody waiting
+    for it, and the card asks for the same sentence when it is opened if this did
+    not manage to write it.
+    """
+
+    ids = list(dict.fromkeys(entry_ids))[:PREFETCH_AHEAD]
+    if not ids:
+        return 0
+
+    try:
+        llm = get_provider(get_settings())
+    except Exception:  # a misconfigured provider must not break the review
+        return 0
+    if getattr(llm, "complete_json", None) is None:
+        return 0
+
+    claimed = [entry_id for entry_id in ids if _claim(entry_id)]
+    if not claimed:
+        return 0
+
+    written = 0
+    try:
+        # Bounded: SQLite tolerates a few concurrent short writes, and the
+        # provider is happier with a handful of requests than with eight.
+        with ThreadPoolExecutor(max_workers=min(PREFETCH_WORKERS, len(claimed))) as pool:
+            for result in pool.map(lambda entry_id: _write_one(entry_id, llm), claimed):
+                written += 1 if result else 0
+    finally:
+        for entry_id in claimed:
+            _release(entry_id)
+    return written
+
+
+def _write_one(entry_id: int, llm) -> bool:
+    """Write one prefetched sentence, swallowing every failure."""
+
+    try:
+        with SessionLocal() as db:
+            if db.scalar(
+                select(VocabularyCloze).where(VocabularyCloze.entry_id == entry_id)
+            ) is not None:
+                return False
+            entry = db.get(VocabularyEntry, entry_id)
+            if entry is None or not entry.active:
+                return False
+            _write(db, entry, llm)
+            return True
+    except Exception:
+        # A bad sentence for a card nobody has opened yet must not turn into an
+        # error anywhere; the request that needs it will retry.
+        return False
 
 
 def answer(
@@ -208,28 +324,170 @@ def _write(
             code="provider_unsupported",
         )
 
-    try:
-        raw = complete(_prompt(entry), system=CLOZE_SYSTEM)
-    except ExerciseGenerationUnavailable as exc:
-        raise VocabularyError(str(exc), code="provider_error") from exc
-    if not isinstance(raw, dict):
-        raise VocabularyError(
-            "The provider did not return a JSON object.", code="provider_error"
-        )
+    # Structural checks catch a broken sentence; they cannot catch a sentence
+    # where a second option is also true ("The apple is ___" with both red and
+    # blue offered). That needs a second pass with the finished options in front
+    # of it, because the model that wrote them is blind to its own ambiguity.
+    last_reason = "the provider returned no usable exercise"
+    for _ in range(MAX_ATTEMPTS):
+        try:
+            raw = complete(_prompt(entry), system=CLOZE_SYSTEM)
+        except ExerciseGenerationUnavailable as exc:
+            raise VocabularyError(str(exc), code="provider_error") from exc
+        if not isinstance(raw, dict):
+            last_reason = "the provider did not return a JSON object"
+            continue
 
-    sentence, answer, distractors = _validated(raw, entry)
+        try:
+            sentence, answer, distractors = _validated(raw, entry)
+        except VocabularyError as exc:
+            # A broken shape is worth one more attempt too: a missing gap is
+            # usually bad luck rather than this word being impossible.
+            last_reason = str(exc)
+            continue
 
-    cloze = VocabularyCloze(
-        entry_id=entry.id,
-        sentence=sentence,
-        answer=answer,
-        distractors=json.dumps(distractors, ensure_ascii=False),
-        source=f"ai:{getattr(llm, 'name', 'unknown')}/{getattr(llm, 'model', 'unknown')}",
+        # One repair round per sentence: the sentence is usually good and only a
+        # distractor is wrong, so replacing that option is cheaper and keeps the
+        # natural sentence that the model already wrote.
+        for round_index in range(2):
+            report = _fitting_options(
+                complete, sentence, [answer, *distractors], offset=entry.id
+            )
+            if report is None or report.fitting == {answer}:
+                # `None` means the check itself could not be read. The exercise
+                # has passed every structural rule by this point, so it is
+                # accepted rather than turning a flaky check into a broken mode.
+                cloze = VocabularyCloze(
+                    entry_id=entry.id,
+                    sentence=sentence,
+                    answer=answer,
+                    distractors=json.dumps(distractors, ensure_ascii=False),
+                    source=(
+                        f"ai:{getattr(llm, 'name', 'unknown')}/"
+                        f"{getattr(llm, 'model', 'unknown')}"
+                    ),
+                )
+                db.add(cloze)
+                db.commit()
+                db.refresh(cloze)
+                return cloze
+
+            # If the intended answer itself was reported as not fitting, the
+            # sentence is the problem and no distractor swap can save it.
+            if answer not in report.fitting:
+                last_reason = f"'{answer}' does not fit its own sentence"
+                break
+
+            spare = [option for option in distractors if option in report.fitting]
+            if round_index == 1 or not spare:
+                last_reason = f"{len(report.fitting)} of the four options fit the gap"
+                break
+
+            replacements = _replacement_distractors(
+                complete, sentence, answer, [*distractors], len(spare)
+            )
+            if replacements is None:
+                last_reason = f"{len(report.fitting)} of the four options fit the gap"
+                break
+            distractors = [
+                option for option in distractors if option not in spare
+            ] + replacements
+
+    raise VocabularyError(
+        f"Could not write an exercise for '{entry.display}' with a single correct "
+        f"answer ({last_reason}). Try again.",
+        code="provider_error",
     )
-    db.add(cloze)
-    db.commit()
-    db.refresh(cloze)
-    return cloze
+
+
+def _replacement_distractors(
+    complete, sentence: str, answer: str, existing: list[str], count: int
+) -> list[str] | None:
+    """Ask for new wrong options to replace ones that turned out to fit."""
+
+    prompt = (
+        f"Sentence with a gap:\n{sentence}\n\n"
+        f"The word that belongs in the gap is: {answer}\n"
+        f"Options already used, which are all wrong: {', '.join(existing)}\n\n"
+        f"Write {count} more wrong option(s) for that gap. Each one must be both "
+        "ungrammatical in the gap and untrue of the sentence, so it can be ruled "
+        "out immediately. Do not offer a synonym of the answer or another word "
+        "that would also make the sentence true, and do not reuse any option "
+        "listed above.\n\n"
+        'Answer as {"distractors": ["..."]}.'
+    )
+    try:
+        raw = complete(prompt, system=CLOZE_SYSTEM)
+    except Exception:
+        return None
+    if not isinstance(raw, dict):
+        return None
+    proposed = raw.get("distractors")
+    if not isinstance(proposed, list):
+        return None
+
+    seen = {_normalise(answer), *(_normalise(option) for option in existing)}
+    cleaned: list[str] = []
+    for candidate in proposed:
+        option = " ".join(str(candidate or "").split())
+        key = _normalise(option)
+        if not option or len(option) > MAX_OPTION_CHARS or key in seen:
+            continue
+        seen.add(key)
+        cleaned.append(option)
+    return cleaned[:count] if len(cleaned) >= count else None
+
+
+class _FitReport(NamedTuple):
+    """What the verification pass saw: which letters fit, mapped to words."""
+
+    fitting: set[str]
+
+
+def _fitting_options(
+    complete, sentence: str, options: list[str], *, offset: int = 0
+) -> _FitReport | None:
+    """Report which options fit the gap, as words rather than letters.
+
+    The answer is passed first but *shown* in a rotated position. A checker that
+    always replies "A" is the obvious failure mode, and with the answer pinned to
+    the first slot that reply looks correct; rotating makes it wrong for three
+    words in four. Letters instead of words keep the wording out of the decision.
+    """
+
+    letters = "ABCD"
+    ordered = options[offset % len(options) :] + options[: offset % len(options)]
+    listed = "\n".join(
+        f"{letter}. {option}" for letter, option in zip(letters, ordered)
+    )
+    prompt = (
+        f"Sentence with a gap:\n{sentence}\n\n"
+        f"Options:\n{listed}\n\n"
+        "Which of these options could fill the gap so that the sentence is both "
+        "grammatical and true? Count a word that would also make sense, even if it "
+        "is not the word the sentence was written for. Watch the tense and the "
+        "grammar, not only the meaning. Do not judge quality or style, only "
+        "whether the sentence would be correct.\n\n"
+        'Answer as {"fitting": ["A"]} with the letters that fit.'
+    )
+    try:
+        raw = complete(prompt, system=VERIFY_SYSTEM)
+    except Exception:
+        return None
+    if not isinstance(raw, dict):
+        return None
+    reported = raw.get("fitting")
+    if not isinstance(reported, list):
+        return None
+
+    fitting = {
+        ordered[letters.index(letter)]
+        for letter in (
+            str(value).strip().upper()[:1] for value in reported
+        )
+        if letter in letters
+    }
+    return _FitReport(fitting=fitting) if fitting else None
 
 
 def _validated(
@@ -313,6 +571,12 @@ def _prompt(entry: VocabularyEntry) -> str:
         f"{CLOZE_GAP}. The rest of the sentence, including any article or "
         f"preposition that belongs to it, must stay grammatical for all four "
         "options; do not leave the headword anywhere else in the sentence.\n\n"
+        "The sentence must make exactly one option possible. If the headword is a "
+        "colour, a number, a name or anything else where several words would all "
+        "be true of the sentence, add a detail that pins the exact word (for "
+        "example 'Her dress was a deep ___' for 'blue'), or choose distractors "
+        "from a different area entirely. Never offer a second word that would "
+        "also make the sentence true.\n\n"
         f"Then write exactly {DISTRACTOR_COUNT} wrong options to fill that gap:\n"
         "- two that cannot work in that sentence at all: a different word class, "
         "or a meaning that makes the sentence impossible. Not a synonym, and not "

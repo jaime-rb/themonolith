@@ -369,6 +369,12 @@ export const api = {
       method: "DELETE",
     }),
 
+  prefetchVocabularyClozes: (entryIds: number[]) =>
+    request<{ queued: number }>("/vocabulary/cloze/prefetch", {
+      method: "POST",
+      body: JSON.stringify({ entry_ids: entryIds }),
+    }),
+
   listeningTask: (exerciseId: string) =>
     request<ListeningTask>(`/listening/tasks/${exerciseId}`),
 

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Badge, EmptyState, ErrorPanel, Loading, PageHeader } from "../../components/ui";
 import { useLevel } from "../../context/LevelContext";
 import { useAsync } from "../../hooks/useAsync";
-import { api } from "../../services/api";
+import { api, ApiError } from "../../services/api";
 import { playSound } from "../../services/sound";
 import type { VocabularyCloze, VocabularyStats, VocabularyWord } from "../../types";
 
@@ -22,6 +22,15 @@ const STATUS_LABEL: Record<VocabularyWord["status"], string> = {
 const ALL_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
 const LEVELS_KEY = "cambridge:vocab-levels";
 const MODE_KEY = "cambridge:vocab-mode";
+/**
+ * How many upcoming cards to have written in the background.
+ *
+ * The learner chose Fill the gap, so every card in this session needs a sentence;
+ * asking for most of the session is not a guess. Three was too few: answering
+ * quickly outran the queue and the next card waited anyway. Sentences are cached
+ * for good, so work done for a session that is abandoned is reused later.
+ */
+const PREFETCH_AHEAD = 8;
 
 /**
  * Two ways to review the same word list.
@@ -176,10 +185,39 @@ export function VocabularyPage() {
   // Sentences already asked for in this session, so a rerender cannot bill the
   // same word twice.
   const clozeRequested = useRef<Set<number>>(new Set());
+  // Cards whose sentence has already been asked for in the background, so a
+  // rerender does not queue the same prefetch twice.
+  const prefetched = useRef<Set<number>>(new Set());
   // The word currently on screen. A sentence requested for the previous card can
   // arrive after the learner has moved on (or after a session reload), and
   // showing it next to a different word is worse than showing nothing.
   const onScreen = useRef<number | null>(null);
+
+  // Read inside callbacks that must not reload the session when the mode changes.
+  const modeRef = useRef(mode);
+  useEffect(() => {
+    modeRef.current = mode;
+  }, [mode]);
+
+  /**
+   * Ask the backend to write sentences for the given cards, once each.
+   *
+   * Fire and forget: a failed prefetch only means the next card waits the usual
+   * few seconds, which is exactly what happened before, so it must never surface
+   * as an error on a card the learner is reading.
+   */
+  const queuePrefetch = useCallback((ids: number[]) => {
+    const pending = ids
+      .filter((id) => !prefetched.current.has(id))
+      .slice(0, PREFETCH_AHEAD);
+    if (pending.length === 0) return;
+
+    pending.forEach((id) => prefetched.current.add(id));
+    api.prefetchVocabularyClozes(pending).catch(() => {
+      // Let a later card retry rather than leaving them marked as done.
+      pending.forEach((id) => prefetched.current.delete(id));
+    });
+  }, []);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -189,24 +227,48 @@ export function VocabularyPage() {
     setRevealed(false);
     requested.current.clear();
     clozeRequested.current.clear();
+    prefetched.current.clear();
     setCloze(null);
     setClozeGraded(null);
     try {
       const session = await api.vocabularySession(selectedLevels);
       setCards(session.cards);
       if (session.cards.length === 0) setFinished(true);
+      // Start writing from the second card while the first one loads, instead of
+      // waiting for its sentence to come back before queueing anything.
+      if (modeRef.current === "cloze" && session.cards.length > 1) {
+        queuePrefetch(session.cards.slice(1).map((card) => card.id));
+      }
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not load words");
     } finally {
       setLoading(false);
     }
-  }, [selectedLevels]);
+  }, [selectedLevels, queuePrefetch]);
 
   useEffect(() => {
     void load();
   }, [load, sessionKey]);
 
   const current = cards[index] ?? null;
+
+  /**
+   * Prepare the cards that follow the one on screen.
+   *
+   * The window keeps sliding as the learner advances, so a session that started
+   * with the first eight cards queued keeps the next eight covered.
+   */
+  const prefetchNext = useCallback(() => {
+    if (mode !== "cloze" || cards.length === 0) return;
+    queuePrefetch(cards.slice(index + 1, index + 1 + PREFETCH_AHEAD).map((card) => card.id));
+  }, [cards, index, mode, queuePrefetch]);
+
+  // The loading effect runs on card changes, so it must call the newest version
+  // of the prefetcher without having it in its dependency list.
+  const prefetchRef = useRef(prefetchNext);
+  useEffect(() => {
+    prefetchRef.current = prefetchNext;
+  }, [prefetchNext]);
 
   /**
    * Ask for the gap sentence of the card on screen.
@@ -225,23 +287,42 @@ export function VocabularyPage() {
     setClozeLoading(true);
     setClozeError(null);
     setCloze(null);
-    api
-      .vocabularyCloze(requestedFor)
-      .then((body) => {
+
+    /**
+     * Fetch the sentence, retrying once if the prefetch still holds it.
+     *
+     * A 409 means the sentence is being written right now, not that anything is
+     * broken: the prefetch simply had not finished when the learner arrived. The
+     * backend already waited; one more attempt turns that race into a short pause
+     * instead of an error panel.
+     */
+    const load = async (attempt = 0): Promise<void> => {
+      try {
+        const body = await api.vocabularyCloze(requestedFor);
         // Discard an answer for a word that is no longer on screen.
         if (onScreen.current === requestedFor) setCloze(body);
-      })
-      .catch((caught: unknown) => {
-        // Let a retry happen instead of remembering a failure as done.
+        prefetchRef.current();
+      } catch (caught) {
+        const stillWriting =
+          caught instanceof ApiError && (caught.status === 409 || caught.status === 425);
+        if (stillWriting && attempt < 1) {
+          await load(attempt + 1);
+          return;
+        }
+        // Let a later visit retry instead of remembering a failure as done.
         clozeRequested.current.delete(requestedFor);
         if (onScreen.current !== requestedFor) return;
         setClozeError(
           caught instanceof Error ? caught.message : "Could not build this exercise",
         );
-      })
-      .finally(() => {
-        if (onScreen.current === requestedFor) setClozeLoading(false);
-      });
+      } finally {
+        if (attempt === 0 && onScreen.current === requestedFor) {
+          setClozeLoading(false);
+        }
+      }
+    };
+
+    void load();
   }, [mode, current, cloze, clozeGraded]);
 
   async function answerCloze(choice: string) {
@@ -668,7 +749,10 @@ export function VocabularyPage() {
 
               {cloze.source.startsWith("ai:") && !clozeGraded && (
                 <p className="muted">
-                  Sentence written by {cloze.source.slice(3)}.
+                  Sentence written by {cloze.source.slice(3)}.{" "}
+                  <button type="button" className="link-button" onClick={() => void retryCloze()}>
+                    Wrong or ambiguous? Write another
+                  </button>
                 </p>
               )}
             </>

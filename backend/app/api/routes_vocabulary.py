@@ -6,7 +6,7 @@ never ships a word list of its own. Progress is per profile like everything else
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -45,6 +45,12 @@ class ReviewRequest(BaseModel):
 
 class ClozeAnswerRequest(BaseModel):
     choice: str = Field(description="The option the learner picked")
+
+
+class ClozePrefetchRequest(BaseModel):
+    entry_ids: list[int] = Field(
+        default_factory=list, description="Cards the learner is about to reach"
+    )
 
 
 @router.get("/session")
@@ -106,6 +112,25 @@ def define(
         )
     except service.VocabularyError as exc:
         raise _fail(exc) from exc
+
+
+@router.post("/cloze/prefetch")
+def prefetch_clozes(
+    payload: ClozePrefetchRequest,
+    background: BackgroundTasks,
+    profile: User = Depends(get_current_profile),
+) -> dict[str, object]:
+    """Write the sentences for the cards the learner is about to reach.
+
+    The reply is sent first and the model works afterwards, so opening the next
+    card finds the exercise already stored instead of waiting for it. Only cards
+    without a sentence are written, and only the first few ids are used.
+    """
+
+    pending = [entry_id for entry_id in payload.entry_ids if entry_id > 0]
+    if pending:
+        background.add_task(cloze_service.prefetch, pending)
+    return {"queued": min(len(pending), cloze_service.PREFETCH_AHEAD)}
 
 
 @router.get("/{entry_id}/cloze")
