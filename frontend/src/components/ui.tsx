@@ -7,7 +7,7 @@ export function Badge({ tone = "neutral", children }: { tone?: Tone; children: R
   return <span className={`badge badge--${tone}`}>{children}</span>;
 }
 
-export function Loading({ label = "Loading…" }: { label?: string }) {
+export function Loading({ label = "Cargando…" }: { label?: string }) {
   return (
     <div className="state state--loading" role="status" aria-live="polite">
       <span className="spinner" aria-hidden="true" />
@@ -19,11 +19,11 @@ export function Loading({ label = "Loading…" }: { label?: string }) {
 export function ErrorPanel({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <div className="state state--error" role="alert">
-      <strong>Something went wrong</strong>
+      <strong>Algo ha fallado</strong>
       <p>{message}</p>
       {onRetry && (
         <button type="button" className="button button--secondary" onClick={onRetry}>
-          Try again
+          Reintentar
         </button>
       )}
     </div>
@@ -107,7 +107,7 @@ export function MasteryBar({
 
 export function DifficultyDots({ value }: { value: number }) {
   return (
-    <span className="difficulty" title={`Difficulty ${value} of 5`} aria-label={`Difficulty ${value} of 5`}>
+    <span className="difficulty" title={`Dificultad ${value} de 5`} aria-label={`Dificultad ${value} de 5`}>
       {[1, 2, 3, 4, 5].map((step) => (
         <span key={step} className={`difficulty__dot ${step <= value ? "is-filled" : ""}`} />
       ))}

@@ -6,7 +6,7 @@ export function formatDate(value: string | null | undefined): string {
   if (!value) return "—";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleString(undefined, {
+  return date.toLocaleString("es-ES", {
     day: "2-digit",
     month: "short",
     hour: "2-digit",
@@ -18,7 +18,7 @@ export function formatDay(value: string | null | undefined): string {
   if (!value) return "—";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleDateString(undefined, { day: "2-digit", month: "short", year: "numeric" });
+  return date.toLocaleDateString("es-ES", { day: "2-digit", month: "short", year: "numeric" });
 }
 
 export function titleCase(value: string): string {
@@ -30,17 +30,68 @@ export function titleCase(value: string): string {
     .join(" ");
 }
 
+/** Category codes are internal (`USE_OF_ENGLISH`), labels are for the reader. */
+const CATEGORY_LABELS: Record<string, string> = {
+  READING: "Comprensión lectora",
+  USE_OF_ENGLISH: "Use of English",
+  WRITING: "Expresión escrita",
+  LISTENING: "Comprensión auditiva",
+  SPEAKING: "Expresión oral",
+  GRAMMAR: "Gramática",
+  VOCABULARY: "Vocabulario",
+};
+
 export function categoryLabel(value: string): string {
-  return titleCase(value);
+  return CATEGORY_LABELS[value.toUpperCase()] ?? titleCase(value);
+}
+
+/** Exercise formats, as the learner sees them. */
+const EXERCISE_LABELS: Record<string, string> = {
+  MULTIPLE_CHOICE: "Opción múltiple",
+  OPEN_CLOZE: "Huecos (open cloze)",
+  WORD_FORMATION: "Formación de palabras",
+  KEY_WORD_TRANSFORMATION: "Transformación (key word)",
+  MATCHING: "Emparejamiento",
+  GAPPED_TEXT: "Texto con huecos",
+  TRUE_FALSE: "Verdadero o falso",
+};
+
+export function exerciseLabel(value: string): string {
+  return EXERCISE_LABELS[value.toUpperCase()] ?? titleCase(value);
+}
+
+/** Parts of speech, which the word list stores in English. */
+const POS_LABELS: Record<string, string> = {
+  NOUN: "sustantivo",
+  VERB: "verbo",
+  ADJECTIVE: "adjetivo",
+  ADVERB: "adverbio",
+  PHRASE: "expresión",
+  "PHRASAL VERB": "verbo compuesto",
+  PREPOSITION: "preposición",
+  DETERMINER: "determinante",
+  PRONOUN: "pronombre",
+  CONJUNCTION: "conjunción",
+  EXCLAMATION: "exclamación",
+  "MODAL VERB": "verbo modal",
+  NUMBER: "número",
+  PREFIX: "prefijo",
+  SUFFIX: "sufijo",
+  AUXILIARY_VERB: "verbo auxiliar",
+};
+
+export function posLabel(value: string | null | undefined): string {
+  if (!value) return "";
+  return POS_LABELS[value.trim().toUpperCase()] ?? value;
 }
 
 export function reasonLabel(reason: string): string {
   const labels: Record<string, string> = {
-    review_due: "Review due",
-    weak: "Needs work",
-    new: "New topic",
-    consolidate: "Consolidate",
-    keep_practising: "Keep practising",
+    review_due: "Repaso pendiente",
+    weak: "Necesita trabajo",
+    new: "Tema nuevo",
+    consolidate: "Consolidar",
+    keep_practising: "Seguir practicando",
   };
   return labels[reason] ?? titleCase(reason);
 }
@@ -53,9 +104,9 @@ export function reasonTone(reason: string): "danger" | "warning" | "success" | "
 }
 
 export function masteryLabel(mastery: number): string {
-  if (mastery >= 0.8) return "Strong";
-  if (mastery >= 0.55) return "Developing";
-  return "Needs work";
+  if (mastery >= 0.8) return "Fuerte";
+  if (mastery >= 0.55) return "En desarrollo";
+  return "Necesita trabajo";
 }
 
 export function masteryTone(mastery: number): "success" | "warning" | "danger" {

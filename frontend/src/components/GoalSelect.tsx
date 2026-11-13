@@ -19,14 +19,14 @@ export function GoalSelect() {
 
   return (
     <label className="goal-select">
-      <span className="level-select__label">Exam goal</span>
+      <span className="level-select__label">Objetivo de examen</span>
       <select
         value={profile.target_exam ?? ""}
         onChange={(event) => handleChange(event.target.value)}
-        aria-label="Exam goal"
+        aria-label="Objetivo de examen"
         disabled={exams.loading}
       >
-        <option value="">No specific exam</option>
+        <option value="">Sin examen concreto</option>
         {(exams.data ?? []).map((exam) => (
           <option key={exam.id} value={exam.id}>
             {exam.level} · {exam.name}

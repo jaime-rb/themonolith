@@ -4,6 +4,7 @@ import { useLevel } from "../../context/LevelContext";
 import { useAsync } from "../../hooks/useAsync";
 import { api, ApiError } from "../../services/api";
 import { playSound } from "../../services/sound";
+import { posLabel } from "../../utils/format";
 import type { VocabularyCloze, VocabularyStats, VocabularyWord } from "../../types";
 
 const STATUS_TONE: Record<VocabularyWord["status"], "neutral" | "info" | "success"> = {
@@ -13,9 +14,9 @@ const STATUS_TONE: Record<VocabularyWord["status"], "neutral" | "info" | "succes
 };
 
 const STATUS_LABEL: Record<VocabularyWord["status"], string> = {
-  new: "New",
-  learning: "Learning",
-  known: "Known",
+  new: "Nueva",
+  learning: "Aprendiendo",
+  known: "Sabida",
 };
 
 /** In CEFR order, so a selection reads as a range however it was clicked. */
@@ -240,7 +241,7 @@ export function VocabularyPage() {
         queuePrefetch(session.cards.slice(1).map((card) => card.id));
       }
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Could not load words");
+      setError(caught instanceof Error ? caught.message : "No se pudieron cargar las palabras");
     } finally {
       setLoading(false);
     }
@@ -313,7 +314,7 @@ export function VocabularyPage() {
         clozeRequested.current.delete(requestedFor);
         if (onScreen.current !== requestedFor) return;
         setClozeError(
-          caught instanceof Error ? caught.message : "Could not build this exercise",
+          caught instanceof Error ? caught.message : "No se pudo crear este ejercicio",
         );
       } finally {
         if (attempt === 0 && onScreen.current === requestedFor) {
@@ -353,7 +354,7 @@ export function VocabularyPage() {
       }
     } catch (caught) {
       setClozeError(
-        caught instanceof Error ? caught.message : "Could not save the answer",
+        caught instanceof Error ? caught.message : "No se pudo guardar la respuesta",
       );
     } finally {
       setBusy(false);
@@ -385,7 +386,7 @@ export function VocabularyPage() {
       statsState.reload();
       advance();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Could not save the review");
+      setError(caught instanceof Error ? caught.message : "No se pudo guardar el repaso");
     } finally {
       setBusy(false);
     }
@@ -402,7 +403,7 @@ export function VocabularyPage() {
       statsState.reload();
       advance();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Could not skip the word");
+      setError(caught instanceof Error ? caught.message : "No se pudo saltar la palabra");
     } finally {
       setBusy(false);
     }
@@ -433,7 +434,7 @@ export function VocabularyPage() {
       // A failed request should be retryable, so do not remember it as done.
       requested.current.delete(card.id);
       setError(
-        caught instanceof Error ? caught.message : "Could not get the meaning of this word",
+        caught instanceof Error ? caught.message : "No se pudo obtener el significado",
       );
     } finally {
       setPending((ids) => ids.filter((id) => id !== card.id));
@@ -485,46 +486,46 @@ export function VocabularyPage() {
     [cards.length, index, finished],
   );
 
-  if (statsState.loading && !statsState.data) return <Loading label="Loading vocabulary…" />;
+  if (statsState.loading && !statsState.data) return <Loading label="Cargando vocabulario…" />;
 
   const stats: VocabularyStats | null | undefined = statsState.data;
 
   return (
     <div className="stack">
       <PageHeader
-        title="Vocabulary"
-        subtitle="Words from the imported list, reviewed with the same spaced-repetition schedule as the topics."
+        title="Vocabulario"
+        subtitle="Palabras de la lista importada, repasadas con el mismo calendario de repetición espaciada que los temas."
         actions={
           <button
             type="button"
             className="button button--secondary"
             onClick={() => setSessionKey((value) => value + 1)}
           >
-            New session
+            Nueva sesión
           </button>
         }
       />
 
       {error && <ErrorPanel message={error} />}
 
-      <section className="panel vocab-levels" aria-label="Levels to review">
+      <section className="panel vocab-levels" aria-label="Niveles para repasar">
         <div className="vocab-levels__head">
           <div>
-            <span className="vocab-stats__label">Levels to review</span>
+            <span className="vocab-stats__label">Niveles para repasar</span>
             <p className="muted vocab-levels__hint">
               {levels.length === 1
-                ? `Only ${levels[0]}. Add another level to mix them in the same session.`
-                : `${levels.length} levels mixed in this session.`}
+                ? `Solo ${levels[0]}. Añade otro nivel para mezclarlos en la misma sesión.`
+                : `${levels.length} niveles mezclados en esta sesión.`}
             </p>
           </div>
           <div className="vocab-levels__total">
             <span className="vocab-levels__total-value">
               {countsState.loading && !countsState.data
                 ? "…"
-                : selectedTotal.toLocaleString("en-GB")}
+                : selectedTotal.toLocaleString("es-ES")}
             </span>
             <span className="vocab-levels__total-label">
-              {selectedTotal === 1 ? "word in total" : "words in total"}
+              {selectedTotal === 1 ? "palabra en total" : "palabras en total"}
             </span>
           </div>
         </div>
@@ -542,12 +543,12 @@ export function VocabularyPage() {
                 title={
                   count === undefined
                     ? undefined
-                    : `${count.toLocaleString("en-GB")} words at ${option}`
+                    : `${count.toLocaleString("es-ES")} palabras en ${option}`
                 }
               >
                 {option}
                 {count !== undefined && (
-                  <span className="chip__count">{count.toLocaleString("en-GB")}</span>
+                  <span className="chip__count">{count.toLocaleString("es-ES")}</span>
                 )}
               </button>
             );
@@ -558,37 +559,37 @@ export function VocabularyPage() {
       {stats && (
         <section className="vocab-stats">
           <div>
-            <span className="vocab-stats__label">Due now</span>
+            <span className="vocab-stats__label">Para hoy</span>
             <strong>{stats.due_now}</strong>
           </div>
           <div>
-            <span className="vocab-stats__label">Learning</span>
+            <span className="vocab-stats__label">Aprendiendo</span>
             <strong>{stats.learning}</strong>
           </div>
           <div>
-            <span className="vocab-stats__label">Known</span>
+            <span className="vocab-stats__label">Sabidas</span>
             <strong>{stats.known}</strong>
           </div>
           <div>
-            <span className="vocab-stats__label">Coverage</span>
+            <span className="vocab-stats__label">Cobertura</span>
             <strong>{stats.coverage}%</strong>
           </div>
           <div>
-            <span className="vocab-stats__label">Accuracy</span>
+            <span className="vocab-stats__label">Acierto</span>
             <strong>{stats.accuracy === null ? "—" : `${stats.accuracy}%`}</strong>
           </div>
         </section>
       )}
 
-      <div className="vocab-modes" role="group" aria-label="Review mode">
+      <div className="vocab-modes" role="group" aria-label="Modo de repaso">
         <button
           type="button"
           className={mode === "know" ? "vocab-mode vocab-mode--on" : "vocab-mode"}
           aria-pressed={mode === "know"}
           onClick={() => setMode("know")}
         >
-          <strong>Know?</strong>
-          <span>Do you know what the word means?</span>
+          <strong>¿La sabes?</strong>
+          <span>¿Sabes qué significa la palabra?</span>
         </button>
         <button
           type="button"
@@ -596,24 +597,24 @@ export function VocabularyPage() {
           aria-pressed={mode === "cloze"}
           onClick={() => setMode("cloze")}
         >
-          <strong>Fill the gap</strong>
-          <span>Pick the word that belongs in the sentence.</span>
+          <strong>Completar el hueco</strong>
+          <span>Elige la palabra que encaja en la frase.</span>
         </button>
       </div>
 
       {stats && (
         <p className="muted">
-          Accuracy counts the words you judged: &quot;I already know it&quot; and &quot;Knew
-          it&quot; count as known, &quot;Forgot&quot; counts as not known, and &quot;Not
-          sure&quot; is left out of the figure because it is not a verdict.
-          {stats.accuracy === null && " It stays empty until you judge one."}
+          El acierto cuenta las palabras que has juzgado: «ya la sabía» y «la sabía» cuentan como
+          acertadas, «la he olvidado» cuenta como fallada, y «no estoy seguro» queda fuera porque no
+          es un veredicto.
+          {stats.accuracy === null && " Se queda vacío hasta que juzgues alguna."}
         </p>
       )}
 
       {stats && stats.total_words === 0 && (
         <section className="panel">
-          <EmptyState title="No words imported yet" />
-          <p className="muted">Import a word list you are allowed to use:</p>
+          <EmptyState title="Todavía no hay palabras importadas" />
+          <p className="muted">Importa una lista de palabras que tengas derecho a usar:</p>
           <pre className="code-block">
             {".venv/bin/python scripts/import_wordlist.py --file data/vocabulary/your-list.csv \\\n" +
               "  --source \"where it came from\""}
@@ -625,22 +626,24 @@ export function VocabularyPage() {
         </section>
       )}
 
-      {loading && <Loading label="Picking words…" />}
+      {loading && <Loading label="Eligiendo palabras…" />}
 
       {!loading && finished && (
         <section className="panel">
-          <EmptyState title={cards.length ? "Session complete" : "Nothing due right now"} />
+          <EmptyState
+            title={cards.length ? "Sesión completada" : "Ahora mismo no toca nada"}
+          />
           <p className="muted">
             {cards.length
-              ? "Reviewed words will come back when their interval elapses."
-              : "No words are due at these levels. Add a level or import more words."}
+              ? "Las palabras repasadas volverán cuando venza su intervalo."
+              : "No hay palabras pendientes en estos niveles. Añade un nivel o importa más palabras."}
           </p>
           <button
             type="button"
             className="button"
             onClick={() => setSessionKey((value) => value + 1)}
           >
-            Check again
+            Comprobar otra vez
           </button>
         </section>
       )}
@@ -652,7 +655,7 @@ export function VocabularyPage() {
           </div>
           <div className="vocab-card__meta">
             <Badge tone="info">{current.level}</Badge>
-            {current.part_of_speech && <span className="muted">{current.part_of_speech}</span>}
+            {current.part_of_speech && <span className="muted">{posLabel(current.part_of_speech)}</span>}
             {current.topic && <span className="muted">{current.topic}</span>}
             <span className="muted">
               {index + 1} / {cards.length}
@@ -661,26 +664,26 @@ export function VocabularyPage() {
 
           {clozeError && <ErrorPanel message={clozeError} />}
 
-          {clozeLoading && <Loading label="Writing a sentence for this word…" />}
+          {clozeLoading && <Loading label="Escribiendo una frase para esta palabra…" />}
 
           {clozeError && !clozeLoading && (
             <div className="vocab-card__actions">
               <button type="button" className="button" onClick={() => void retryCloze()}>
-                Try again
+                Reintentar
               </button>
               <button
                 type="button"
                 className="button button--secondary"
                 onClick={() => setMode("know")}
               >
-                Use Know? for this session
+                Usar «¿La sabes?» en esta sesión
               </button>
             </div>
           )}
 
           {cloze && cloze.entry_id === current.id && !clozeLoading && (
             <>
-              <p className="muted">Which word belongs in the gap?</p>
+              <p className="muted">¿Qué palabra encaja en el hueco?</p>
               <p className="vocab-cloze__sentence">
                 {clozeGraded
                   ? renderFilled(clozeGraded.sentence, clozeGraded.answer)
@@ -726,14 +729,15 @@ export function VocabularyPage() {
                         : "vocab-cloze__verdict vocab-cloze__verdict--wrong"
                     }
                   >
-                    {clozeGraded.correct ? "Correct" : "Not quite"}
+                    {clozeGraded.correct ? "Correcto" : "Casi"}
                   </p>
                   <h2 className="vocab-card__word">{clozeGraded.word}</h2>
                   {clozeGraded.definition ? (
                     <p>{clozeGraded.definition}</p>
                   ) : (
                     <p className="muted">
-                      No meaning is stored for this word yet. Use Know? if you want one written.
+                      Todavía no hay significado guardado para esta palabra. Usa «¿La sabes?» si
+                      quieres que se escriba uno.
                     </p>
                   )}
                   {clozeGraded.example && (
@@ -742,16 +746,16 @@ export function VocabularyPage() {
                     </blockquote>
                   )}
                   <button type="button" className="button" onClick={advance}>
-                    Next word
+                    Siguiente palabra
                   </button>
                 </div>
               )}
 
               {cloze.source.startsWith("ai:") && !clozeGraded && (
                 <p className="muted">
-                  Sentence written by {cloze.source.slice(3)}.{" "}
+                  Frase escrita por {cloze.source.slice(3)}.{" "}
                   <button type="button" className="link-button" onClick={() => void retryCloze()}>
-                    Wrong or ambiguous? Write another
+                    ¿Incorrecta o ambigua? Escribe otra
                   </button>
                 </p>
               )}
@@ -768,7 +772,7 @@ export function VocabularyPage() {
           <div className="vocab-card__meta">
             <Badge tone={STATUS_TONE[current.status]}>{STATUS_LABEL[current.status]}</Badge>
             <Badge tone="info">{current.level}</Badge>
-            {current.part_of_speech && <span className="muted">{current.part_of_speech}</span>}
+            {current.part_of_speech && <span className="muted">{posLabel(current.part_of_speech)}</span>}
             {current.topic && <span className="muted">{current.topic}</span>}
             <span className="muted">
               {index + 1} / {cards.length}
@@ -782,16 +786,14 @@ export function VocabularyPage() {
                 <>
                   <p>{current.definition}</p>
                   {current.definition_source?.startsWith("ai:") && (
-                    <p className="muted">
-                      Written by {current.definition_source.slice(3)}.
-                    </p>
+                    <p className="muted">Escrito por {current.definition_source.slice(3)}.</p>
                   )}
                 </>
               ) : (
                 <p className="muted" aria-live="polite">
                   {pending.includes(current.id)
-                    ? "Writing the meaning…"
-                    : "The meaning could not be written. Use your own knowledge for this one."}
+                    ? "Escribiendo el significado…"
+                    : "No se pudo escribir el significado. Juzga con tu propio conocimiento en esta."}
                 </p>
               )}
               {current.example && (
@@ -804,7 +806,7 @@ export function VocabularyPage() {
                   onClick={() => void grade("forgot")}
                   disabled={busy}
                 >
-                  Forgot
+                  La he olvidado
                 </button>
                 <button
                   type="button"
@@ -812,7 +814,7 @@ export function VocabularyPage() {
                   onClick={() => void grade("unsure")}
                   disabled={busy}
                 >
-                  Not sure
+                  No estoy seguro
                 </button>
                 <button
                   type="button"
@@ -820,17 +822,17 @@ export function VocabularyPage() {
                   onClick={() => void grade("known")}
                   disabled={busy}
                 >
-                  Knew it
+                  La sabía
                 </button>
               </div>
               <p className="muted">
-                &quot;Forgot&quot; resets the interval and counts a lapse. &quot;Not sure&quot;
-                brings the word back tomorrow without penalising you.
+                «La he olvidado» reinicia el intervalo y cuenta un fallo. «No estoy seguro» devuelve
+                la palabra mañana sin penalizarte.
               </p>
             </>
           ) : (
             <>
-              <p className="muted">Do you know what this means?</p>
+              <p className="muted">¿Sabes qué significa?</p>
               <h2 className="vocab-card__word">{current.word}</h2>
               <div className="vocab-card__actions">
                 <button
@@ -838,7 +840,7 @@ export function VocabularyPage() {
                   className="button button--verdict-no"
                   onClick={() => void reveal()}
                 >
-                  I don&apos;t know it
+                  No la sé
                 </button>
                 <button
                   type="button"
@@ -846,11 +848,11 @@ export function VocabularyPage() {
                   onClick={() => void dismiss()}
                   disabled={busy}
                 >
-                  I already know it
+                  Ya la sabía
                 </button>
               </div>
               <p className="muted">
-                Saying you don&apos;t know it shows the meaning and saves it for next time.
+                Decir que no la sabes muestra el significado y lo guarda para la próxima vez.
               </p>
             </>
           )}

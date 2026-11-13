@@ -37,11 +37,11 @@ export default function App() {
     preloadSounds();
   }, []);
 
-  if (loading) return <Loading label="Starting Cambridge English Trainer…" />;
+  if (loading) return <Loading label="Iniciando Cambridge English Trainer…" />;
   if (!profile) return <ProfilePickerPage />;
 
   return (
-    <Suspense fallback={<Loading label="Loading…" />}>
+    <Suspense fallback={<Loading label="Cargando…" />}>
       {/* Remounting on profile change guarantees every screen refetches its data. */}
       <Routes key={profile.id}>
         <Route element={<Layout />}>

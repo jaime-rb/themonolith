@@ -27,11 +27,16 @@ export function DashboardPage() {
   const { data, loading, error, reload } = useAsync(() => api.dashboard(level), [level]);
 
   const examName = levels.find((entry) => entry.code === level)?.exam_name ?? level;
+  // The stored goal is a snake_case id (`C1_ADVANCED`); it is a proper name, so
+  // it keeps its capitals instead of being lowercased into running text.
   const goal = profile?.target_exam
-    ? profile.target_exam.replace(/_/g, " ").toLowerCase()
+    ? profile.target_exam
+        .split("_")
+        .map((word) => (word.length <= 2 ? word.toUpperCase() : word.charAt(0) + word.slice(1).toLowerCase()))
+        .join(" ")
     : null;
 
-  if (loading && !data) return <Loading label="Loading your dashboard…" />;
+  if (loading && !data) return <Loading label="Cargando tu panel…" />;
   if (error && !data) return <ErrorPanel message={error} onRetry={reload} />;
   if (!data) return null;
 
@@ -40,37 +45,37 @@ export function DashboardPage() {
   return (
     <div className="stack">
       <PageHeader
-        title="Your training dashboard"
-        subtitle={`Practice level ${level} (${examName})${
-          goal ? ` · preparing towards ${goal}` : " · no exam goal selected"
+        title="Tu panel de entrenamiento"
+        subtitle={`Nivel de práctica ${level} (${examName})${
+          goal ? ` · preparando ${goal}` : " · sin examen objetivo"
         }`}
         actions={
           <Link to="/session" className="button">
-            Start adaptive session
+            Empezar sesión adaptativa
           </Link>
         }
       />
 
-      <section className="stat-grid" aria-label="Performance summary">
-        <StatCard label="Questions answered" value={data.totals.attempts} helper={`${data.totals.exercises_practised} exercises`} />
-        <StatCard label="Overall accuracy" value={percent(data.totals.accuracy)} helper={`${data.totals.correct} correct`} />
-        <StatCard label="Study sessions" value={data.totals.study_sessions} helper="All levels" />
-        <StatCard label="Reviews due" value={data.due_review_count} helper={`At level ${level}`} />
+      <section className="stat-grid" aria-label="Resumen de rendimiento">
+        <StatCard label="Preguntas respondidas" value={data.totals.attempts} helper={`${data.totals.exercises_practised} ejercicios`} />
+        <StatCard label="Acierto global" value={percent(data.totals.accuracy)} helper={`${data.totals.correct} correctas`} />
+        <StatCard label="Sesiones de estudio" value={data.totals.study_sessions} helper="Todos los niveles" />
+        <StatCard label="Repasos pendientes" value={data.due_review_count} helper={`En nivel ${level}`} />
       </section>
 
       {!hasActivity && (
         <section className="panel panel--accent">
-          <h2>Let's establish a baseline</h2>
+          <h2>Establezcamos una base</h2>
           <p>
-            Choose a topic and complete one exercise. Every answer updates your mastery estimate,
-            your error bank and the next review date.
+            Elige un tema y completa un ejercicio. Cada respuesta actualiza tu estimación de
+            dominio, tu banco de errores y la próxima fecha de repaso.
           </p>
           <div className="button-row">
             <Link to="/session" className="button">
-              Start an adaptive session
+              Empezar una sesión adaptativa
             </Link>
             <Link to="/practice" className="button button--secondary">
-              Choose a single topic
+              Elegir un solo tema
             </Link>
           </div>
         </section>
@@ -80,13 +85,13 @@ export function DashboardPage() {
         <section className="panel">
           <div className="panel__header">
             <div>
-              <h2>Recommended next</h2>
-              <p>Selected from your mastery, errors and review schedule.</p>
+              <h2>Siguiente recomendado</h2>
+              <p>Elegido a partir de tu dominio, tus errores y tu calendario de repaso.</p>
             </div>
           </div>
           {data.recommendations.length === 0 ? (
-            <EmptyState title="No recommendation yet">
-              Complete an exercise to unlock adaptive suggestions.
+            <EmptyState title="Todavía no hay recomendaciones">
+              Completa un ejercicio para desbloquear las sugerencias adaptativas.
             </EmptyState>
           ) : (
             <ul className="recommendation-list">
@@ -98,12 +103,13 @@ export function DashboardPage() {
                       <Badge tone={reasonTone(item.reason)}>{reasonLabel(item.reason)}</Badge>
                     </div>
                     <span className="muted">
-                      {categoryLabel(item.category)} · {item.attempts} attempt{item.attempts === 1 ? "" : "s"}
+                      {categoryLabel(item.category)} · {item.attempts}{" "}
+                      {item.attempts === 1 ? "intento" : "intentos"}
                     </span>
                     <MasteryBar value={item.mastery} />
                   </div>
                   <Link to={`/practice/${item.topic_id}`} className="button button--small">
-                    Practise
+                    Practicar
                   </Link>
                 </li>
               ))}
@@ -118,12 +124,12 @@ export function DashboardPage() {
               <p>Lowest estimated mastery at {level}.</p>
             </div>
             <Link to="/progress" className="text-link">
-              Full progress
+              Progreso completo
             </Link>
           </div>
           {data.weakest_topics.length === 0 ? (
-            <EmptyState title="No topic data yet">
-              Your weakest topics will appear after your first answers.
+            <EmptyState title="Todavía no hay datos de temas">
+              Tus temas más flojos aparecerán tras tus primeras respuestas.
             </EmptyState>
           ) : (
             <ul className="rank-list">
@@ -131,11 +137,13 @@ export function DashboardPage() {
                 <li key={topic.topic_id}>
                   <div className="rank-list__head">
                     <Link to={`/topics/${topic.topic_id}`}>{topic.name}</Link>
-                    <Badge tone={masteryTone(topic.mastery)}>{percent(topic.mastery)} mastery</Badge>
+                    <Badge tone={masteryTone(topic.mastery)}>
+                      {percent(topic.mastery)} de dominio
+                    </Badge>
                   </div>
                   <MasteryBar value={topic.mastery} showValue={false} />
                   <span className="muted">
-                    {topic.attempts} attempts · {percent(topic.accuracy)} accuracy
+                    {topic.attempts} intentos · {percent(topic.accuracy)} de acierto
                   </span>
                 </li>
               ))}
@@ -148,8 +156,8 @@ export function DashboardPage() {
         <section className="panel">
           <div className="panel__header">
             <div>
-              <h2>Due for review</h2>
-              <p>Spaced repetition brings these topics back at the right time.</p>
+              <h2>Pendientes de repaso</h2>
+              <p>La repetición espaciada devuelve estos temas en el momento adecuado.</p>
             </div>
           </div>
           <div className="chip-row">
@@ -167,12 +175,12 @@ export function DashboardPage() {
         <section className="panel">
           <div className="panel__header">
             <div>
-              <h2>Accuracy by skill</h2>
-              <p>All levels combined.</p>
+              <h2>Acierto por destreza</h2>
+              <p>Todos los niveles combinados.</p>
             </div>
           </div>
           {data.by_skill.length === 0 ? (
-            <EmptyState title="No skill data yet" />
+            <EmptyState title="Todavía no hay datos por destreza" />
           ) : (
             <ul className="bar-list">
               {data.by_skill.map((skill) => (
@@ -180,7 +188,7 @@ export function DashboardPage() {
                   <div className="bar-list__head">
                     <span>{categoryLabel(skill.skill)}</span>
                     <span className="muted">
-                      {percent(skill.accuracy)} · {skill.attempts} answers
+                      {percent(skill.accuracy)} · {skill.attempts} respuestas
                     </span>
                   </div>
                   <div className="meter">
@@ -195,16 +203,16 @@ export function DashboardPage() {
         <section className="panel">
           <div className="panel__header">
             <div>
-              <h2>Recent activity</h2>
-              <p>Your latest corrections.</p>
+              <h2>Actividad reciente</h2>
+              <p>Tus últimas correcciones.</p>
             </div>
             <Link to="/history" className="text-link">
-              History
+              Historial
             </Link>
           </div>
           {data.recent_attempts.length === 0 ? (
-            <EmptyState title="Nothing here yet">
-              Answer a few questions to see your activity.
+            <EmptyState title="Aquí aún no hay nada">
+              Responde algunas preguntas para ver tu actividad.
             </EmptyState>
           ) : (
             <ul className="activity-list">
@@ -214,7 +222,7 @@ export function DashboardPage() {
                     className={`activity-list__status activity-list__status--${
                       attempt.is_correct ? "correct" : "incorrect"
                     }`}
-                    aria-label={attempt.is_correct ? "Correct" : "Incorrect"}
+                    aria-label={attempt.is_correct ? "Correcta" : "Incorrecta"}
                   >
                     {attempt.is_correct ? "✓" : "×"}
                   </span>

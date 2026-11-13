@@ -8,12 +8,12 @@ export function LevelSelect({ compact = false }: { compact?: boolean }) {
       className={`level-select ${compact ? "level-select--compact" : ""}`}
       title={
         levelSaveError
-          ? `Level applied in this browser but not saved to the profile: ${levelSaveError}`
-          : "Applies to this profile and is remembered next time"
+          ? `Nivel aplicado en este navegador pero no guardado en el perfil: ${levelSaveError}`
+          : "Se aplica a este perfil y se recuerda la próxima vez"
       }
     >
       <span className="level-select__label">
-        Level of practice
+        Nivel de práctica
         {levelSaveError && (
           <span className="level-select__warning" aria-hidden="true">
             {" "}
@@ -25,7 +25,7 @@ export function LevelSelect({ compact = false }: { compact?: boolean }) {
         value={level}
         onChange={(event) => setLevel(event.target.value)}
         disabled={levelsLoading || levels.length === 0}
-        aria-label="Level of practice"
+        aria-label="Nivel de práctica"
       >
         {levels.length === 0 && <option value={level}>{level}</option>}
         {levels.map((entry) => (

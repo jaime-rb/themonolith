@@ -15,13 +15,14 @@ export function ComingSoonPage({
       <PageHeader title={title} subtitle={description} />
       <section className="panel panel--accent">
         <Badge tone="warning">{phase}</Badge>
-        <h2>Planned for a later phase</h2>
+        <h2>Previsto para una fase posterior</h2>
         <p>
-          Sprint 1 focuses on the complete loop: generation → exercise → correction → history →
-          learning. This module will be built once that loop is proven and the data model is stable.
+          La fase 1 se centra en el ciclo completo: generación → ejercicio → corrección → historial
+          → aprendizaje. Este módulo se construirá cuando ese ciclo esté probado y el modelo de
+          datos sea estable.
         </p>
         <Link to="/practice" className="button">
-          Continue with Reading & Use of English
+          Continuar con Reading y Use of English
         </Link>
       </section>
     </div>
@@ -31,10 +32,10 @@ export function ComingSoonPage({
 export function NotFoundPage() {
   return (
     <div className="stack">
-      <PageHeader title="Page not found" subtitle="The address does not match any module." />
+      <PageHeader title="Página no encontrada" subtitle="La dirección no corresponde a ningún módulo." />
       <section className="panel">
         <Link to="/" className="button">
-          Back to dashboard
+          Volver al panel
         </Link>
       </section>
     </div>

@@ -22,10 +22,10 @@ export function TopicCard({
       <p>{topic.description}</p>
       <TagList tags={topic.tags.slice(0, 4)} />
       <div className="topic-card__footer">
-        <span className="muted">{topic.exercise_types.length} exercise formats</span>
+        <span className="muted">{topic.exercise_types.length} formatos de ejercicio</span>
         {showAvailability && (
           <Badge tone={available ? "success" : "neutral"}>
-            {available ? "Exercise ready" : "No bank exercise"}
+            {available ? "Ejercicio disponible" : "Sin ejercicio en el banco"}
           </Badge>
         )}
       </div>

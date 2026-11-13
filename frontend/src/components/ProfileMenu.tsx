@@ -49,7 +49,7 @@ export function ProfileMenu() {
         <div className="profile-menu__panel" role="menu">
           {others.length > 0 && (
             <>
-              <span className="profile-menu__label">Switch profile</span>
+              <span className="profile-menu__label">Cambiar de perfil</span>
               {others.map((entry) => (
                 <button
                   key={entry.id}
@@ -70,7 +70,7 @@ export function ProfileMenu() {
             </>
           )}
           <Link to="/profiles" className="profile-menu__item" role="menuitem" onClick={() => setOpen(false)}>
-            Manage profiles
+            Gestionar perfiles
           </Link>
           <button
             type="button"
@@ -81,7 +81,7 @@ export function ProfileMenu() {
               void clearSelection();
             }}
           >
-            Sign out
+            Cerrar sesión
           </button>
         </div>
       )}
