@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from app.constants import (
     LANGUAGE_LEVELS,
@@ -25,7 +25,7 @@ from app.constants import (
 from app.db import SessionLocal
 from app.engines.exercise.llm import prompts
 from app.engines.exercise.validator import validate_exercise
-from app.models import Topic
+from app.models import Attempt, Topic
 
 
 # ---------------------------------------------------------------------------
@@ -249,6 +249,57 @@ def test_changing_language_moves_the_level_with_it(client: TestClient):
     assert back.json()["preferred_level"] == "B1"
 
 
+def test_each_language_remembers_its_own_level(client: TestClient):
+    """Choosing a band in one language must not overwrite the other language.
+
+    One ``preferred_level`` could only hold one band, so moving English to C1 and
+    then Norwegian to B1 used to leave both languages on B1.
+    """
+
+    created = client.post(
+        "/api/profiles",
+        json={"display_name": "Two languages", "preferred_language": "en", "preferred_level": "C1"},
+    ).json()
+    assert created["preferred_level"] == "C1"
+    assert created["level_by_language"] == {"en": "C1"}
+
+    to_norwegian = client.patch(
+        f"/api/profiles/{created['id']}", json={"preferred_language": "no"}
+    ).json()
+    # English had C1; Norwegian has no C1 in... it does, so it inherits C1.
+    assert to_norwegian["preferred_language"] == "no"
+    assert to_norwegian["preferred_level"] == "NO:C1"
+
+    # Now pick a different band in Norwegian.
+    lowered = client.patch(
+        f"/api/profiles/{created['id']}", json={"preferred_level": "NO:A1"}
+    ).json()
+    assert lowered["level_by_language"] == {"en": "C1", "no": "NO:A1"}
+
+    # Switching back must restore English C1, not carry Norwegian A1 across.
+    back = client.patch(
+        f"/api/profiles/{created['id']}", json={"preferred_language": "en"}
+    ).json()
+    assert back["preferred_level"] == "C1"
+    assert back["level_by_language"] == {"en": "C1", "no": "NO:A1"}
+
+
+def test_switching_to_english_avoids_a_band_english_does_not_offer(client: TestClient):
+    """English starts at A2; a Norwegian A1 learner must not land on A1."""
+
+    created = client.post(
+        "/api/profiles",
+        json={"display_name": "A1 learner", "preferred_language": "no", "preferred_level": "NO:A1"},
+    ).json()
+
+    switched = client.patch(
+        f"/api/profiles/{created['id']}", json={"preferred_language": "en"}
+    ).json()
+
+    assert switched["preferred_level"] in {"A2", "B1", "B2", "C1", "C2"}
+    assert switched["preferred_level"] == "A2", "the lowest band English offers"
+
+
 def test_a_profile_cannot_claim_an_unknown_language(client: TestClient):
     created = client.post("/api/profiles", json={"display_name": "Bad lang"}).json()
 
@@ -262,6 +313,45 @@ def test_a_profile_cannot_claim_an_unknown_language(client: TestClient):
 # ---------------------------------------------------------------------------
 # Data integrity
 # ---------------------------------------------------------------------------
+
+
+def test_the_dashboard_reports_one_language_only(client: TestClient):
+    """KPIs and recent activity are per language, not per profile.
+
+    Before this filter a Norwegian profile saw English attempts in its activity
+    list, and its accuracy averaged two different exams.
+    """
+
+    profile_id = _profile_id(client)
+
+    english = client.get("/api/progress/summary", params={"level": "B1"}).json()
+    norwegian = client.get("/api/progress/summary", params={"level": "NO:B1"}).json()
+
+    assert english["level"] == "B1"
+    assert norwegian["level"] == "NO:B1"
+
+    # Activity rows carry their level; each language's list must only hold its
+    # own. A level key is bare for English and prefixed for anything else.
+    for row in english["recent_activities"]:
+        assert ":" not in row["level"], f"English dashboard listed {row['level']}"
+    for row in norwegian["recent_activities"]:
+        assert ":" in row["level"], f"Norwegian dashboard listed {row['level']}"
+
+    # The totals cannot exceed what that language alone accounts for.
+    assert english["totals"]["attempts"] + norwegian["totals"]["attempts"] <= _all_attempts(
+        profile_id
+    )
+
+
+def _all_attempts(profile_id: int) -> int:
+    with SessionLocal() as db:
+        return int(
+            db.scalar(select(func.count(Attempt.id)).where(Attempt.user_id == profile_id)) or 0
+        )
+
+
+def _profile_id(client: TestClient) -> int:
+    return client.get("/api/profiles/me").json()["profile"]["id"]
 
 
 def test_norwegian_topics_only_declare_their_own_levels():

@@ -46,7 +46,7 @@ interface LevelContextValue {
   /** Levels of the active language only. */
   languageLevels: Level[];
   /** Switch language, keeping the closest available band. */
-  setLanguage: (language: string) => void;
+  setLanguage: (language: string) => void | Promise<void>;
 }
 
 const LevelContext = createContext<LevelContextValue | null>(null);
@@ -192,20 +192,42 @@ export function LevelProvider({ children }: { children: ReactNode }) {
     [levels, language],
   );
 
+  /**
+   * Switch language, restoring the band last used in that language.
+   *
+   * The server owns the memory (`level_by_language`), because the choice must
+   * survive a reload and a different device. Picking a candidate here would
+   * overwrite the level the learner had chosen in the other language, which is
+   * exactly the bug this replaces.
+   */
   const setLanguage = useCallback(
-    (next: string) => {
+    async (next: string) => {
       if (next === language) return;
       const candidates = levels.filter((entry) => (entry.language || "en") === next);
       if (candidates.length === 0) return;
-      // Keep the band the learner was on when the other language offers it.
-      const current = levelCefr(level);
-      const match =
-        candidates.find((entry) => entry.name === current || entry.code === current) ??
-        candidates[0];
       window.localStorage.setItem(LANGUAGE_STORAGE_KEY, next);
-      setLevel(match.code);
+
+      const active = profileRef.current;
+      if (!active) {
+        setLevel(candidates[0].code);
+        return;
+      }
+      try {
+        const updated = await api.updateProfile(active.id, { preferred_language: next });
+        const resolved =
+          updated.preferred_level &&
+          candidates.some((entry) => entry.code === updated.preferred_level)
+            ? updated.preferred_level
+            : candidates[0].code;
+        setLevelState(resolved);
+        window.localStorage.setItem(STORAGE_KEY, resolved);
+      } catch (caught) {
+        setLevelSaveError(
+          caught instanceof Error ? caught.message : "Could not switch language",
+        );
+      }
     },
-    [language, level, levels, setLevel],
+    [language, levels],
   );
 
   const value = useMemo(

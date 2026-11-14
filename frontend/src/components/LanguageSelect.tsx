@@ -1,4 +1,5 @@
 import { useLevel } from "../context/LevelContext";
+import { FlagIcon } from "./FlagIcon";
 
 const LABELS: Record<string, string> = {
   en: "English",
@@ -26,9 +27,12 @@ export function LanguageSelect() {
           type="button"
           className={code === language ? "chip chip--on" : "chip"}
           aria-pressed={code === language}
+          aria-label={`Estudiar en ${LABELS[code] ?? code.toUpperCase()}`}
+          title={`Estudiar en ${LABELS[code] ?? code.toUpperCase()}`}
           onClick={() => setLanguage(code)}
         >
-          {LABELS[code] ?? code.toUpperCase()}
+          <FlagIcon language={code} />
+          <span>{LABELS[code] ?? code.toUpperCase()}</span>
         </button>
       ))}
     </div>

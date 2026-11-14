@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.constants import level_language
 from app.engines.learning.progress import as_utc
 from app.engines.learning.recommender import recommend_topics
 from app.models import (
@@ -33,13 +34,21 @@ def build_dashboard(
     available_topic_ids: set[str] | None = None,
 ) -> dict[str, object]:
     now = now or datetime.now(timezone.utc)
+    language = level_language(level)
 
-    rows = db.execute(
-        select(Attempt, Exercise)
-        .join(Exercise, Attempt.exercise_id == Exercise.id)
-        .where(Attempt.user_id == user_id)
-        .order_by(Attempt.created_at.desc())
-    ).all()
+    # Everything on this screen is about one language: its KPIs, its activity
+    # list, its skills. Without this filter a Norwegian profile showed English
+    # attempts in "recent activity", and its accuracy averaged two exams.
+    rows = [
+        row
+        for row in db.execute(
+            select(Attempt, Exercise)
+            .join(Exercise, Attempt.exercise_id == Exercise.id)
+            .where(Attempt.user_id == user_id)
+            .order_by(Attempt.created_at.desc())
+        ).all()
+        if level_language(row[1].level_code) == language
+    ]
 
     totals = {"attempts": len(rows), "correct": 0}
     by_level: dict[str, dict[str, int]] = defaultdict(lambda: {"attempts": 0, "correct": 0})
@@ -51,9 +60,18 @@ def build_dashboard(
         by_skill[exercise.skill]["attempts"] += 1
         by_skill[exercise.skill]["correct"] += int(attempt.is_correct)
 
-    sessions = db.scalar(
-        select(func.count(StudySession.id)).where(StudySession.user_id == user_id)
-    ) or 0
+    session_stmt = select(func.count(StudySession.id)).where(
+        StudySession.user_id == user_id
+    )
+    # A level key carries its language only when it is not English, so the two
+    # branches are written out instead of relying on a LIKE over NULLs.
+    if language == "en":
+        session_stmt = session_stmt.where(StudySession.level_code.not_like("%:%"))
+    else:
+        session_stmt = session_stmt.where(
+            StudySession.level_code.like(f"{language.upper()}:%")
+        )
+    sessions = db.scalar(session_stmt) or 0
     exercise_count = len({exercise.id for _, exercise in rows})
 
     level_topics = {

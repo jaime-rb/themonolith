@@ -19,6 +19,7 @@ from app.constants import (
     level_cefr,
     level_key,
     level_language,
+    levels_for,
     normalise_level,
 )
 from app.models import Attempt, ErrorRecord, ReviewSchedule, StudySession, TopicProgress, User
@@ -87,6 +88,30 @@ def _first_profile_id(db: Session) -> int | None:
     return db.scalar(select(func.min(User.id)))
 
 
+def _remember_level(user: User, level: str) -> None:
+    """Record the band this profile chose in that level's language.
+
+    One ``preferred_level`` cannot hold both languages: choosing B1 in Norwegian
+    would overwrite the C1 already chosen in English. The map keeps one band per
+    language so switching back restores what the learner had picked. A new dict
+    is assigned because SQLAlchemy does not track mutation inside JSON.
+    """
+
+    remembered = dict(user.level_by_language or {})
+    remembered[level_language(level)] = level
+    user.level_by_language = remembered
+
+
+def remembered_level(user: User, language: str) -> str | None:
+    """The band this profile last used in ``language``, or None."""
+
+    value = (user.level_by_language or {}).get(language)
+    candidate = normalise_level(str(value)) if value else ""
+    if candidate in LEVEL_CODES and level_language(candidate) == language:
+        return candidate
+    return None
+
+
 def list_profiles(db: Session, *, include_archived: bool = False) -> list[User]:
     stmt = select(User).order_by(User.created_at)
     if not include_archived:
@@ -128,6 +153,7 @@ def create_profile(
         avatar_color=color,
         preferred_level=level,
         preferred_language=level_language(level),
+        level_by_language={level_language(level): level},
         last_active_at=_now(),
     )
     db.add(user)
@@ -158,16 +184,24 @@ def rename_profile(
             raise ProfileNameInvalid(f"Unknown level '{preferred_level}'.")
         user.preferred_level = level
         user.preferred_language = level_language(level)
+        _remember_level(user, level)
     elif preferred_language is not None:
         if preferred_language not in LEVEL_CODES and preferred_language not in LANGUAGES:
             raise ProfileNameInvalid(f"Unknown language '{preferred_language}'.")
         if preferred_language in LANGUAGES:
-            # Changing language moves the level with it: "B1" English and
-            # "NO:B1" Norwegian are different levels, not the same one.
+            # Changing language restores the band last used in that language.
+            # Only when there is none does it fall back to the same CEFR band,
+            # and only when that band exists there: English has no A1, so a
+            # Norwegian A1 learner moving to English lands on the lowest band
+            # rather than on a level the exam does not offer.
+            restored = remembered_level(user, preferred_language)
+            if restored is None:
+                cefr = level_cefr(user.preferred_level) or "A1"
+                candidate = level_key(preferred_language, cefr)
+                restored = candidate if candidate in LEVEL_CODES else levels_for(preferred_language)[0]
             user.preferred_language = preferred_language
-            user.preferred_level = level_key(
-                preferred_language, level_cefr(user.preferred_level) or "A1"
-            )
+            user.preferred_level = restored
+            _remember_level(user, restored)
     if target_exam is not None:
         user.target_exam = target_exam or None
     db.commit()

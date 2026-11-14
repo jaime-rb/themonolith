@@ -15,6 +15,8 @@ class ProfileOut(BaseModel):
     preferred_level: str | None
     # "en" or "no": the language this profile is studying.
     preferred_language: str = "en"
+    # Band chosen per language, e.g. {"en": "C1", "no": "NO:B1"}.
+    level_by_language: dict[str, str] = {}
     target_exam: str | None
     last_active_at: str | None
     archived_at: str | None

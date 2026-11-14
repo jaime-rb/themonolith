@@ -169,6 +169,7 @@ export const api = {
       display_name?: string;
       avatar_color?: string;
       preferred_level?: string;
+      preferred_language?: string;
       target_exam?: string | null;
       archived?: boolean;
     },

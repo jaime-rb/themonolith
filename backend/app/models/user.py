@@ -9,7 +9,9 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import DateTime, Integer, String
+from typing import Any
+
+from sqlalchemy import JSON, DateTime, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, TimestampMixin
@@ -29,6 +31,13 @@ class User(Base, TimestampMixin):
     # The language the profile is studying. Cambridge English by default, so
     # every existing profile keeps working untouched.
     preferred_language: Mapped[str] = mapped_column(String(8), nullable=False, default="en")
+    # The band this profile last chose *in each language*, e.g.
+    # ``{"en": "C1", "no": "NO:B1"}``. One ``preferred_level`` cannot hold both:
+    # choosing B1 in Norwegian must not overwrite the C1 the learner had picked
+    # in English, and switching back has to restore it.
+    level_by_language: Mapped[dict[str, Any]] = mapped_column(
+        JSON, nullable=False, default=dict
+    )
     target_exam: Mapped[str | None] = mapped_column(String(80), nullable=True)
 
     last_active_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
