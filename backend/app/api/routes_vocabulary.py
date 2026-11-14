@@ -266,3 +266,25 @@ def levels(
     """Words available per level, so the picker can total a selection itself."""
 
     return service.level_counts(db)
+
+
+# Declared last on purpose: "/{entry_id}" would otherwise capture "/levels",
+# "/words", "/stats" and "/topics", and FastAPI answers 422 instead of falling
+# through to the static route.
+@router.get("/{entry_id}")
+def entry(
+    entry_id: int,
+    profile: User = Depends(get_current_profile),
+    db: Session = Depends(get_db),
+) -> dict[str, object]:
+    """One word with its meaning and this profile's schedule.
+
+    Used by the adaptive session, which needs a card for a word it has already
+    chosen. It reads only: nothing is written and no model is called, so opening
+    a step cannot fail on a provider.
+    """
+
+    try:
+        return service.entry_detail(db, profile, entry_id=entry_id)
+    except service.VocabularyError as exc:
+        raise _fail(exc) from exc

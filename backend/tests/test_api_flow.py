@@ -81,7 +81,13 @@ def test_full_practice_cycle(client: TestClient):
 
     dashboard = client.get("/api/progress/summary", params={"level": "B1"}).json()
     assert dashboard["totals"]["attempts"] >= 10
-    assert dashboard["recent_attempts"]
+    assert dashboard["recent_activities"], "the dashboard lists what was practised"
+    # One row per exercise, with the share that was right: the list used to show
+    # one row per answer, so a six-item exercise filled it on its own.
+    first = dashboard["recent_activities"][0]
+    assert first["total"] >= 1
+    assert 0.0 <= first["accuracy"] <= 1.0
+    assert len(dashboard["recent_activities"]) < dashboard["totals"]["attempts"]
     assert dashboard["recommendations"]
 
 

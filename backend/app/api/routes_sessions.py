@@ -75,7 +75,9 @@ def start_adaptive_session(
             bank_index=index,
             # The offline bank has no key word transformations, so asking for
             # rephrasing there would produce steps that can never be generated.
+            # Vocabulary works everywhere: a card needs no model.
             include_rephrasing=not is_stub_provider(get_settings().llm_provider),
+            include_vocabulary=True,
         )
     except AdaptiveSessionError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc

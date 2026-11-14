@@ -159,17 +159,15 @@ export interface Dashboard {
   }>;
   due_reviews: Array<{ topic_id: string; name: string; due_at: string; interval_days: number }>;
   due_review_count: number;
-  recent_attempts: Array<{
-    id: string;
+  recent_activities: Array<{
     exercise_id: string;
     exercise_title: string;
     level: string;
     skill: string;
-    item_prompt: string;
-    answer: string;
-    is_correct: boolean;
-    score: number;
-    max_score: number;
+    exercise_type: string;
+    correct: number;
+    total: number;
+    accuracy: number;
     topics: string[];
     created_at: string | null;
   }>;
@@ -226,7 +224,9 @@ export interface StudySession {
 
 export interface PlanStep {
   position: number;
-  // Null for a rephrasing step, which hangs off a structure instead of a topic.
+  // Null for the extra kinds, which hang off a structure or a word instead of a
+  // topic. "topic" generates an exercise on topic_id; "rephrasing" a key word
+  // transformation for structure_id; "vocabulary" one word review on entry_id.
   topic_id: string | null;
   topic_name: string;
   category: string;
@@ -234,10 +234,9 @@ export interface PlanStep {
   reason: string;
   mastery: number;
   attempts: number;
-  // "topic" generates an exercise on topic_id; "rephrasing" generates a key
-  // word transformation for structure_id. Different endpoints.
-  kind: "topic" | "rephrasing";
+  kind: "topic" | "rephrasing" | "vocabulary";
   structure_id: number | null;
+  entry_id: number | null;
 }
 
 export interface ExamOption {

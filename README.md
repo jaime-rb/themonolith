@@ -15,7 +15,7 @@ provider interface.
 
 ## Status
 
-- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 398 tests passing.
+- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 401 tests passing.
 - **Frontend:** React + TypeScript + Vite. Production build passing.
 - **Levels:** A2, B1, B2, C1 and C2 with catalogue, exam structure and
   objectives.
@@ -27,7 +27,9 @@ provider interface.
 - **Statistics:** general and per exercise type, evolution and comparison with
   the previous period.
 - **Adaptive sessions:** multi-step plans built from reviews, weaknesses and new
-  content, with independent practice level and exam goal.
+  content, with independent practice level and exam goal. A plan mixes three
+  kinds of step — grammar topics, one rephrasing transformation and one
+  vocabulary word — so a session is not all the same format.
 - **Writing:** 15 exam-style tasks, editor with word limits, rule-based feedback
   per criterion with quoted evidence, version comparison and recurring patterns.
 - **Listening:** exam-style tasks with browser-synthesised audio by default, and
@@ -43,7 +45,8 @@ provider interface.
   progress, deterministic marking, a per-part report, history comparison and an
   indicative readiness estimate.
 - **Vocabulary:** word-level spaced repetition on a list you import yourself. No
-  third-party word list is bundled.
+  third-party word list is bundled. It also appears as a session step, and the
+  dashboard reports the accuracy of each activity instead of a tick or a cross.
 - **Rephrasing:** practise Cambridge key word transformations (Part 4) one
   structure at a time — inversion, cleft sentences, conditionals. The structure
   list is content you import, and each exercise is validated and corrected by
@@ -222,7 +225,11 @@ Notes on behaviour:
 15. **Review vocabulary** from an imported word list, choosing which levels to
     mix in the session, in either of two modes: **Know?** (do you know the word)
     or **Fill the gap** (pick the word for a blank among four options, two of
-    them clearly wrong and one a real trap).
+    them clearly wrong and one a real trap). One word also turns up inside
+    adaptive sessions, as a gap exercise when a sentence exists for it and as a
+    plain card otherwise. From the dashboard, read the **accuracy of each
+    activity** — *3 of 8 correct, 38%* — rather than a tick or a cross per
+    answer.
 16. **Re-import** the JSON catalogue from the Settings screen.
 17. **Practise rephrasing**: pick a level and a transformation structure (for
     example *At no time*, *Hardly… when*, *Wish*), generate a Part 4 exercise,

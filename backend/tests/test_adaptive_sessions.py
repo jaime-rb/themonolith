@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 
 from app.db import SessionLocal
 from app.models import Exercise
@@ -77,6 +78,124 @@ def test_adaptive_session_runs_end_to_end(client: TestClient):
     overview = client.get("/api/stats/overview", params={"level": "B1"}).json()
     assert overview["attempts"] >= answered
     assert overview["study_sessions"] >= 1
+
+
+def _word(level: str = "B1") -> int:
+    """A word of our own, so the plan has something to review."""
+
+    from uuid import uuid4
+
+    from app.models import VocabularyEntry
+
+    word = f"session-{uuid4().hex[:8]}"
+    with SessionLocal() as db:
+        entry = VocabularyEntry(
+            word_key=word,
+            display=word,
+            part_of_speech="noun",
+            guideword="",
+            cefr_level=level,
+            definition="A made-up word for a test.",
+            source="test",
+            active=True,
+        )
+        db.add(entry)
+        db.commit()
+        return entry.id
+
+
+def _drop_word(entry_id: int) -> None:
+    from app.models import VocabularyCloze, VocabularyEntry, VocabularyState
+
+    with SessionLocal() as db:
+        db.query(VocabularyCloze).filter(VocabularyCloze.entry_id == entry_id).delete()
+        db.query(VocabularyState).filter(VocabularyState.entry_id == entry_id).delete()
+        db.query(VocabularyEntry).filter(VocabularyEntry.id == entry_id).delete()
+        db.commit()
+
+
+def _profile_id(client: TestClient) -> int:
+    return client.get("/api/profiles/me").json()["profile"]["id"]
+
+
+def test_adaptive_session_plan_includes_one_vocabulary_step(client: TestClient):
+    """The plan mixes word review into the grammar work, not only topics."""
+
+    from app.models import VocabularyCloze, VocabularyEntry
+
+    entry_id = _word("B1")
+    try:
+        session = client.post("/api/sessions/adaptive", json={"level": "B1", "size": 5}).json()
+        vocabulary = [step for step in session["plan"] if step["kind"] == "vocabulary"]
+
+        assert len(vocabulary) == 1, "one word review per session"
+        step = vocabulary[0]
+        assert step["entry_id"] is not None
+        assert step["topic_id"] is None
+
+        with SessionLocal() as db:
+            entry = db.get(VocabularyEntry, step["entry_id"])
+            assert entry is not None
+            has_cloze = (
+                db.scalar(
+                    select(VocabularyCloze.id).where(
+                        VocabularyCloze.entry_id == step["entry_id"]
+                    )
+                )
+                is not None
+            )
+
+        # The plan is on screen before the step is opened, so it must not name
+        # the word: that is the answer of a gap exercise.
+        assert entry.display.lower() not in step["topic_name"].lower()
+        # A sentence is only used when one has already been written; planning
+        # never pays for a model call.
+        assert step["exercise_type"] == ("CLOZE" if has_cloze else "FLASHCARD")
+    finally:
+        _drop_word(entry_id)
+
+
+def test_a_vocabulary_step_becomes_a_cloze_once_a_sentence_exists(client: TestClient):
+    """The step type follows what has already been written, not what could be."""
+
+    from app.models import VocabularyCloze
+
+    entry_id = _word("B1")
+    try:
+        with SessionLocal() as db:
+            db.add(
+                VocabularyCloze(
+                    entry_id=entry_id,
+                    sentence="They decided to ___ the old factory.",
+                    answer="session",
+                    distractors='["kettle", "whisper", "delay"]',
+                    source="test",
+                )
+            )
+            db.commit()
+
+        with SessionLocal() as db:
+            from app.services.adaptive import _vocabulary_step
+
+            step = _vocabulary_step(db, _profile_id(client), "B1")
+
+        assert step is not None
+        assert step.exercise_type == "CLOZE"
+        assert step.entry_id == entry_id
+    finally:
+        _drop_word(entry_id)
+
+
+def test_a_short_session_keeps_two_topic_steps(client: TestClient):
+    """Extras may not crowd out the grammar work a session is built around."""
+
+    session = client.post("/api/sessions/adaptive", json={"level": "B1", "size": 3}).json()
+    kinds = [step["kind"] for step in session["plan"]]
+
+    assert kinds.count("topic") >= 2
+    assert [step["position"] for step in session["plan"]] == list(
+        range(1, len(session["plan"]) + 1)
+    )
 
 
 def test_adaptive_session_prefers_due_and_weak_topics(client: TestClient):

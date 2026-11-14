@@ -105,7 +105,7 @@ def test_profiles_are_isolated(
 
     assert mine["totals"]["attempts"] > 0
     assert theirs["totals"]["attempts"] == 0
-    assert theirs["recent_attempts"] == []
+    assert theirs["recent_activities"] == []
     assert other_profile_client.get("/api/attempts").json() == []
 
     my_stats = isolated_client.get("/api/stats/overview").json()

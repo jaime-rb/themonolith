@@ -4,6 +4,7 @@ import { useLevel } from "../../context/LevelContext";
 import { useAsync } from "../../hooks/useAsync";
 import { api, ApiError } from "../../services/api";
 import { playSound } from "../../services/sound";
+import { renderFilled, renderGap } from "../../utils/cloze";
 import { posLabel } from "../../utils/format";
 import type { VocabularyCloze, VocabularyStats, VocabularyWord } from "../../types";
 
@@ -74,42 +75,6 @@ function storeLevels(levels: string[]): void {
   } catch {
     // Storage can be unavailable; the selection then simply does not survive.
   }
-}
-
-/**
- * Render the sentence with the gap as a visible blank.
- *
- * The sentence arrives as one string with a marker in it, so splitting on the
- * marker is what lets the blank be styled like a blank instead of a row of
- * underscores inside prose.
- */
-function renderGap(sentence: string, gap: string) {
-  const parts = sentence.split(gap);
-  return parts.flatMap((part, index) =>
-    index === 0
-      ? [part]
-      : [
-          <span key={`gap-${index}`} className="vocab-cloze__blank" aria-label="gap">
-            &nbsp;
-          </span>,
-          part,
-        ],
-  );
-}
-
-/** The same sentence after answering, with the right word filling the gap. */
-function renderFilled(sentence: string, answer?: string) {
-  const parts = sentence.split("___");
-  return parts.flatMap((part, index) =>
-    index === 0
-      ? [part]
-      : [
-          <strong key={`filled-${index}`} className="vocab-cloze__filled">
-            {answer ?? "___"}
-          </strong>,
-          part,
-        ],
-  );
 }
 
 /**

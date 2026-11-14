@@ -20,7 +20,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.engines.learning.recommender import recommend_topics
-from app.models import Topic
+from app.models import Topic, User, VocabularyCloze
+from app.services import vocabulary as vocabulary_service
 from app.services.rephrasing import pick_structures
 
 MIN_STEPS = 2
@@ -32,6 +33,9 @@ DEFAULT_STEPS = 5
 # the ceiling because the planner cannot know how many structures were imported.
 REPHRASING_EVERY = 4
 MAX_REPHRASING_STEPS = 2
+# A session always keeps at least this many ordinary topic steps. Without the
+# floor, a short session could be all extras and no grammar practice.
+MIN_TOPIC_STEPS = 2
 
 
 class AdaptiveSessionError(Exception):
@@ -49,10 +53,12 @@ class PlanStep:
     mastery: float
     attempts: int
     # "topic" asks the client for a normal exercise on `topic_id`; "rephrasing"
-    # asks for a key word transformation of `structure_id`. Two different
-    # endpoints, so the plan has to say which one.
+    # asks for a key word transformation of `structure_id`; "vocabulary" asks for
+    # one word review on `entry_id`. Three different endpoints, so the plan has
+    # to say which one.
     kind: str = "topic"
     structure_id: int | None = None
+    entry_id: int | None = None
 
     def as_dict(self) -> dict[str, object]:
         return asdict(self)
@@ -83,22 +89,66 @@ def _rephrasing_steps(
     ]
 
 
-def _interleave(
-    topic_steps: list[PlanStep], rephrasing_steps: list[PlanStep]
-) -> list[PlanStep]:
-    """Spread the rephrasing steps through the session, then renumber.
+def _interleave(topic_steps: list[PlanStep], extras: list[PlanStep]) -> list[PlanStep]:
+    """Spread the extra steps through the session, then renumber.
 
     Appending them at the end would mean a learner who stops early never reaches
-    one, and putting both together would read as a separate exercise rather than
-    part of the same session.
+    one, and putting them all together would read as a separate exercise rather
+    than part of the same session.
     """
     combined = list(topic_steps)
-    for index, step in enumerate(rephrasing_steps):
-        slot = round((index + 1) * len(combined) / (len(rephrasing_steps) + 1))
+    for index, step in enumerate(extras):
+        slot = round((index + 1) * len(combined) / (len(extras) + 1))
         combined.insert(min(slot, len(combined)), step)
     for position, step in enumerate(combined, start=1):
         step.position = position
     return combined
+
+
+def _vocabulary_step(db: Session, user_id: int, level: str) -> PlanStep | None:
+    """One word review for this session, or None when nothing is due or new.
+
+    The word is chosen with the review screen's own rule (overdue first, then new
+    ones at random), so the session and the vocabulary screen never disagree.
+
+    The step is a gap exercise when a sentence has already been written for that
+    word, and a plain "do you know it?" card otherwise. Writing a sentence costs
+    a model call, and doing that while planning a session would make the plan
+    slow and could fail for a reason that has nothing to do with the session.
+    """
+
+    user = db.get(User, user_id)
+    if user is None:
+        return None
+    try:
+        session = vocabulary_service.due_words(db, user, levels=[level], limit=1)
+    except vocabulary_service.VocabularyError:
+        return None
+    cards = session.get("cards") or []
+    if not cards:
+        return None
+
+    card = cards[0]
+    entry_id = int(card["id"])
+    has_cloze = (
+        db.scalar(select(VocabularyCloze.id).where(VocabularyCloze.entry_id == entry_id))
+        is not None
+    )
+    return PlanStep(
+        position=0,
+        topic_id=None,
+        # Naming the word here would hand over the answer of a gap exercise, and
+        # the plan is on screen before the step is opened. It is revealed once
+        # the card is graded, like the rephrasing structures.
+        topic_name="Repaso de vocabulario",
+        category="Vocabulario",
+        exercise_type="CLOZE" if has_cloze else "FLASHCARD",
+        reason="review_due" if card.get("status") == "learning" else "new",
+        mastery=0.0,
+        attempts=int(card.get("reviews") or 0),
+        kind="vocabulary",
+        entry_id=entry_id,
+    )
 
 
 def _pick_exercise_type(topic: Topic, bank_index: dict[str, list[dict[str, str]]] | None) -> str:
@@ -133,6 +183,7 @@ def build_plan(
     size: int = DEFAULT_STEPS,
     bank_index: dict[str, list[dict[str, str]]] | None = None,
     include_rephrasing: bool = False,
+    include_vocabulary: bool = False,
     now: datetime | None = None,
 ) -> list[PlanStep]:
     """Return up to ``size`` steps, ordered by learning priority.
@@ -146,6 +197,9 @@ def build_plan(
     structure catalogue. It is off for the offline bank, which cannot write
     them; the caller decides because only it knows the provider.
 
+    ``include_vocabulary`` adds one word review from the imported list. It works
+    with any provider, because a card needs no model at all.
+
     The plan may be shorter than ``size`` when the available content would
     otherwise repeat.
     """
@@ -153,19 +207,29 @@ def build_plan(
     if not MIN_STEPS <= size <= MAX_STEPS:
         raise AdaptiveSessionError(f"Session size must be between {MIN_STEPS} and {MAX_STEPS}.")
 
-    # Reserve the rephrasing slots first and size the topic part around them, so
-    # a level with no imported structures still fills the whole session with
-    # topics instead of leaving holes.
-    rephrasing_steps: list[PlanStep] = []
-    if include_rephrasing:
+    # Reserve the extra slots first and size the topic part around them, so a
+    # level with no imported structures or words still fills the whole session
+    # with topics instead of leaving holes. The floor keeps a short session from
+    # turning into nothing but extras.
+    budget = max(0, size - MIN_TOPIC_STEPS)
+    extras: list[PlanStep] = []
+
+    if include_vocabulary and budget > 0:
+        vocabulary_step = _vocabulary_step(db, user_id, level)
+        if vocabulary_step is not None:
+            extras.append(vocabulary_step)
+            budget -= 1
+
+    if include_rephrasing and budget > 0:
         wanted = min(
             MAX_REPHRASING_STEPS,
             max(1, round(size / REPHRASING_EVERY)),
-            size - 1,
+            budget,
         )
         if wanted > 0:
-            rephrasing_steps = _rephrasing_steps(db, user_id, level, count=wanted)
-    topic_target = size - len(rephrasing_steps)
+            extras.extend(_rephrasing_steps(db, user_id, level, count=wanted))
+
+    topic_target = size - len(extras)
 
     available_topic_ids = set(bank_index.keys()) if bank_index is not None else None
     recommendations = recommend_topics(
@@ -230,8 +294,8 @@ def build_plan(
                 continue
             add(topic.id, "new", 0.0, 0)
 
-    if rephrasing_steps:
-        return _interleave(selected, rephrasing_steps)
+    if extras:
+        return _interleave(selected, extras)
     return selected
 
 

@@ -5,7 +5,15 @@ import { useLevel } from "../../context/LevelContext";
 import { useProfile } from "../../context/ProfileContext";
 import { ApiError, api } from "../../services/api";
 import { playOutcome } from "../../services/sound";
-import type { Exercise, PlanStep, StudySession, SubmissionResult } from "../../types";
+import type {
+  Exercise,
+  PlanStep,
+  StudySession,
+  SubmissionResult,
+  VocabularyCloze,
+  VocabularyWord,
+} from "../../types";
+import { renderFilled, renderGap } from "../../utils/cloze";
 import {
   examGoalLabel,
   exerciseLabel,
@@ -23,6 +31,21 @@ interface StepOutcome {
   skipped: boolean;
 }
 
+/** A vocabulary step is either a gap exercise or a plain "do you know it?" card. */
+type VocabState =
+  | { kind: "cloze"; cloze: VocabularyCloze }
+  | { kind: "card"; word: VocabularyWord };
+
+interface VocabResult {
+  /** Only a gap exercise has a right answer, so only it can be scored. */
+  correct: boolean | null;
+  word: string;
+  definition: string | null;
+  /** Which option the learner picked, so it can be marked right or wrong. */
+  choice: string | null;
+  answer: string | null;
+}
+
 const LETTERS = "ABCDEFGH";
 
 export function AdaptiveSessionPage() {
@@ -36,6 +59,8 @@ export function AdaptiveSessionPage() {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [result, setResult] = useState<SubmissionResult | null>(null);
   const [outcomes, setOutcomes] = useState<StepOutcome[]>([]);
+  const [vocab, setVocab] = useState<VocabState | null>(null);
+  const [vocabResult, setVocabResult] = useState<VocabResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [finished, setFinished] = useState(false);
@@ -59,11 +84,23 @@ export function AdaptiveSessionPage() {
     setExercise(null);
     setAnswers({});
     setResult(null);
+    setVocab(null);
+    setVocabResult(null);
     setError(null);
     if (!target) return;
 
     setBusy(true);
     try {
+      if (target.kind === "vocabulary" && target.entry_id !== null) {
+        // A gap exercise when a sentence was already written for the word, a card
+        // otherwise. The plan decided which, so no model call happens here.
+        if (target.exercise_type === "CLOZE") {
+          setVocab({ kind: "cloze", cloze: await api.vocabularyCloze(target.entry_id) });
+        } else {
+          setVocab({ kind: "card", word: await api.vocabularyEntry(target.entry_id) });
+        }
+        return;
+      }
       // A rephrasing step is a key word transformation of one imported structure,
       // which is a different endpoint from a normal topic exercise.
       const generated =
@@ -128,6 +165,52 @@ export function AdaptiveSessionPage() {
       ]);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "No se pudieron enviar tus respuestas");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  /**
+   * Grade the word of this step.
+   *
+   * A gap exercise has one right answer, so it counts in the session totals. A
+   * card is the learner's own verdict on knowing a word: it moves the review
+   * schedule, but scoring it would mean showing "1/1" for saying a word looks
+   * familiar, which is not a result.
+   */
+  async function submitVocabulary(choice: string | "known" | "forgot" | "unsure") {
+    if (!vocab || !step || !session) return;
+    setBusy(true);
+    setError(null);
+    try {
+      if (vocab.kind === "cloze") {
+        const graded = await api.answerVocabularyCloze(vocab.cloze.entry_id, choice);
+        setVocabResult({
+          correct: Boolean(graded.correct),
+          word: graded.word ?? "",
+          definition: graded.definition ?? null,
+          choice,
+          answer: graded.answer ?? null,
+        });
+        playOutcome([{ is_correct: Boolean(graded.correct) }]);
+        setOutcomes((previous) => [
+          ...previous,
+          { step, correct: graded.correct ? 1 : 0, total: 1, skipped: false },
+        ]);
+      } else {
+        const result = choice as "known" | "forgot" | "unsure";
+        const reviewed = await api.reviewWord(vocab.word.id, result);
+        setVocabResult({
+          correct: null,
+          word: reviewed.word,
+          definition: reviewed.definition,
+          choice: null,
+          answer: null,
+        });
+        setOutcomes((previous) => [...previous, { step, correct: 0, total: 0, skipped: false }]);
+      }
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "No se pudo guardar tu respuesta");
     } finally {
       setBusy(false);
     }
@@ -258,10 +341,13 @@ export function AdaptiveSessionPage() {
                         {exerciseLabel(entry.exercise_type)} · {reasonLabel(entry.reason)}
                       </span>
                     </div>
-                    {outcome && !outcome.skipped && (
+                    {outcome && !outcome.skipped && outcome.total > 0 && (
                       <Badge tone={outcome.correct === outcome.total ? "success" : "warning"}>
                         {outcome.correct}/{outcome.total}
                       </Badge>
+                    )}
+                    {outcome && !outcome.skipped && outcome.total === 0 && (
+                      <Badge tone="neutral">Sin nota</Badge>
                     )}
                     {outcome?.skipped && <Badge tone="neutral">Omitido</Badge>}
                   </li>
@@ -304,9 +390,9 @@ export function AdaptiveSessionPage() {
                 </section>
               )}
 
-              {busy && !exercise && <Loading label="Generando este paso…" />}
+              {busy && !exercise && !vocab && <Loading label="Preparando este paso…" />}
 
-              {!busy && !exercise && step && (
+              {!busy && !exercise && !vocab && step && (
                 <section className="panel">
                   <p className="muted">
                     No se pudo generar este paso. Puedes omitirlo y seguir con el resto de la
@@ -324,6 +410,141 @@ export function AdaptiveSessionPage() {
                       Reintentar
                     </button>
                   </div>
+                </section>
+              )}
+
+              {vocab && (
+                <section className="panel">
+                  <div className="panel__header">
+                    <div>
+                      <h2>Repaso de vocabulario</h2>
+                      <p className="muted">
+                        {vocab.kind === "cloze"
+                          ? "Elige la palabra que falta en la frase."
+                          : "¿Conoces esta palabra?"}
+                      </p>
+                    </div>
+                    <Badge tone="neutral">{vocab.kind === "cloze" ? "Hueco" : "Tarjeta"}</Badge>
+                  </div>
+
+                  {vocab.kind === "cloze" ? (
+                    <>
+                      <p className="vocab-cloze__sentence">
+                        {vocabResult
+                          ? renderFilled(
+                              vocab.cloze.sentence,
+                              vocabResult.answer ?? undefined,
+                              vocab.cloze.gap,
+                            )
+                          : renderGap(vocab.cloze.sentence, vocab.cloze.gap)}
+                      </p>
+                      <div className="vocab-cloze__options">
+                        {vocab.cloze.options.map((option) => {
+                          const chosen = vocabResult?.choice === option;
+                          const isAnswer = vocabResult?.answer === option;
+                          let className = "vocab-cloze__option";
+                          if (vocabResult) {
+                            if (isAnswer) className += " vocab-cloze__option--correct";
+                            else if (chosen) className += " vocab-cloze__option--wrong";
+                            else className += " vocab-cloze__option--muted";
+                          }
+                          return (
+                            <button
+                              key={option}
+                              type="button"
+                              className={className}
+                              disabled={busy || Boolean(vocabResult)}
+                              aria-pressed={chosen ?? false}
+                              onClick={() => void submitVocabulary(option)}
+                            >
+                              {option}
+                              {vocabResult && isAnswer && (
+                                <span className="vocab-cloze__tick">✓</span>
+                              )}
+                              {vocabResult && chosen && !isAnswer && (
+                                <span className="vocab-cloze__tick">✗</span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <p className="vocab-card__word">{vocab.word.word}</p>
+                      <p className="muted">
+                        {vocab.word.part_of_speech} · {vocab.word.level}
+                        {vocab.word.topic ? ` · ${vocab.word.topic}` : ""}
+                      </p>
+                      {!vocabResult && (
+                        <div className="button-row" style={{ marginTop: 14 }}>
+                          <button
+                            type="button"
+                            className="button"
+                            disabled={busy}
+                            onClick={() => void submitVocabulary("known")}
+                          >
+                            La sé
+                          </button>
+                          <button
+                            type="button"
+                            className="button button--secondary"
+                            disabled={busy}
+                            onClick={() => void submitVocabulary("unsure")}
+                          >
+                            No estoy seguro
+                          </button>
+                          <button
+                            type="button"
+                            className="button button--secondary"
+                            disabled={busy}
+                            onClick={() => void submitVocabulary("forgot")}
+                          >
+                            No la sé
+                          </button>
+                        </div>
+                      )}
+                    </>
+                  )}
+
+                  {vocabResult && (
+                    <div
+                      className={`feedback feedback--${
+                        vocabResult.correct === false ? "incorrect" : "correct"
+                      }`}
+                    >
+                      <strong>
+                        {vocabResult.correct === null
+                          ? "Anotado"
+                          : vocabResult.correct
+                            ? "Correcto"
+                            : "Incorrecto"}
+                      </strong>
+                      <p>
+                        <strong>{vocabResult.word}</strong>
+                        {vocabResult.definition ? ` — ${vocabResult.definition}` : ""}
+                      </p>
+                      {vocabResult.correct === null && (
+                        <p className="muted">
+                          Una tarjeta no puntúa: solo mueve el calendario de repaso.
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  {vocabResult && (
+                    <div className="exercise-actions">
+                      <span className="muted">Paso completado</span>
+                      <button
+                        type="button"
+                        className="button"
+                        onClick={() => void next()}
+                        disabled={busy}
+                      >
+                        {stepIndex + 1 < plan.length ? "Siguiente paso" : "Terminar sesión"}
+                      </button>
+                    </div>
+                  )}
                 </section>
               )}
 

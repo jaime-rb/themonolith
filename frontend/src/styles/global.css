@@ -878,26 +878,30 @@ textarea {
   font-size: 0.8rem;
 }
 
-.activity-list__status {
-  flex: 0 0 24px;
-  width: 24px;
+/* The percentage of an activity. A pill rather than a circle: "67%" does not
+   fit in a circle, and squeezing it would make the digits unreadable. */
+.activity-list__score {
+  flex: 0 0 auto;
+  min-width: 52px;
   height: 24px;
-  border-radius: 50%;
+  padding: 0 8px;
+  border-radius: 999px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
 }
 
-.activity-list__status--correct {
+.activity-list__score--correct {
   background: var(--success-soft);
   color: var(--success);
 }
 
-.activity-list__status--incorrect {
-  background: var(--danger-soft);
-  color: var(--danger);
+.activity-list__score--mixed {
+  background: var(--warning-soft);
+  color: var(--warning);
 }
 
 /* ---------- Topics ---------- */

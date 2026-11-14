@@ -6,6 +6,7 @@ import { api } from "../../services/api";
 import {
   categoryLabel,
   examGoalLabel,
+  exerciseLabel,
   formatDate,
   masteryTone,
   percent,
@@ -206,27 +207,33 @@ export function DashboardPage() {
               Historial
             </Link>
           </div>
-          {data.recent_attempts.length === 0 ? (
+          {data.recent_activities.length === 0 ? (
             <EmptyState title="Aquí aún no hay nada">
               Responde algunas preguntas para ver tu actividad.
             </EmptyState>
           ) : (
             <ul className="activity-list">
-              {data.recent_attempts.map((attempt) => (
-                <li key={attempt.id}>
+              {data.recent_activities.map((activity) => (
+                <li key={activity.exercise_id}>
+                  {/* The share that was right, not a tick or a cross: an
+                      exercise is several items, so one symbol said nothing
+                      about how it actually went. */}
                   <span
-                    className={`activity-list__status activity-list__status--${
-                      attempt.is_correct ? "correct" : "incorrect"
+                    className={`activity-list__score activity-list__score--${
+                      activity.accuracy === 1 ? "correct" : "mixed"
                     }`}
-                    aria-label={attempt.is_correct ? "Correcta" : "Incorrecta"}
+                    aria-label={`${percent(activity.accuracy)} de acierto`}
                   >
-                    {attempt.is_correct ? "✓" : "×"}
+                    {percent(activity.accuracy)}
                   </span>
                   <div>
-                    <strong>{attempt.exercise_title}</strong>
-                    <p className="muted">{attempt.item_prompt}</p>
+                    <strong>{activity.exercise_title}</strong>
+                    <p className="muted">
+                      {exerciseLabel(activity.exercise_type)} · {activity.level}
+                    </p>
                     <span className="muted">
-                      {attempt.level} · {formatDate(attempt.created_at)}
+                      {activity.correct} de {activity.total} correctas ·{" "}
+                      {formatDate(activity.created_at)}
                     </span>
                   </div>
                 </li>

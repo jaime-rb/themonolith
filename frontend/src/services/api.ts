@@ -360,6 +360,10 @@ export const api = {
   vocabularyCloze: (entryId: number) =>
     request<VocabularyCloze>(`/vocabulary/${entryId}/cloze`),
 
+  // Read-only: the adaptive session already chose the word and only needs the card.
+  vocabularyEntry: (entryId: number) =>
+    request<VocabularyWord>(`/vocabulary/${entryId}`),
+
   answerVocabularyCloze: (entryId: number, choice: string) =>
     request<VocabularyCloze>(`/vocabulary/${entryId}/cloze/answer`, {
       method: "POST",

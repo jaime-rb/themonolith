@@ -153,6 +153,24 @@ Balance between levels is kept separately from randomness: the pool is sampled
 per level and drawn round-robin, so selecting B1, B2 and C1 guarantees all three
 appear even though the order is shuffled. Capped at 10 new words per session.
 
+### In adaptive sessions
+
+The review also has a step of its own inside adaptive sessions: exactly one word
+per session, chosen with the same rule as the review screen (overdue first, then
+new at random), so the two never disagree about what is due.
+
+The step becomes a **gap exercise** when a sentence has already been written for
+that word, and a plain **"do you know it?" card** otherwise. That split is
+deliberate: writing a sentence costs a model call, and doing it while planning a
+session would make the plan slow and could fail for a reason unrelated to the
+session. The gap exercise counts in the session score; the card is shown as
+**Sin nota** because it records the learner's own verdict, not a right or wrong
+answer.
+
+The plan does not name the word: the plan is on screen before the step is opened,
+and for a gap exercise the word is the answer. See
+[`docs/adaptive-sessions.md`](adaptive-sessions.md).
+
 ### Choosing levels
 
 The levels are picked in the review screen and are **independent of the practice
@@ -304,6 +322,7 @@ read as a broken 0%.
 | POST | `/api/vocabulary/review` | `{entry_id, result}` with `known`, `forgot` or `unsure` |
 | POST | `/api/vocabulary/{id}/dismiss` | Mark known without a review |
 | POST | `/api/vocabulary/{id}/define` | Write the meaning of a word that has none (what "I don't know it" calls) |
+| GET | `/api/vocabulary/{id}` | One word with its meaning and schedule; read-only, no model call |
 | GET | `/api/vocabulary/{id}/cloze` | The fill-the-gap exercise, written on first request |
 | POST | `/api/vocabulary/{id}/cloze/answer` | `{choice}`; grades it and moves the word's schedule |
 | POST | `/api/vocabulary/cloze/prefetch` | `{entry_ids}`; writes the next few sentences in the background |
@@ -312,7 +331,6 @@ read as a broken 0%.
 | GET | `/api/vocabulary/words?level=&status=&topic=&q=` | Browse and search |
 | GET | `/api/vocabulary/stats?levels=` | Counts, due total, coverage, accuracy |
 | GET | `/api/vocabulary/topics` | Topic facets with counts |
-| GET | `/api/vocabulary/levels` | Words available per level, always all six |
 | GET | `/api/vocabulary/levels` | Words available per level, always all six |
 
 `levels` is a comma-separated list (`B1,B2,C1`) and repeats are ignored. A single

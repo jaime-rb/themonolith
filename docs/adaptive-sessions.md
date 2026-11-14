@@ -73,6 +73,36 @@ Valid goals are the imported exam ids: `A2_KEY`, `B1_PRELIMINARY`, `B2_FIRST`,
 The plan is stored in `study_sessions.meta.plan` with a summary of reasons, so
 it can be inspected or resumed later.
 
+### Step kinds
+
+A plan is mostly grammar topics, but two kinds of step come from other parts of
+app. Each carries the id its own endpoint needs, so the client never has to
+guess:
+
+| `kind` | Extra field | Endpoint |
+| --- | --- | --- |
+| `topic` | `topic_id` | `POST /exercises/generate` |
+| `rephrasing` | `structure_id` | `POST /rephrasing/generate` |
+| `vocabulary` | `entry_id` | `GET /vocabulary/{id}` or `/cloze` |
+
+Budget, which keeps the session from becoming nothing but extras:
+
+- **Rephrasing**: one step every four, capped at two. Offline bank providers
+  cannot write key word transformations, so the plan skips it there.
+- **Vocabulary**: exactly one word per session, chosen with the review screen's
+  own rule (overdue first, then new at random). It becomes a gap exercise when a
+  sentence has already been written for that word and a plain "do you know it?"
+  card otherwise — planning never pays for a model call, and a card needs none at
+  all, so this step works with every provider.
+- At least two ordinary topic steps are always kept, so a three-step session is
+  two topics plus one extra rather than three extras.
+
+A vocabulary step has two different relationships with the score. A gap exercise
+has one right answer and counts as one answer in the session totals. A card is
+the learner's own verdict on knowing a word: it moves the review schedule but is
+shown as **Sin nota**, because scoring "yes, that looks familiar" as 1/1 would be
+a number that means nothing.
+
 ### Step lifecycle
 
 ```mermaid
@@ -94,6 +124,11 @@ sequenceDiagram
     end
     UI->>API: POST /sessions/{id}/finish
 ```
+
+A `rephrasing` step calls `POST /rephrasing/generate` instead, and a
+`vocabulary` step reads the word or its gap exercise and posts the answer to the
+vocabulary endpoints. Correction is still unchanged, so mistakes reach the error
+bank and the review schedule by the same path.
 
 If a step cannot be generated, the learner can skip it; the session continues.
 Errors still flow into the error bank and the review schedule, because

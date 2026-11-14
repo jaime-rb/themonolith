@@ -603,6 +603,24 @@ def list_words(
     }
 
 
+def entry_detail(db: Session, user: User, *, entry_id: int) -> dict[str, Any]:
+    """One word, its meaning and this profile's schedule.
+
+    A read: no state row is created and no model is called, so a screen that only
+    wants to show the card cannot fail or cost anything.
+    """
+
+    entry = db.get(VocabularyEntry, entry_id)
+    if entry is None or not entry.active:
+        raise VocabularyError("Vocabulary entry not found.", code="not_found")
+    state = db.scalar(
+        select(VocabularyState).where(
+            VocabularyState.user_id == user.id, VocabularyState.entry_id == entry_id
+        )
+    )
+    return serialise_entry(entry, state)
+
+
 def stats(db: Session, user: User, *, levels: list[str] | None = None) -> dict[str, Any]:
     """Progress over a selection of levels, or over everything when none is given."""
 
