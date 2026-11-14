@@ -836,6 +836,10 @@ export interface Profile {
   preferred_language: string;
   /** Band chosen per language, e.g. { en: "C1", no: "NO:B1" }. */
   level_by_language?: Record<string, string>;
+  /** "light" | "dark" | "system". */
+  theme: string;
+  /** Accent colour name. */
+  accent: string;
   target_exam: string | null;
   last_active_at: string | null;
   archived_at: string | null;

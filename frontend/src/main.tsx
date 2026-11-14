@@ -10,15 +10,16 @@ import "./styles/global.css";
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>
     <BrowserRouter>
-      {/* Outermost: the theme is device-level and must apply to everything,
-          including the profile picker, which renders before a profile exists. */}
-      <ThemeProvider>
-        <ProfileProvider>
+      {/* The theme now belongs to the profile, so it has to sit inside the
+          profile provider to read it. The picker still renders themed: with no
+          profile the provider keeps the device cache. */}
+      <ProfileProvider>
+        <ThemeProvider>
           <LevelProvider>
             <App />
           </LevelProvider>
-        </ProfileProvider>
-      </ThemeProvider>
+        </ThemeProvider>
+      </ProfileProvider>
     </BrowserRouter>
   </React.StrictMode>,
 );

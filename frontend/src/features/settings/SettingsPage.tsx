@@ -291,9 +291,8 @@ export function SettingsPage() {
 /**
  * Appearance: light, dark or follow the system, plus the accent colour.
  *
- * Device-level, like the sound toggle, and explained as such in the copy: the
- * preference belongs to the screen, so a phone at night can be dark while the
- * same profile on a desktop stays light.
+ * Saved on the profile, so two learners sharing a device can each keep their own
+ * theme and it follows them to another browser.
  */
 function AppearancePanel() {
   const { mode, resolved, accent, setMode, setAccent } = useTheme();
@@ -304,8 +303,8 @@ function AppearancePanel() {
         <div>
           <h2>Apariencia</h2>
           <p>
-            Se guarda en este dispositivo, no en el perfil: el brillo depende de la pantalla y
-            de la habitación, no del alumno.
+            Se guarda en tu perfil, así que cada alumno del dispositivo conserva su tema y lo
+            mantiene al entrar desde otro navegador.
           </p>
         </div>
         <Badge tone="neutral">{resolved === "dark" ? "Oscuro" : "Claro"}</Badge>

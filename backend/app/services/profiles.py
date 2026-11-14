@@ -34,6 +34,11 @@ AVATAR_COLORS = (
     "#8a6b1f",
 )
 
+# Appearance choices a profile may store. Kept here rather than in the client so
+# an unknown value is rejected at the API instead of producing an unstyled page.
+THEMES = ("light", "dark", "system")
+ACCENTS = ("teal", "indigo", "plum", "forest", "clay", "slate")
+
 MIN_NAME = 2
 MAX_NAME = 40
 
@@ -185,6 +190,8 @@ def rename_profile(
     avatar_color: str | None = None,
     preferred_level: str | None = None,
     preferred_language: str | None = None,
+    theme: str | None = None,
+    accent: str | None = None,
     target_exam: str | None = None,
 ) -> User:
     user = get_profile(db, user_id, include_archived=True)
@@ -224,6 +231,14 @@ def rename_profile(
     # · preparando A1 · Norskprøven".
     if user.target_exam and not _exam_belongs_to(db, user.target_exam, user.preferred_language):
         user.target_exam = None
+    if theme is not None:
+        if theme not in THEMES:
+            raise ProfileNameInvalid(f"Unknown theme '{theme}'.")
+        user.theme = theme
+    if accent is not None:
+        if accent not in ACCENTS:
+            raise ProfileNameInvalid(f"Unknown accent '{accent}'.")
+        user.accent = accent
     if target_exam is not None:
         if target_exam and not _exam_belongs_to(db, target_exam, user.preferred_language):
             raise ProfileNameInvalid(

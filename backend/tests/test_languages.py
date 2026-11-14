@@ -357,6 +357,46 @@ def test_a_matching_exam_goal_is_kept(isolated_client: TestClient):
     assert updated["target_exam"] == "C1_ADVANCED"
 
 
+def test_the_theme_belongs_to_the_profile(isolated_client: TestClient):
+    """Two learners on one device keep different themes."""
+
+    first = isolated_client.get("/api/profiles/me").json()["profile"]
+    assert first["theme"] == "system"
+
+    updated = isolated_client.patch(
+        f"/api/profiles/{first['id']}", json={"theme": "dark", "accent": "plum"}
+    ).json()
+    assert updated["theme"] == "dark"
+    assert updated["accent"] == "plum"
+
+    second = isolated_client.post("/api/profiles", json={"display_name": "Other theme"}).json()
+    assert second["theme"] == "system", "a new profile must not inherit the first one's theme"
+    assert second["accent"] == "teal"
+
+    # Creating a profile switches the active cookie, so go back to the first one
+    # and re-read it: that proves the value was stored, not merely echoed back.
+    isolated_client.post(f"/api/profiles/{first['id']}/select")
+    reread = isolated_client.get("/api/profiles/me").json()["profile"]
+    assert reread["id"] == first["id"]
+    assert (reread["theme"], reread["accent"]) == ("dark", "plum")
+
+
+def test_an_unknown_theme_is_refused(isolated_client: TestClient):
+    """An invalid value would leave the page unstyled, so it is rejected."""
+
+    profile_id = isolated_client.get("/api/profiles/me").json()["profile"]["id"]
+
+    bad_theme = isolated_client.patch(
+        f"/api/profiles/{profile_id}", json={"theme": "sepia"}
+    )
+    bad_accent = isolated_client.patch(
+        f"/api/profiles/{profile_id}", json={"accent": "neon"}
+    )
+
+    assert bad_theme.status_code == 422
+    assert bad_accent.status_code == 422
+
+
 def test_a_profile_cannot_claim_an_unknown_language(client: TestClient):
     created = client.post("/api/profiles", json={"display_name": "Bad lang"}).json()
 

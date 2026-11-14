@@ -17,6 +17,9 @@ class ProfileOut(BaseModel):
     preferred_language: str = "en"
     # Band chosen per language, e.g. {"en": "C1", "no": "NO:B1"}.
     level_by_language: dict[str, str] = {}
+    # Appearance, per profile: "light" | "dark" | "system", and an accent name.
+    theme: str = "system"
+    accent: str = "teal"
     target_exam: str | None
     last_active_at: str | None
     archived_at: str | None
@@ -28,6 +31,8 @@ class ProfileCreate(BaseModel):
     avatar_color: str | None = None
     preferred_level: str | None = None
     preferred_language: str | None = None
+    theme: str | None = None
+    accent: str | None = None
 
 
 class ProfileUpdate(BaseModel):
@@ -35,6 +40,8 @@ class ProfileUpdate(BaseModel):
     avatar_color: str | None = None
     preferred_level: str | None = None
     preferred_language: str | None = None
+    theme: str | None = None
+    accent: str | None = None
     target_exam: str | None = None
     archived: bool | None = None
 

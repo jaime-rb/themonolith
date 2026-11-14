@@ -58,6 +58,8 @@ def serialize_profile(user: User, attempts: int = 0) -> dict[str, object]:
         "preferred_level": user.preferred_level,
         "preferred_language": user.preferred_language,
         "level_by_language": dict(user.level_by_language or {}),
+        "theme": user.theme,
+        "accent": user.accent,
         "target_exam": user.target_exam,
         "last_active_at": user.last_active_at.isoformat() if user.last_active_at else None,
         "archived_at": user.archived_at.isoformat() if user.archived_at else None,
@@ -127,6 +129,8 @@ def update(
             avatar_color=payload.avatar_color,
             preferred_level=payload.preferred_level,
             preferred_language=payload.preferred_language,
+            theme=payload.theme,
+            accent=payload.accent,
             target_exam=payload.target_exam,
         )
     except ProfileNotFound as exc:

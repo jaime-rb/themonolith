@@ -40,5 +40,12 @@ class User(Base, TimestampMixin):
     )
     target_exam: Mapped[str | None] = mapped_column(String(80), nullable=True)
 
+    # Appearance, per profile. Two learners on one device can want different
+    # themes; it is their preference, not the machine's.
+    # "light" | "dark" | "system"
+    theme: Mapped[str] = mapped_column(String(10), nullable=False, default="system")
+    # Accent colour name; see ACCENTS in the client.
+    accent: Mapped[str] = mapped_column(String(20), nullable=False, default="teal")
+
     last_active_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

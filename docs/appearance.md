@@ -1,16 +1,28 @@
 # Appearance: themes and accents
 
-Two independent choices, both stored **on the device** (`localStorage`), not on
-the profile:
+Two independent choices, both stored **on the profile**:
 
 | Preference | Values |
 | --- | --- |
-| Theme | `light`, `dark`, `system` |
-| Accent | `teal`, `indigo`, `plum`, `forest`, `clay`, `slate` |
+| `users.theme` | `light`, `dark`, `system` |
+| `users.accent` | `teal`, `indigo`, `plum`, `forest`, `clay`, `slate` |
 
-Device-level for the same reason the sound toggle is: how bright a screen should
-be is a property of the screen and the room. Two profiles on one laptop share a
-monitor; the same profile opened on a phone should follow the phone.
+It is the learner's preference, not the machine's: two people sharing a laptop
+can each keep their own theme, and the choice follows the profile to another
+browser. A new profile starts on `system` and `teal`; it never inherits the
+previous profile's colours.
+
+The values are validated on the server (`THEMES` and `ACCENTS` in
+`services/profiles.py`), so an unknown value is a `422` rather than an unstyled
+page.
+
+### Why `localStorage` is still there
+
+`localStorage` holds a **cache**, not the source of truth. The pre-paint script in
+`index.html` runs before the profile request has resolved, and without a cached
+value it cannot know the theme — which is a white flash on every full page load
+for anyone using dark mode. The cache is a guess; whenever the profile disagrees
+it wins, and every change writes both.
 
 ## How it is wired
 
@@ -65,6 +77,8 @@ to know if you re-run it:
 
 ## Limitations
 
-- No per-profile theme: two learners on one device share it.
+- The sound toggle is still device-level while the theme is per-profile. That is
+  deliberate (a silent device is a property of the device, a colour is not), but
+  it does mean the two preferences are stored in different places.
 - The lesson `code` examples and tables inherit the accent, but there is no
   syntax highlighting anywhere, so no colour work beyond the accent is needed.
