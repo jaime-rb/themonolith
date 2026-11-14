@@ -16,7 +16,7 @@ provider interface.
 
 ## Status
 
-- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 447 tests passing.
+- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 450 tests passing.
 - **Frontend:** React + TypeScript + Vite. Production build passing.
 - **Languages:** Cambridge English (A2–C2) and Norwegian / Norskprøven (A1–C1),
   chosen per profile. Each language keeps its own levels, content and history.
@@ -50,6 +50,10 @@ provider interface.
 - **Vocabulary:** word-level spaced repetition on a list you import yourself. No
   third-party word list is bundled. It also appears as a session step, and the
   dashboard reports the accuracy of each activity instead of a tick or a cross.
+- **Appearance:** light, dark or follow the system, plus six accent colours.
+  Everything is a CSS token, so no surface keeps a literal colour that would
+  stay light on a dark page. Stored per device, because brightness belongs to the
+  screen rather than to the learner.
 - **Lessons:** the theory each task assumes, attached to a topic and a level
   and offered from the practice screen before the exercise. Written for both
   languages, with an exam-trap block per lesson and a coverage report showing
@@ -474,6 +478,7 @@ tolerance and rejection of invalid output).
 
 ## Documentation
 
+- `docs/appearance.md` — themes, accents, and why every surface is a token
 - `docs/lessons.md` — lessons, their block format and how a lesson reaches the
   practice screen
 - `docs/languages.md` — the language dimension, level keys, what each exam

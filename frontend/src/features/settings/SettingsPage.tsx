@@ -5,6 +5,7 @@ import { useLevel } from "../../context/LevelContext";
 import { useProfile } from "../../context/ProfileContext";
 import { useAsync } from "../../hooks/useAsync";
 import { api } from "../../services/api";
+import { ACCENTS, THEME_MODES, useTheme } from "../../context/ThemeContext";
 import { isSoundEnabled, playSound, setSoundEnabled } from "../../services/sound";
 
 export function SettingsPage() {
@@ -121,6 +122,8 @@ export function SettingsPage() {
           </button>
         </div>
       </section>
+
+      <AppearancePanel />
 
       <section className="panel">
         <div className="panel__header">
@@ -282,5 +285,72 @@ export function SettingsPage() {
         </ul>
       </section>
     </div>
+  );
+}
+
+/**
+ * Appearance: light, dark or follow the system, plus the accent colour.
+ *
+ * Device-level, like the sound toggle, and explained as such in the copy: the
+ * preference belongs to the screen, so a phone at night can be dark while the
+ * same profile on a desktop stays light.
+ */
+function AppearancePanel() {
+  const { mode, resolved, accent, setMode, setAccent } = useTheme();
+
+  return (
+    <section className="panel">
+      <div className="panel__header">
+        <div>
+          <h2>Apariencia</h2>
+          <p>
+            Se guarda en este dispositivo, no en el perfil: el brillo depende de la pantalla y
+            de la habitación, no del alumno.
+          </p>
+        </div>
+        <Badge tone="neutral">{resolved === "dark" ? "Oscuro" : "Claro"}</Badge>
+      </div>
+
+      <div className="field">
+        <span>Tema</span>
+        <div className="segmented" role="group" aria-label="Tema">
+          {THEME_MODES.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              className={mode === option.value ? "segmented__item is-on" : "segmented__item"}
+              aria-pressed={mode === option.value}
+              onClick={() => setMode(option.value)}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+        <p className="muted">
+          «Sistema» sigue la preferencia del sistema operativo y cambia al anochecer si el
+          dispositivo lo hace.
+        </p>
+      </div>
+
+      <div className="field">
+        <span>Color de acento</span>
+        <div className="swatch-row" role="group" aria-label="Color de acento">
+          {ACCENTS.map((option) => (
+            <button
+              key={option.name}
+              type="button"
+              className={accent === option.name ? "swatch is-on" : "swatch"}
+              style={{ background: option.swatch }}
+              aria-pressed={accent === option.name}
+              aria-label={option.label}
+              title={option.label}
+              onClick={() => setAccent(option.name)}
+            >
+              {accent === option.name && <span aria-hidden="true">✓</span>}
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }

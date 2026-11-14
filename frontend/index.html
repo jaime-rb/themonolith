@@ -1,13 +1,37 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Adaptive Cambridge English exam preparation across A2, B1, B2, C1 and C2."
+      content="Entrenador adaptativo para Cambridge English (A2–C2) y Norskprøven (A1–C1)."
     />
     <title>Cambridge English Trainer</title>
+    <script>
+      /*
+       * Apply the stored theme before the first paint.
+       *
+       * Without this, a dark-mode learner sees a white page for the fraction of
+       * a second it takes React to mount, which reads as a flash of the wrong
+       * theme on every navigation. The same keys are read by ThemeProvider; this
+       * is only the part that has to run earlier.
+       */
+      (function () {
+        try {
+          var mode = localStorage.getItem("cambridge:theme") || "system";
+          var accent = localStorage.getItem("cambridge:accent") || "teal";
+          var dark =
+            mode === "dark" ||
+            (mode === "system" &&
+              window.matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.dataset.theme = dark ? "dark" : "light";
+          document.documentElement.dataset.accent = accent;
+        } catch (error) {
+          /* Storage blocked: fall back to the stylesheet defaults. */
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

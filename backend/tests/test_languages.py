@@ -300,6 +300,63 @@ def test_switching_to_english_avoids_a_band_english_does_not_offer(client: TestC
     assert switched["preferred_level"] == "A2", "the lowest band English offers"
 
 
+def test_switching_language_clears_an_exam_goal_from_the_other_one(isolated_client: TestClient):
+    """A profile cannot be "C1 English, preparing Norskprøven A1".
+
+    The exam goal is language-scoped, so moving to another language must drop a
+    goal that language does not offer instead of leaving a contradictory pair on
+    the dashboard.
+    """
+
+    profile_id = isolated_client.get("/api/profiles/me").json()["profile"]["id"]
+    with SessionLocal() as db:
+        user = db.get(User, profile_id)
+        user.preferred_language = "en"
+        user.preferred_level = "C1"
+        user.level_by_language = {"en": "C1"}
+        user.target_exam = "NORSKPROVE_A1"
+        db.commit()
+
+    switched = isolated_client.patch(
+        f"/api/profiles/{profile_id}", json={"preferred_level": "C1"}
+    ).json()
+
+    assert switched["preferred_language"] == "en"
+    assert switched["target_exam"] is None
+
+
+def test_an_exam_goal_must_belong_to_the_profiles_language(isolated_client: TestClient):
+    profile_id = isolated_client.get("/api/profiles/me").json()["profile"]["id"]
+    with SessionLocal() as db:
+        user = db.get(User, profile_id)
+        user.preferred_language = "en"
+        user.preferred_level = "B1"
+        user.level_by_language = {"en": "B1"}
+        db.commit()
+
+    response = isolated_client.patch(
+        f"/api/profiles/{profile_id}", json={"target_exam": "NORSKPROVE_B1"}
+    )
+
+    assert response.status_code == 422
+
+
+def test_a_matching_exam_goal_is_kept(isolated_client: TestClient):
+    profile_id = isolated_client.get("/api/profiles/me").json()["profile"]["id"]
+    with SessionLocal() as db:
+        user = db.get(User, profile_id)
+        user.preferred_language = "en"
+        user.preferred_level = "C1"
+        user.level_by_language = {"en": "C1"}
+        db.commit()
+
+    updated = isolated_client.patch(
+        f"/api/profiles/{profile_id}", json={"target_exam": "C1_ADVANCED"}
+    ).json()
+
+    assert updated["target_exam"] == "C1_ADVANCED"
+
+
 def test_a_profile_cannot_claim_an_unknown_language(client: TestClient):
     created = client.post("/api/profiles", json={"display_name": "Bad lang"}).json()
 

@@ -88,6 +88,22 @@ def _first_profile_id(db: Session) -> int | None:
     return db.scalar(select(func.min(User.id)))
 
 
+def _exam_belongs_to(db: Session, exam_id: str, language: str) -> bool:
+    """Whether an exam id belongs to that language.
+
+    Asked of the database rather than guessed from the id: exam ids are branded
+    (`A2_KEY`, `B2_FIRST`, `NORSKPROVE_B1`) and a hardcoded list of them would
+    silently rot the day a new exam is imported.
+    """
+
+    from app.models import ExamType
+
+    exam = db.get(ExamType, exam_id)
+    if exam is None:
+        return False
+    return level_language(exam.level_code) == language
+
+
 def _remember_level(user: User, level: str) -> None:
     """Record the band this profile chose in that level's language.
 
@@ -202,7 +218,18 @@ def rename_profile(
             user.preferred_language = preferred_language
             user.preferred_level = restored
             _remember_level(user, restored)
+    # An exam goal belongs to one language: "NORSKPROVE_B1" cannot be the goal of
+    # an English profile. Switching language therefore clears a goal that the new
+    # language does not offer, rather than leaving the dashboard saying "nivel C1
+    # · preparando A1 · Norskprøven".
+    if user.target_exam and not _exam_belongs_to(db, user.target_exam, user.preferred_language):
+        user.target_exam = None
     if target_exam is not None:
+        if target_exam and not _exam_belongs_to(db, target_exam, user.preferred_language):
+            raise ProfileNameInvalid(
+                f"Exam '{target_exam}' is not part of "
+                f"{user.preferred_language}."
+            )
         user.target_exam = target_exam or None
     db.commit()
     return user
