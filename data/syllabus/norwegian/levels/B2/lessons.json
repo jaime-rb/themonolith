@@ -1,0 +1,101 @@
+{
+  "level": "B2",
+  "version": "1.0",
+  "lessons": [
+    {
+      "slug": "bli-passiv",
+      "title": "Passiv med bli og s-passiv",
+      "topic_id": "NO_PASSIVE_BLI",
+      "task_type": "MULTIPLE_CHOICE",
+      "difficulty": 4,
+      "estimated_minutes": 6,
+      "summary": "Velge mellom bli-passiv og s-passiv, og sette handlingen i fokus.",
+      "sections": [
+        {
+          "kind": "paragraph",
+          "text": "Norsk har to passivformer. Bli-passiven beskriver en handling eller en endring; s-passiven er vanligere i skriftlig, formelt språk og i generelle utsagn."
+        },
+        {
+          "kind": "table",
+          "title": "To passiver",
+          "headers": [
+            "Form",
+            "Eksempel",
+            "Bruk"
+          ],
+          "rows": [
+            [
+              "bli-passiv",
+              "Huset blir bygget.",
+              "handling, endring, ofte med agent"
+            ],
+            [
+              "s-passiv",
+              "Huset bygges.",
+              "generelt, formelt, regler og rutiner"
+            ]
+          ]
+        },
+        {
+          "kind": "examples",
+          "title": "I bruk",
+          "items": [
+            "Bilen blir reparert i morgen.",
+            "Loven vedtas i dag.",
+            "Det sies at han slutter."
+          ]
+        },
+        {
+          "kind": "rule",
+          "title": "Agenten er valgfri",
+          "items": [
+            "Har du en agent, bruker du «av»: Huset ble bygget av kommunen.",
+            "Passiv er riktig når den som handler er ukjent eller uvesentlig."
+          ]
+        },
+        {
+          "kind": "warning",
+          "text": "Bli-passiv tar partisipp med -et/-t: «blir bygget». Ikke infinitiv: «blir bygge».",
+          "title": "Vanlig feil"
+        }
+      ]
+    },
+    {
+      "slug": "relativsetning-som",
+      "title": "Relativsetninger med som",
+      "topic_id": "NO_RELATIVE_CLAUSES_SOM",
+      "task_type": "MULTIPLE_CHOICE",
+      "difficulty": 4,
+      "estimated_minutes": 5,
+      "summary": "Binde sammen to setninger med som, og vite når som kan sløyfes.",
+      "sections": [
+        {
+          "kind": "paragraph",
+          "text": "Norsk bruker «som» der engelsk bruker who, which eller that. Som kan være subjekt eller objekt i relativsetningen."
+        },
+        {
+          "kind": "examples",
+          "title": "I bruk",
+          "items": [
+            "Mannen som bor her, er lege. (som = subjekt)",
+            "Boka som jeg leste, var god. (som = objekt)",
+            "Boka jeg leste, var god. (som utelatt — også riktig)"
+          ]
+        },
+        {
+          "kind": "rule",
+          "title": "Når kan som sløyfes",
+          "items": [
+            "Som kan sløyfes når det er objekt i setningen.",
+            "Som må stå når det er subjekt: «Mannen som bor her» — ikke «Mannen bor her»."
+          ]
+        },
+        {
+          "kind": "warning",
+          "text": "Ikke oversett «where» med «hvor» i alle tilfeller: «byen hvor jeg vokste opp» er riktig, men «byen som jeg vokste opp i» er også vanlig.",
+          "title": "Merk"
+        }
+      ]
+    }
+  ]
+}

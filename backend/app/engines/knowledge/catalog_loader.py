@@ -239,12 +239,17 @@ def _load_shared(catalog: Catalog, shared_dir: Path) -> None:
 
 def _load_level_topics(catalog: Catalog, level_dir: Path, level: str) -> None:
     for path in sorted(level_dir.glob("*.json")):
+        # Every other *.json in the level folder is a topic file; the named ones
+        # are loaded by their own reader. lessons.json belongs to the lesson
+        # importer, so it must be skipped here rather than reported as a level
+        # file with no topics.
         if path.name in {
             "exam_structure.json",
             "learning_objectives.json",
             "writing_tasks.json",
             "listening_tasks.json",
             "speaking_tasks.json",
+            "lessons.json",
         }:
             continue
         payload = _read_json(path)

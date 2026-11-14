@@ -1,0 +1,181 @@
+{
+  "level": "A2",
+  "version": "1.0",
+  "lessons": [
+    {
+      "slug": "there-is-there-are",
+      "title": "There is / There are",
+      "topic_id": "THERE_IS_THERE_ARE",
+      "task_type": "MULTIPLE_CHOICE",
+      "difficulty": 1,
+      "estimated_minutes": 4,
+      "summary": "Say that something exists, and ask whether it does.",
+      "sections": [
+        {
+          "kind": "paragraph",
+          "text": "Use there is with one thing and there are with more than one. The verb agrees with the noun that follows it, not with anything before."
+        },
+        {
+          "kind": "rule",
+          "title": "The rule",
+          "items": [
+            "there is + singular or uncountable noun",
+            "there are + plural noun",
+            "Question: Is there…? / Are there…?",
+            "Negative: there isn't / there aren't"
+          ]
+        },
+        {
+          "kind": "examples",
+          "title": "In use",
+          "items": [
+            "There is a book on the table.",
+            "There are two chairs in the kitchen.",
+            "There isn't any milk.",
+            "Are there any questions?"
+          ]
+        },
+        {
+          "kind": "warning",
+          "text": "Do not use it is for existence. 'It is a book on the table' describes a known thing; 'There is a book' says it exists.",
+          "title": "Common mistake"
+        },
+        {
+          "kind": "tip",
+          "text": "In short answers, keep there: 'Yes, there are.' — not 'Yes, they are.'"
+        }
+      ]
+    },
+    {
+      "slug": "comparatives-and-superlatives",
+      "title": "Comparatives and superlatives",
+      "topic_id": "COMPARATIVES_AND_SUPERLATIVES",
+      "task_type": "MULTIPLE_CHOICE",
+      "difficulty": 2,
+      "estimated_minutes": 5,
+      "summary": "Compare two things, or name the extreme of a group.",
+      "sections": [
+        {
+          "kind": "paragraph",
+          "text": "Short adjectives take -er and -est; longer ones take more and most. The choice depends on the number of syllables and on the ending."
+        },
+        {
+          "kind": "table",
+          "title": "Forms",
+          "headers": [
+            "Adjective",
+            "Comparative",
+            "Superlative"
+          ],
+          "rows": [
+            [
+              "cheap",
+              "cheaper",
+              "the cheapest"
+            ],
+            [
+              "big",
+              "bigger",
+              "the biggest"
+            ],
+            [
+              "easy",
+              "easier",
+              "the easiest"
+            ],
+            [
+              "expensive",
+              "more expensive",
+              "the most expensive"
+            ],
+            [
+              "good",
+              "better",
+              "the best"
+            ],
+            [
+              "bad",
+              "worse",
+              "the worst"
+            ]
+          ]
+        },
+        {
+          "kind": "examples",
+          "title": "In use",
+          "items": [
+            "This bag is cheaper than that one.",
+            "She is the tallest student in the class.",
+            "Today is more difficult than yesterday."
+          ]
+        },
+        {
+          "kind": "rule",
+          "title": "Two things to remember",
+          "items": [
+            "Use than after a comparative: cheaper than, not cheaper that.",
+            "Use the before a superlative: the best, not best."
+          ]
+        },
+        {
+          "kind": "warning",
+          "text": "One-syllable adjectives ending in consonant + vowel + consonant double the last letter: big → bigger.",
+          "title": "Spelling"
+        }
+      ]
+    },
+    {
+      "slug": "conditionals-basics",
+      "title": "First and second conditionals",
+      "topic_id": "CONDITIONALS",
+      "task_type": "MULTIPLE_CHOICE",
+      "difficulty": 2,
+      "estimated_minutes": 5,
+      "summary": "Talk about real possibilities and imaginary situations.",
+      "sections": [
+        {
+          "kind": "paragraph",
+          "text": "A conditional has two parts: the if-clause and the result. The tense in each part depends on how real the situation is."
+        },
+        {
+          "kind": "table",
+          "title": "The two forms",
+          "headers": [
+            "Meaning",
+            "If-clause",
+            "Result"
+          ],
+          "rows": [
+            [
+              "Real, possible",
+              "present simple",
+              "will + infinitive"
+            ],
+            [
+              "Unreal, imaginary",
+              "past simple",
+              "would + infinitive"
+            ]
+          ]
+        },
+        {
+          "kind": "examples",
+          "title": "In use",
+          "items": [
+            "If it rains, we will stay at home.",
+            "If I had more time, I would learn the guitar."
+          ]
+        },
+        {
+          "kind": "warning",
+          "text": "Never put will in the if-clause: 'If it will rain' is wrong.",
+          "title": "Common mistake"
+        },
+        {
+          "kind": "tip",
+          "text": "The result can come first: 'We will stay at home if it rains.' The comma disappears when the if-clause comes second."
+        }
+      ]
+    }
+  ]
+}

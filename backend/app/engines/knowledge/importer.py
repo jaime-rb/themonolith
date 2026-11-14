@@ -21,6 +21,7 @@ from app.models import (
     Exercise,
     ExerciseItem,
     LearningObjective,
+    Lesson,
     Level,
     SpeakingTask,
     Topic,
@@ -41,6 +42,7 @@ class ImportReport:
     writing_tasks: int = 0
     listening_tasks: int = 0
     speaking_tasks: int = 0
+    lessons: int = 0
     warnings: list[dict[str, str]] = field(default_factory=list)
     errors: list[dict[str, str]] = field(default_factory=list)
 
@@ -55,6 +57,7 @@ class ImportReport:
             "writing_tasks": self.writing_tasks,
             "listening_tasks": self.listening_tasks,
             "speaking_tasks": self.speaking_tasks,
+            "lessons": self.lessons,
             "warnings": self.warnings,
             "errors": self.errors,
         }
@@ -161,10 +164,44 @@ def import_catalog(db: Session, syllabus_dir: Path) -> ImportReport:
     report.writing_tasks = _import_writing_tasks(db, catalog)
     report.listening_tasks = _import_listening_tasks(db, catalog, report)
     report.speaking_tasks = _import_speaking_tasks(db, catalog)
+    # Lessons are imported last: each one may reference a topic, and the topics
+    # must already be in the database for that reference to be checkable.
+    report.lessons = _import_lessons(db, syllabus_dir, report)
 
     seed_local_user(db)
     db.commit()
     return report
+
+
+def _import_lessons(db: Session, syllabus_dir: Path, report: ImportReport) -> int:
+    """Import lessons and report any that point at a topic that does not exist.
+
+    A dangling topic reference is a warning, not an error: the lesson is still
+    readable, but it will never be offered from a topic screen, so the author
+    needs to know.
+    """
+
+    from app.services.lessons import LessonError, import_lessons
+
+    try:
+        result = import_lessons(db, syllabus_dir)
+    except LessonError as exc:
+        report.warnings.append({"code": "invalid_lesson", "message": str(exc)})
+        return 0
+
+    known_topics = {
+        topic_id for (topic_id,) in db.execute(select(Topic.id)).all()
+    }
+    for lesson in db.scalars(select(Lesson)).all():
+        if lesson.topic_id and lesson.topic_id not in known_topics:
+            report.warnings.append(
+                {
+                    "code": "missing_lesson_topic",
+                    "message": f"{lesson.level_code}/{lesson.slug}: topic "
+                    f"'{lesson.topic_id}' is not in the catalogue",
+                }
+            )
+    return int(result["created"] + result["updated"])
 
 
 def _import_objectives(db: Session, catalog) -> int:

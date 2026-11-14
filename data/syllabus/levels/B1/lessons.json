@@ -1,0 +1,161 @@
+{
+  "level": "B1",
+  "version": "1.0",
+  "lessons": [
+    {
+      "slug": "present-perfect-vs-past-simple",
+      "title": "Present perfect or past simple?",
+      "topic_id": "PRESENT_TENSES",
+      "task_type": "MULTIPLE_CHOICE",
+      "difficulty": 3,
+      "estimated_minutes": 6,
+      "summary": "Choose between an experience and a finished moment in the past.",
+      "sections": [
+        {
+          "kind": "paragraph",
+          "text": "Both forms talk about the past. The difference is whether the time is finished or still open, and whether we say when it happened."
+        },
+        {
+          "kind": "rule",
+          "title": "Choose past simple when…",
+          "items": [
+            "the time is finished: yesterday, last year, in 2019",
+            "you say exactly when it happened",
+            "the event is closed and has no link to now"
+          ]
+        },
+        {
+          "kind": "rule",
+          "title": "Choose present perfect when…",
+          "items": [
+            "the time is not stated, or is still open: ever, never, already, yet",
+            "the result matters now, not the moment",
+            "you ask about experience: Have you ever…?"
+          ]
+        },
+        {
+          "kind": "examples",
+          "title": "The same idea, two ways",
+          "items": [
+            "I saw that film last week. (finished time)",
+            "I have seen that film. (experience, no time)",
+            "She has lived here for three years. (still true)",
+            "She lived here for three years. (finished)"
+          ]
+        },
+        {
+          "kind": "warning",
+          "text": "A phrase like yesterday forces the past simple. 'I have seen him yesterday' is never correct.",
+          "title": "Common mistake"
+        }
+      ]
+    },
+    {
+      "slug": "relative-clauses-who-which",
+      "title": "Relative clauses: who, which, that, where",
+      "topic_id": "RELATIVE_CLAUSES",
+      "task_type": "MULTIPLE_CHOICE",
+      "difficulty": 3,
+      "estimated_minutes": 6,
+      "summary": "Join two sentences by describing a person, thing or place.",
+      "sections": [
+        {
+          "kind": "paragraph",
+          "text": "A relative clause describes a noun. The pronoun at the start depends on what kind of noun it is, and on its role inside the clause."
+        },
+        {
+          "kind": "table",
+          "title": "Which pronoun",
+          "headers": [
+            "Noun",
+            "Pronoun",
+            "Example"
+          ],
+          "rows": [
+            [
+              "person",
+              "who / that",
+              "the man who lives next door"
+            ],
+            [
+              "thing",
+              "which / that",
+              "the book which I bought"
+            ],
+            [
+              "place",
+              "where",
+              "the town where I grew up"
+            ],
+            [
+              "possession",
+              "whose",
+              "the student whose essay won"
+            ]
+          ]
+        },
+        {
+          "kind": "examples",
+          "title": "Two sentences, one",
+          "items": [
+            "I met a woman. She works in television.",
+            "→ I met a woman who works in television.",
+            "This is the house. I was born there.",
+            "→ This is the house where I was born."
+          ]
+        },
+        {
+          "kind": "rule",
+          "title": "Defining or not",
+          "items": [
+            "Defining: the clause tells us which one — no commas.",
+            "Non-defining: extra information, already identified — commas, and that is not used."
+          ]
+        },
+        {
+          "kind": "warning",
+          "text": "Do not repeat the pronoun: 'the woman who she works here' has two subjects.",
+          "title": "Common mistake"
+        }
+      ]
+    },
+    {
+      "slug": "phrasal-verbs-basics",
+      "title": "Phrasal verbs",
+      "topic_id": "PHRASAL_VERBS",
+      "task_type": "MULTIPLE_CHOICE",
+      "difficulty": 3,
+      "estimated_minutes": 5,
+      "summary": "Read a verb + particle as one unit with its own meaning.",
+      "sections": [
+        {
+          "kind": "paragraph",
+          "text": "A phrasal verb is a verb plus a particle (on, off, up, out…). Its meaning is usually not the meaning of the two words added together."
+        },
+        {
+          "kind": "examples",
+          "title": "Meaning is not literal",
+          "items": [
+            "give up = stop trying (not 'give upward')",
+            "look after = take care of",
+            "turn down = refuse",
+            "put off = postpone"
+          ]
+        },
+        {
+          "kind": "rule",
+          "title": "Separable or not",
+          "items": [
+            "Separable: turn the music off / turn off the music.",
+            "With a pronoun it must split: turn it off, never 'turn off it'.",
+            "Inseparable: look after the children — never 'look the children after'."
+          ]
+        },
+        {
+          "kind": "tip",
+          "text": "Learn the particle with the verb and one short example. A list of verbs alone is memorised and forgotten."
+        }
+      ]
+    }
+  ]
+}

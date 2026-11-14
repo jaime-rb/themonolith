@@ -16,7 +16,7 @@ provider interface.
 
 ## Status
 
-- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 425 tests passing.
+- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 447 tests passing.
 - **Frontend:** React + TypeScript + Vite. Production build passing.
 - **Languages:** Cambridge English (A2–C2) and Norwegian / Norskprøven (A1–C1),
   chosen per profile. Each language keeps its own levels, content and history.
@@ -50,6 +50,10 @@ provider interface.
 - **Vocabulary:** word-level spaced repetition on a list you import yourself. No
   third-party word list is bundled. It also appears as a session step, and the
   dashboard reports the accuracy of each activity instead of a tick or a cross.
+- **Lessons:** the theory each task assumes, attached to a topic and a level
+  and offered from the practice screen before the exercise. Written for both
+  languages, with an exam-trap block per lesson and a coverage report showing
+  what is still missing.
 - **Rephrasing:** practise Cambridge key word transformations (Part 4) one
   structure at a time — inversion, cleft sentences, conditionals. The structure
   list is content you import, and each exercise is validated and corrected by
@@ -397,6 +401,8 @@ All endpoints are under `/api`.
 | GET | `/rephrasing/catalogue`, `/rephrasing/structures`, `/rephrasing/progress` | Transformation structures, grouped and filtered |
 | POST | `/rephrasing/mixed` | One item per structure: a varied set, most-needed structures first |
 | POST | `/rephrasing/generate` | Generate a validated key word transformation exercise for one structure |
+| GET | `/lessons`, `/lessons/{id}`, `/lessons/for-topic` | Lessons by level, topic or task; the lesson behind a topic |
+| GET | `/lessons/coverage` | How much of a level's catalogue has a lesson |
 
 Interactive documentation: <http://127.0.0.1:8000/docs>.
 
@@ -468,6 +474,8 @@ tolerance and rejection of invalid output).
 
 ## Documentation
 
+- `docs/lessons.md` — lessons, their block format and how a lesson reaches the
+  practice screen
 - `docs/languages.md` — the language dimension, level keys, what each exam
   examines and what is withheld from Norwegian
 - `docs/plan.md` — consolidated development plan (v1.1): statistics/evolution

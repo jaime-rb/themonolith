@@ -5,6 +5,7 @@ from app.api import (
     routes_catalog,
     routes_exercises,
     routes_health,
+    routes_lessons,
     routes_listening_speaking,
     routes_mock_exams,
     routes_profiles,
@@ -32,3 +33,4 @@ api_router.include_router(routes_transcription.router)
 api_router.include_router(routes_mock_exams.router)
 api_router.include_router(routes_vocabulary.router)
 api_router.include_router(routes_rephrasing.router)
+api_router.include_router(routes_lessons.router)

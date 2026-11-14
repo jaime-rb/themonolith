@@ -11,6 +11,9 @@ import type {
   ExerciseTypeStats,
   ExamOption,
   Health,
+  Lesson,
+  LessonCoverage,
+  LessonSummary,
   Level,
   ListeningPart,
   ListeningPaper,
@@ -473,6 +476,22 @@ export const api = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
+
+  // --- Lessons ------------------------------------------------------------
+
+  lessons: (params: { level?: string; topic_id?: string; task_type?: string; q?: string } = {}) =>
+    request<LessonSummary[]>(`/lessons${query(params)}`),
+
+  lesson: (lessonId: number) => request<Lesson>(`/lessons/${lessonId}`),
+
+  /** The lesson behind a topic, or null when the topic has none. */
+  lessonForTopic: (level: string, topicId: string) =>
+    request<{ lesson: Lesson | null }>(
+      `/lessons/for-topic${query({ level, topic_id: topicId })}`,
+    ),
+
+  lessonCoverage: (level: string) =>
+    request<LessonCoverage>(`/lessons/coverage${query({ level })}`),
 
   // --- Rephrasing ---------------------------------------------------------
 

@@ -1,0 +1,124 @@
+{
+  "level": "C1",
+  "version": "1.0",
+  "lessons": [
+    {
+      "slug": "avansert-setningsstruktur",
+      "title": "Uthevning og omstilling",
+      "topic_id": "NO_ADVANCED_SENTENCE_STRUCTURE",
+      "task_type": "MULTIPLE_CHOICE",
+      "difficulty": 5,
+      "estimated_minutes": 7,
+      "summary": "Flytte informasjon til slutten eller begynnelsen for å fremheve den.",
+      "sections": [
+        {
+          "kind": "paragraph",
+          "text": "Norsk kan fremheve informasjon ved å dele setningen i to (utbrytning) eller ved å flytte et ledd fram (omstilling). Dette er et tydelig trekk ved avansert, skriftlig norsk."
+        },
+        {
+          "kind": "table",
+          "title": "Tre virkemidler",
+          "headers": [
+            "Virkemiddel",
+            "Eksempel",
+            "Fremhever"
+          ],
+          "rows": [
+            [
+              "utbrytning med det",
+              "Det var han som gjorde det.",
+              "personen"
+            ],
+            [
+              "utbrytning med det … at",
+              "Det er viktig at vi kommer.",
+              "innholdet"
+            ],
+            [
+              "omstilling",
+              "I dag kommer hun ikke.",
+              "tiden"
+            ]
+          ]
+        },
+        {
+          "kind": "examples",
+          "title": "Fra nøytralt til fremhevet",
+          "items": [
+            "Han gjorde det. → Det var han som gjorde det.",
+            "Hun kommer ikke i dag. → I dag kommer hun ikke."
+          ]
+        },
+        {
+          "kind": "rule",
+          "title": "Etterpå følger relativsetning",
+          "items": [
+            "Utbrytning med «det var» tar «som» eller «at» etter: Det var han som …",
+            "Bare trykket flyttes, ikke betydningen: setningen sier det samme."
+          ]
+        },
+        {
+          "kind": "warning",
+          "text": "Etter «Det var han …» må du ha «som» eller «at»: «Det var han gjorde det» mangler bindeordet.",
+          "title": "Vanlig feil"
+        }
+      ]
+    },
+    {
+      "slug": "formelt-register",
+      "title": "Formelt register i skriftlig norsk",
+      "topic_id": "NO_FORMAL_REGISTER",
+      "task_type": "MULTIPLE_CHOICE",
+      "difficulty": 5,
+      "estimated_minutes": 6,
+      "summary": "Velge ord og strukturer som hører hjemme i sakprosa, ikke i tale.",
+      "sections": [
+        {
+          "kind": "paragraph",
+          "text": "Norsk skiller tydelig mellom muntlig og skriftlig stil. I en formell tekst forsvinner hverdagsord, sammentrekninger og løse uttrykk, og setningene blir tettere."
+        },
+        {
+          "kind": "table",
+          "title": "Muntlig og formelt",
+          "headers": [
+            "Muntlig",
+            "Formelt"
+          ],
+          "rows": [
+            [
+              "jeg tror kanskje at",
+              "det kan hevdes at"
+            ],
+            [
+              "veldig viktig",
+              "av avgjørende betydning"
+            ],
+            [
+              "man gjør det liksom",
+              "dette gjennomføres"
+            ],
+            [
+              "på en måte",
+              "i noen grad"
+            ]
+          ]
+        },
+        {
+          "kind": "rule",
+          "title": "Kjennetegn på formell stil",
+          "items": [
+            "Substantiv i stedet for verb: «økningen» heller enn «at det øker».",
+            "Passiv og upersonlige former: «det vises at».",
+            "Presise fagord i stedet for hverdagsord.",
+            "Ingen sammentrekninger eller fyllord."
+          ]
+        },
+        {
+          "kind": "warning",
+          "text": "Formell stil er ikke det samme som lange ord. En kort, presis setning er alltid bedre enn en lang, uklar.",
+          "title": "Merk"
+        }
+      ]
+    }
+  ]
+}

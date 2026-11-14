@@ -124,6 +124,23 @@ a table copy to change a cosmetic length would put real attempt history at risk
 for no behavioural gain. A fresh database created from the models gets the wider
 declared type; a migrated one keeps `VARCHAR(2)` and behaves identically.
 
+## What is kept per language
+
+Everything a learner sees is scoped to the language they are studying:
+
+| Surface | Scoped by |
+| --- | --- |
+| Dashboard KPIs and *Actividad reciente* | `build_dashboard` filters attempts by the level's language |
+| Attempt history (`GET /api/attempts` with no level) | the profile's language |
+| Lessons (`/lessons`) | `level_code`, so `B1` and `NO:B1` never mix |
+| Level and exam-goal pickers | the catalogue, filtered by `language` |
+| Vocabulary and rephrasing | **not yet** — see below |
+
+The dashboard and history filters are the two that were missing: a Norwegian
+profile used to see its old English attempts in both. The regression test seeds
+an attempt in each language, because a test without both would pass on an empty
+database and prove nothing.
+
 ## Not done yet
 
 - **Vocabulary and rephrasing have no `language` column yet.** Both tables are

@@ -1016,3 +1016,38 @@ export interface ExamStructure {
   version: string;
   structure: Record<string, unknown>;
 }
+
+/** One block of a lesson body. The renderer understands every `kind` here. */
+export type LessonSection =
+  | { kind: "paragraph"; title?: string; text: string }
+  | { kind: "rule" | "examples"; title?: string; items: string[] }
+  | { kind: "warning" | "tip"; title?: string; text: string }
+  | { kind: "steps"; title?: string; steps: string[] }
+  | { kind: "table"; title?: string; headers: string[]; rows: string[][] };
+
+export interface LessonSummary {
+  id: number;
+  level: string;
+  language: string;
+  slug: string;
+  title: string;
+  summary: string;
+  topic_id: string | null;
+  task_type: string;
+  difficulty: number;
+  estimated_minutes: number;
+  section_count: number;
+}
+
+export interface Lesson extends Omit<LessonSummary, "section_count"> {
+  sections: LessonSection[];
+  version?: string;
+}
+
+export interface LessonCoverage {
+  level: string;
+  topics: number;
+  with_lesson: number;
+  coverage: number;
+  missing: string[];
+}

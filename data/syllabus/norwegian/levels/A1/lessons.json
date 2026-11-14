@@ -1,0 +1,126 @@
+{
+  "level": "A1",
+  "version": "1.0",
+  "lessons": [
+    {
+      "slug": "verb-second-word-order",
+      "title": "Verb på andre plass (V2)",
+      "topic_id": "NO_V2_WORD_ORDER",
+      "task_type": "MULTIPLE_CHOICE",
+      "difficulty": 1,
+      "estimated_minutes": 5,
+      "summary": "Sette verbet på andre plass i en helsetning, også når noe annet enn subjektet kommer først.",
+      "sections": [
+        {
+          "kind": "paragraph",
+          "text": "I en norsk helsetning står det finitte verbet alltid på andre plass. Hvis setningen begynner med noe annet enn subjektet — et tidsuttrykk, et stedsuttrykk — kommer verbet likevel først, og subjektet flytter seg etter verbet."
+        },
+        {
+          "kind": "rule",
+          "title": "Regelen",
+          "items": [
+            "Plass 1: det som setningen begynner med (ofte et adverbial)",
+            "Plass 2: det finitte verbet — alltid",
+            "Plass 3: subjektet, hvis det ikke står på plass 1"
+          ]
+        },
+        {
+          "kind": "table",
+          "title": "Samme innhold, to rekkefølger",
+          "headers": [
+            "Uten fronting",
+            "Med fronting"
+          ],
+          "rows": [
+            [
+              "Jeg går på skolen i dag.",
+              "I dag går jeg på skolen."
+            ],
+            [
+              "Vi spiser middag nå.",
+              "Nå spiser vi middag."
+            ]
+          ]
+        },
+        {
+          "kind": "examples",
+          "title": "I bruk",
+          "items": [
+            "I morgen reiser hun til Bergen.",
+            "Etter jobben sykler vi hjem.",
+            "Derfor vil han ikke komme."
+          ]
+        },
+        {
+          "kind": "warning",
+          "text": "«I dag jeg går på skolen» er feil. Når setningen begynner med «I dag», må verbet komme før subjektet.",
+          "title": "Vanlig feil"
+        },
+        {
+          "kind": "tip",
+          "text": "Dette er den viktigste forskjellen fra engelsk i begynnernivå. Engelsk beholder subjektet først: 'Today I go to school'; norsk snur: «I dag går jeg på skolen»."
+        }
+      ]
+    },
+    {
+      "slug": "substantivsjanger",
+      "title": "Substantivets kjønn: en, ei, et",
+      "topic_id": "NO_NOUN_GENDER",
+      "task_type": "MULTIPLE_CHOICE",
+      "difficulty": 1,
+      "estimated_minutes": 4,
+      "summary": "Velge riktig artikkel: en, ei eller et.",
+      "sections": [
+        {
+          "kind": "paragraph",
+          "text": "Norske substantiv har tre kjønn: hankjønn, hunkjønn og intetkjønn. Artikkelen foran substantivet viser hvilket kjønn det har."
+        },
+        {
+          "kind": "table",
+          "title": "De tre kjønnene",
+          "headers": [
+            "Kjønn",
+            "Ubestemt form",
+            "Eksempel"
+          ],
+          "rows": [
+            [
+              "hankjønn",
+              "en",
+              "en bil"
+            ],
+            [
+              "hunkjønn",
+              "ei",
+              "ei bok (eller: en bok)"
+            ],
+            [
+              "intetkjønn",
+              "et",
+              "et hus"
+            ]
+          ]
+        },
+        {
+          "kind": "rule",
+          "title": "Hvordan vite kjønnet",
+          "items": [
+            "Kjønnet er en del av ordet — det finnes ingen regel som alltid virker.",
+            "Lær artikkelen sammen med ordet: ikke «bil», men «en bil».",
+            "Mange ord som slutter på -ing, -het, -else er hankjønn.",
+            "Mange ord som slutter på -eri, -um er intetkjønn."
+          ]
+        },
+        {
+          "kind": "warning",
+          "text": "Ei-formen er valgfri i bokmål for mange hunkjønnsord: «ei bok» og «en bok» er begge riktige. Men du må være konsekvent: ikke «en bok … boka» i samme tekst hvis du vil virke formell.",
+          "title": "Merk"
+        },
+        {
+          "kind": "tip",
+          "text": "Lær alltid ordet med artikkelen. Det er den eneste metoden som holder."
+        }
+      ]
+    }
+  ]
+}

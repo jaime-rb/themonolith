@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_profile
 from app.api.serializers import serialize_attempt
-from app.constants import LEVEL_CODES
+from app.constants import LEVEL_CODES, level_language, levels_for, normalise_level
 from app.db import get_db
 from app.models import AnswerKey, Attempt, Exercise, ExerciseItem, User
 from app.schemas.attempt import SubmitAttemptRequest
@@ -41,6 +41,12 @@ def submit(
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
+def _language_levels(language: str) -> list[str]:
+    """Every level key of one language, for a NOT IN / IN filter."""
+
+    return list(levels_for(language))
+
+
 @router.get("")
 def list_attempts(
     level: str | None = Query(default=None),
@@ -50,7 +56,7 @@ def list_attempts(
     db: Session = Depends(get_db),
 ) -> list[dict[str, object]]:
     if level:
-        level = level.upper()
+        level = normalise_level(level)
         if level not in LEVEL_CODES:
             raise HTTPException(status_code=400, detail=f"Unknown level '{level}'")
 
@@ -64,6 +70,12 @@ def list_attempts(
     )
     if level:
         stmt = stmt.where(Exercise.level_code == level)
+    else:
+        # With no level asked for, the history belongs to one language. Without
+        # this, a Norwegian profile listed its old English attempts, which is the
+        # same leak the dashboard had.
+        language = level_language(profile.preferred_level) if profile.preferred_level else "en"
+        stmt = stmt.where(Exercise.level_code.in_(_language_levels(language)))
 
     rows = db.execute(stmt).all()
     if topic_id:

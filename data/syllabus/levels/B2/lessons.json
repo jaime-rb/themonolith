@@ -1,0 +1,120 @@
+{
+  "level": "B2",
+  "version": "1.0",
+  "lessons": [
+    {
+      "slug": "passive-with-reporting-verbs",
+      "title": "Passive with reporting verbs",
+      "topic_id": "PASSIVE_REPORTING_B2",
+      "task_type": "KEY_WORD_TRANSFORMATION",
+      "difficulty": 4,
+      "estimated_minutes": 6,
+      "summary": "Report what people say without saying who said it.",
+      "sections": [
+        {
+          "kind": "paragraph",
+          "text": "When the source of a claim is unknown or unimportant, English moves the claim into subject position. This is very common in news and academic writing."
+        },
+        {
+          "kind": "table",
+          "title": "Two patterns",
+          "headers": [
+            "Active",
+            "Impersonal passive",
+            "It-passive"
+          ],
+          "rows": [
+            [
+              "They say he is rich.",
+              "He is said to be rich.",
+              "It is said that he is rich."
+            ],
+            [
+              "People think she left.",
+              "She is thought to have left.",
+              "It is thought that she left."
+            ]
+          ]
+        },
+        {
+          "kind": "rule",
+          "title": "The tense moves into the infinitive",
+          "items": [
+            "present claim → to + infinitive: is said to be",
+            "past claim → to have + participle: is said to have been",
+            "continuous claim → to be + -ing: is said to be working"
+          ]
+        },
+        {
+          "kind": "examples",
+          "title": "Part 4 style",
+          "items": [
+            "People believe the painting is a fake.",
+            "→ The painting is believed to be a fake.",
+            "They reported that the firm had moved abroad.",
+            "→ The firm was reported to have moved abroad."
+          ]
+        },
+        {
+          "kind": "warning",
+          "text": "The infinitive carries the time, not the first verb. 'is said to have been' for the past is the step candidates miss most.",
+          "title": "Exam trap"
+        }
+      ]
+    },
+    {
+      "slug": "wish-and-if-only",
+      "title": "Wish and if only",
+      "topic_id": "WISH_AND_IF_ONLY",
+      "task_type": "MULTIPLE_CHOICE",
+      "difficulty": 4,
+      "estimated_minutes": 6,
+      "summary": "Express regret about the present, the past or someone's behaviour.",
+      "sections": [
+        {
+          "kind": "paragraph",
+          "text": "Wish and if only take a tense one step back from reality. Which tense you use says what you regret."
+        },
+        {
+          "kind": "table",
+          "title": "What you regret",
+          "headers": [
+            "About",
+            "Form",
+            "Example"
+          ],
+          "rows": [
+            [
+              "the present",
+              "wish + past simple",
+              "I wish I had more time."
+            ],
+            [
+              "the past",
+              "wish + past perfect",
+              "I wish I had studied harder."
+            ],
+            [
+              "annoying behaviour",
+              "wish + would",
+              "I wish he would stop shouting."
+            ]
+          ]
+        },
+        {
+          "kind": "examples",
+          "title": "If only is stronger",
+          "items": [
+            "If only I knew the answer. (present regret)",
+            "If only I had known. (past regret)"
+          ]
+        },
+        {
+          "kind": "warning",
+          "text": "Wish + past perfect for the past — never 'I wish I studied harder yesterday'.",
+          "title": "Exam trap"
+        }
+      ]
+    }
+  ]
+}

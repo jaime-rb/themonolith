@@ -8,6 +8,7 @@ import { DashboardPage } from "./features/dashboard/DashboardPage";
 import { ErrorBankPage } from "./features/errors/ErrorBankPage";
 import { PracticePage } from "./features/exercises/PracticePage";
 import { HistoryPage } from "./features/history/HistoryPage";
+import { LessonsPage } from "./features/lessons/LessonsPage";
 import { ListeningPage } from "./features/listening/ListeningPage";
 import { MockExamsPage } from "./features/mock-exams/MockExamsPage";
 import { ProfilePickerPage } from "./features/profiles/ProfilePickerPage";
@@ -51,6 +52,7 @@ export default function App() {
           <Route path="session" element={<AdaptiveSessionPage />} />
           <Route path="practice" element={<TopicsPage />} />
           <Route path="practice/:topicId" element={<PracticePage />} />
+          <Route path="lessons" element={<LessonsPage />} />
           <Route path="grammar-vocabulary" element={<TopicsPage variant="catalog" />} />
           <Route
             path="rephrasing"

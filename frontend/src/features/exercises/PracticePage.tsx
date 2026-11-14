@@ -173,6 +173,15 @@ export function PracticePage() {
     void generate();
   }
 
+  // "Read this first": the lesson behind this topic at this level, if one has
+  // been authored. It is offered *before* the exercise because the exercise
+  // assumes exactly this theory.
+  const lessonState = useAsync(
+    () => (topicId ? api.lessonForTopic(level, topicId) : Promise.resolve(null)),
+    [level, topicId],
+  );
+  const lesson = lessonState.data?.lesson ?? null;
+
   const topic = topicState.data;
   const unavailableTopics =
     errorDetail && typeof errorDetail === "object" && "available_topics" in errorDetail
@@ -243,6 +252,19 @@ export function PracticePage() {
                 clave de respuestas y las explicaciones, y solo entonces te lo muestra.
               </p>
             </>
+          )}
+
+          {lesson && (
+            <div className="notice notice--info">
+              <strong>Lee la teoría antes de empezar</strong>
+              <p>
+                Este tema tiene una lección de {lesson.estimated_minutes} minutos que explica lo
+                que el ejercicio da por sabido: <em>{lesson.title}</em>.
+              </p>
+              <Link to={`/lessons?lesson=${lesson.slug}`} className="button button--small">
+                Leer la lección
+              </Link>
+            </div>
           )}
           <button type="button" className="button" onClick={() => void generate()}>
             Generar ejercicio

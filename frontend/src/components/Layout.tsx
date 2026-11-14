@@ -8,6 +8,7 @@ import { ProfileMenu } from "./ProfileMenu";
 const navigation = [
   { to: "/", label: "Panel", end: true },
   { to: "/session", label: "Sesión adaptativa" },
+  { to: "/lessons", label: "Lecciones" },
   { to: "/practice", label: "Práctica" },
   { to: "/grammar-vocabulary", label: "Gramática y vocabulario" },
   // Key word transformation is a Cambridge Part 4 task. Norskprøven has no

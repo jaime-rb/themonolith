@@ -1,0 +1,90 @@
+{
+  "level": "C2",
+  "version": "1.0",
+  "lessons": [
+    {
+      "slug": "fronting-and-emphasis",
+      "title": "Fronting and emphasis",
+      "topic_id": "FRONTING_AND_EMPHASIS",
+      "task_type": "MULTIPLE_CHOICE",
+      "difficulty": 5,
+      "estimated_minutes": 7,
+      "summary": "Move a phrase to the front to give it weight, and keep the word order legal.",
+      "sections": [
+        {
+          "kind": "paragraph",
+          "text": "Fronting takes a phrase that would normally follow the verb and puts it first. It is a marker of formal and literary style, and it changes how the sentence has to be built."
+        },
+        {
+          "kind": "examples",
+          "title": "Fronted complements and adverbials",
+          "items": [
+            "A wonderful thing, this coffee. (fronted complement)",
+            "Down the hill came the children. (fronted adverbial, full inversion)",
+            "That proposal I simply cannot accept. (fronted object, no inversion)"
+          ]
+        },
+        {
+          "kind": "rule",
+          "title": "Three outcomes, decided by what is fronted",
+          "items": [
+            "Adverbial of place after a verb of movement → full inversion: came the children.",
+            "Fronted object → no inversion, but the object is stressed: That proposal I cannot accept.",
+            "Fronted negative adverbial → subject–auxiliary inversion: Never have I seen."
+          ]
+        },
+        {
+          "kind": "warning",
+          "text": "Fronting a plain object does not invert: 'That proposal I cannot accept'. Inversion there produces nonsense, which is how examiners spot it.",
+          "title": "Exam trap"
+        },
+        {
+          "kind": "tip",
+          "text": "Fronting is a stylistic choice, not a grammar exercise: use it once or twice in a formal text, never in every sentence."
+        }
+      ]
+    },
+    {
+      "slug": "subjunctive-formal",
+      "title": "The subjunctive in formal English",
+      "topic_id": "SUBJUNCTIVE_AND_FORMAL_STRUCTURES",
+      "task_type": "MULTIPLE_CHOICE",
+      "difficulty": 5,
+      "estimated_minutes": 6,
+      "summary": "Use the base form after insist, demand, suggest and similar verbs.",
+      "sections": [
+        {
+          "kind": "paragraph",
+          "text": "After a small group of verbs and adjectives expressing demand or importance, formal English uses the base form of the verb for every person — no -s, no past, no auxiliary."
+        },
+        {
+          "kind": "examples",
+          "title": "Base form, whatever the subject",
+          "items": [
+            "They insisted that he leave immediately.",
+            "It is essential that she be informed.",
+            "We recommend that the committee reconsider."
+          ]
+        },
+        {
+          "kind": "rule",
+          "title": "Triggers",
+          "items": [
+            "Verbs: insist, demand, suggest, propose, recommend, request, require.",
+            "Adjectives: essential, vital, important, necessary, crucial.",
+            "After these, the that-clause takes the base form."
+          ]
+        },
+        {
+          "kind": "warning",
+          "text": "'They insisted that he leaves' is the ordinary indicative and is acceptable in informal English; the exam wants the formal subjunctive 'he leave'.",
+          "title": "Register matters"
+        },
+        {
+          "kind": "tip",
+          "text": "Only in the that-clause. 'They insisted on leaving' is a different structure."
+        }
+      ]
+    }
+  ]
+}

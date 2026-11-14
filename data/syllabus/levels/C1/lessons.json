@@ -1,0 +1,133 @@
+{
+  "level": "C1",
+  "version": "1.0",
+  "lessons": [
+    {
+      "slug": "inversion-after-negative-adverbials",
+      "title": "Inversion after negative adverbials",
+      "topic_id": "INVERSION",
+      "task_type": "KEY_WORD_TRANSFORMATION",
+      "difficulty": 4,
+      "estimated_minutes": 6,
+      "summary": "Front a negative adverbial and reverse subject and auxiliary.",
+      "sections": [
+        {
+          "kind": "paragraph",
+          "text": "Formal English can begin a sentence with a negative or limiting adverbial. When it does, the subject and the auxiliary swap places, exactly as in a question."
+        },
+        {
+          "kind": "table",
+          "title": "The pattern",
+          "headers": [
+            "Adverbial",
+            "Neutral",
+            "Inverted"
+          ],
+          "rows": [
+            [
+              "Never",
+              "I have never seen such a view.",
+              "Never have I seen such a view."
+            ],
+            [
+              "At no time",
+              "He did not mention it.",
+              "At no time did he mention it."
+            ],
+            [
+              "Not only",
+              "She wrote the book and edited it.",
+              "Not only did she write the book, she edited it."
+            ],
+            [
+              "Hardly… when",
+              "We had hardly arrived when it rained.",
+              "Hardly had we arrived when it rained."
+            ]
+          ]
+        },
+        {
+          "kind": "rule",
+          "title": "This is not optional",
+          "items": [
+            "Auxiliary before subject: did he, have I, had we.",
+            "If the neutral sentence has no auxiliary, add do/does/did.",
+            "The main verb stays after the subject: did he mention, not did he mentioned."
+          ]
+        },
+        {
+          "kind": "warning",
+          "text": "Inversion moves the auxiliary, not the whole verb. 'At no time mentioned he' is the classic error.",
+          "title": "Exam trap"
+        },
+        {
+          "kind": "tip",
+          "text": "In Part 4 this pattern almost always needs an auxiliary you must supply yourself: 'Never ___ such a view' → 'have I seen'."
+        }
+      ]
+    },
+    {
+      "slug": "cleft-sentences",
+      "title": "Cleft sentences",
+      "topic_id": "CLEFT_SENTENCES",
+      "task_type": "KEY_WORD_TRANSFORMATION",
+      "difficulty": 4,
+      "estimated_minutes": 6,
+      "summary": "Put the important information at the end by splitting the sentence.",
+      "sections": [
+        {
+          "kind": "paragraph",
+          "text": "A cleft sentence splits one idea into two clauses so that the new or important part lands at the end, where English puts emphasis."
+        },
+        {
+          "kind": "table",
+          "title": "Three patterns",
+          "headers": [
+            "Pattern",
+            "Example",
+            "Emphasises"
+          ],
+          "rows": [
+            [
+              "It is/was … that",
+              "It was Maria who called.",
+              "the person"
+            ],
+            [
+              "What … is/was",
+              "What I need is a holiday.",
+              "the thing"
+            ],
+            [
+              "All … is/was",
+              "All she did was laugh.",
+              "the only action"
+            ]
+          ]
+        },
+        {
+          "kind": "examples",
+          "title": "From neutral to cleft",
+          "items": [
+            "Maria called me. → It was Maria who called me.",
+            "I need a holiday. → What I need is a holiday."
+          ]
+        },
+        {
+          "kind": "rule",
+          "title": "What a key word tells you",
+          "items": [
+            "Word 'what' in the gap → expect What … is/was.",
+            "Word 'it' → expect It was … that/who.",
+            "Word 'all' → expect All … is/was, and the verb loses its tense: was laugh."
+          ]
+        },
+        {
+          "kind": "warning",
+          "text": "After All … was, the verb is the bare infinitive: 'All she did was laugh', not 'was laughed'.",
+          "title": "Exam trap"
+        }
+      ]
+    }
+  ]
+}

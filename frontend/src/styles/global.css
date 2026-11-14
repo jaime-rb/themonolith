@@ -1409,6 +1409,83 @@ textarea {
   color: #6d4a0f;
 }
 
+/* ---------- Lessons ---------- */
+
+.lesson__meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.lesson__body {
+  display: grid;
+  gap: 18px;
+  max-width: 72ch;
+}
+
+.lesson__body h3 {
+  margin: 0 0 6px;
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+
+.lesson__body p {
+  margin: 0;
+  line-height: 1.65;
+}
+
+.lesson__rule,
+.lesson__examples,
+.lesson__steps,
+.lesson__table {
+  border-left: 3px solid var(--accent);
+  padding-left: 14px;
+}
+
+.lesson__rule ul,
+.lesson__examples ul,
+.lesson__steps ol {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  line-height: 1.55;
+}
+
+/* An example is quoted material, so it is set apart from the explanation. */
+.lesson__examples code {
+  background: var(--surface-2);
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 0.86rem;
+  white-space: pre-wrap;
+}
+
+.lesson__table {
+  overflow-x: auto;
+}
+
+.lesson__table table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.86rem;
+}
+
+.lesson__table th,
+.lesson__table td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.lesson__table th {
+  color: var(--muted);
+  font-weight: 600;
+}
+
 .result-count {
   margin: 0;
 }

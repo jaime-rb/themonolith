@@ -1,0 +1,148 @@
+{
+  "level": "A2",
+  "version": "1.0",
+  "lessons": [
+    {
+      "slug": "bestemt-form",
+      "title": "Bestemt form av substantiv",
+      "topic_id": "NO_DEFINITE_FORMS",
+      "task_type": "MULTIPLE_CHOICE",
+      "difficulty": 2,
+      "estimated_minutes": 5,
+      "summary": "Sette bestemt form som endelse på substantivet, og bruke dobbel bestemmelse med adjektiv.",
+      "sections": [
+        {
+          "kind": "paragraph",
+          "text": "Norsk markerer bestemthet med en endelse på substantivet, ikke med en egen artikkel slik engelsk gjør. Når et adjektiv står foran, kommer i tillegg en egen artikkel."
+        },
+        {
+          "kind": "table",
+          "title": "Ubestemt og bestemt",
+          "headers": [
+            "Kjønn",
+            "Ubestemt",
+            "Bestemt"
+          ],
+          "rows": [
+            [
+              "en",
+              "en bil",
+              "bilen"
+            ],
+            [
+              "ei",
+              "ei bok",
+              "boka"
+            ],
+            [
+              "et",
+              "et hus",
+              "huset"
+            ],
+            [
+              "flertall",
+              "biler",
+              "bilene"
+            ]
+          ]
+        },
+        {
+          "kind": "rule",
+          "title": "Dobbel bestemmelse",
+          "items": [
+            "Adjektiv + substantiv i bestemt form tar både artikkel og endelse.",
+            "den røde bilen, det store huset, de gamle bøkene.",
+            "Artikkelen retter seg etter kjønnet: den (en/ei), det (et), de (flertall)."
+          ]
+        },
+        {
+          "kind": "examples",
+          "title": "I bruk",
+          "items": [
+            "Jeg kjøpte bilen i går.",
+            "Den nye bilen er rød.",
+            "Huset vi bor i, er gammelt."
+          ]
+        },
+        {
+          "kind": "warning",
+          "text": "«den bil» alene er feil. Enten «bilen» eller «den røde bilen» — artikkelen krever adjektiv eller en annen beskrivelse imellom.",
+          "title": "Vanlig feil"
+        }
+      ]
+    },
+    {
+      "slug": "preteritum",
+      "title": "Preteritum: fortid",
+      "topic_id": "NO_PAST_TENSE",
+      "task_type": "MULTIPLE_CHOICE",
+      "difficulty": 2,
+      "estimated_minutes": 5,
+      "summary": "Fortelle om avsluttede hendelser med regelmessige og uregelmessige verb.",
+      "sections": [
+        {
+          "kind": "paragraph",
+          "text": "Preteritum brukes om noe som skjedde og ble avsluttet i fortiden. Regelmessige verb får endelsen -et, -te eller -de; uregelmessige må læres."
+        },
+        {
+          "kind": "table",
+          "title": "Regelmessige og uregelmessige",
+          "headers": [
+            "Infinitiv",
+            "Preteritum",
+            "Type"
+          ],
+          "rows": [
+            [
+              "å jobbe",
+              "jobbet",
+              "regelmessig (-et)"
+            ],
+            [
+              "å kjøpe",
+              "kjøpte",
+              "regelmessig (-te)"
+            ],
+            [
+              "å prøve",
+              "prøvde",
+              "regelmessig (-de)"
+            ],
+            [
+              "å gå",
+              "gikk",
+              "uregelmessig"
+            ],
+            [
+              "å være",
+              "var",
+              "uregelmessig"
+            ]
+          ]
+        },
+        {
+          "kind": "examples",
+          "title": "I bruk",
+          "items": [
+            "Jeg jobbet sent i går.",
+            "Vi gikk på kino på lørdag.",
+            "Hun var syk forrige uke."
+          ]
+        },
+        {
+          "kind": "rule",
+          "title": "Når preteritum, når perfektum",
+          "items": [
+            "Preteritum når tiden er avsluttet: i går, forrige uke, i 2019.",
+            "Perfektum (har + partisipp) når tiden ikke er nevnt eller fortsatt gjelder."
+          ]
+        },
+        {
+          "kind": "warning",
+          "text": "Med et avsluttet tidsuttrykk må du bruke preteritum: «Jeg har jobbet i går» er feil.",
+          "title": "Vanlig feil"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "level": "B1",
+  "version": "1.0",
+  "lessons": [
+    {
+      "slug": "perfektum",
+      "title": "Perfektum: har + partisipp",
+      "topic_id": "NO_PERFECT_TENSE",
+      "task_type": "MULTIPLE_CHOICE",
+      "difficulty": 3,
+      "estimated_minutes": 6,
+      "summary": "Bruke perfektum om erfaringer og om noe som fortsatt gjelder.",
+      "sections": [
+        {
+          "kind": "paragraph",
+          "text": "Perfektum dannes med har eller hadde pluss partisipp, og brukes når tiden ikke er avsluttet, når det ikke er sagt når noe skjedde, eller når resultatet gjelder nå."
+        },
+        {
+          "kind": "table",
+          "title": "Form",
+          "headers": [
+            "Tid",
+            "Form",
+            "Eksempel"
+          ],
+          "rows": [
+            [
+              "perfektum",
+              "har + partisipp",
+              "Jeg har bodd her i tre år."
+            ],
+            [
+              "pluskvamperfektum",
+              "hadde + partisipp",
+              "Hun hadde reist før jeg kom."
+            ]
+          ]
+        },
+        {
+          "kind": "examples",
+          "title": "I bruk",
+          "items": [
+            "Jeg har aldri vært i Japan.",
+            "Vi har bodd i Oslo siden 2020.",
+            "Han hadde ikke sett filmen før."
+          ]
+        },
+        {
+          "kind": "rule",
+          "title": "Signalord for perfektum",
+          "items": [
+            "aldri, alltid, ofte, ennå, ennå ikke, siden, i (tre år)",
+            "Signalord for preteritum: i går, i fjor, forrige uke, i 2019"
+          ]
+        },
+        {
+          "kind": "warning",
+          "text": "«siden» tar perfektum: «Jeg har bodd her siden 2019». «for … siden» tar preteritum: «Jeg flyttet hit for tre år siden».",
+          "title": "Fellen i eksamen"
+        }
+      ]
+    },
+    {
+      "slug": "leddsetning-ordstilling",
+      "title": "Ordstilling i leddsetninger",
+      "topic_id": "NO_SUBORDINATE_ORDER",
+      "task_type": "MULTIPLE_CHOICE",
+      "difficulty": 3,
+      "estimated_minutes": 6,
+      "summary": "Plassere ikke og setningsadverb før verbet etter fordi, at og hvis.",
+      "sections": [
+        {
+          "kind": "paragraph",
+          "text": "I en helsetning kommer «ikke» etter verbet: «Jeg vet ikke». I en leddsetning kommer «ikke» foran verbet: «fordi jeg ikke vet». Dette er den viktigste ordstillingsforskjellen mellom helsetning og leddsetning."
+        },
+        {
+          "kind": "table",
+          "title": "Helsetning og leddsetning",
+          "headers": [
+            "Type",
+            "Eksempel"
+          ],
+          "rows": [
+            [
+              "helsetning",
+              "Jeg vet ikke svaret."
+            ],
+            [
+              "leddsetning",
+              "Jeg tror at jeg ikke vet svaret."
+            ],
+            [
+              "helsetning",
+              "Han kommer ikke i dag."
+            ],
+            [
+              "leddsetning",
+              "Hvis han ikke kommer, …"
+            ]
+          ]
+        },
+        {
+          "kind": "rule",
+          "title": "Ordstillingen i leddsetningen",
+          "items": [
+            "subjekt → setningsadverb (ikke, aldri, ofte) → verb → resten",
+            "Gjelder etter bindeordene: at, fordi, hvis, når, selv om, mens, før, etter at.",
+            "I helsetningen er rekkefølgen subjekt → verb → ikke."
+          ]
+        },
+        {
+          "kind": "examples",
+          "title": "I bruk",
+          "items": [
+            "Jeg vet at hun ikke kommer.",
+            "Vi drar hjem når vi er ferdige.",
+            "Selv om det ikke regner, tar vi bussen."
+          ]
+        },
+        {
+          "kind": "warning",
+          "text": "Ikke bruk helsetningsordstilling etter «at»: «Jeg tror at han kommer ikke» er feil. Riktig: «Jeg tror at han ikke kommer».",
+          "title": "Vanlig feil"
+        }
+      ]
+    }
+  ]
+}

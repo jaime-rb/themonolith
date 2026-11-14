@@ -25,7 +25,7 @@ from app.constants import (
 from app.db import SessionLocal
 from app.engines.exercise.llm import prompts
 from app.engines.exercise.validator import validate_exercise
-from app.models import Attempt, Topic
+from app.models import Attempt, Topic, User
 
 
 # ---------------------------------------------------------------------------
@@ -315,32 +315,93 @@ def test_a_profile_cannot_claim_an_unknown_language(client: TestClient):
 # ---------------------------------------------------------------------------
 
 
-def test_the_dashboard_reports_one_language_only(client: TestClient):
-    """KPIs and recent activity are per language, not per profile.
+def _seed_attempt(profile_id: int, *, level: str, title: str, topic_id: str) -> str:
+    """Store one exercise and one answered attempt, without a model.
 
-    Before this filter a Norwegian profile saw English attempts in its activity
-    list, and its accuracy averaged two different exams.
+    Written straight to the database so the test can create attempts in two
+    languages deterministically: the stub provider cannot write a Norwegian
+    exercise, and the point here is the filter, not the generation.
     """
 
-    profile_id = _profile_id(client)
+    from uuid import uuid4
 
-    english = client.get("/api/progress/summary", params={"level": "B1"}).json()
-    norwegian = client.get("/api/progress/summary", params={"level": "NO:B1"}).json()
+    from app.models import AnswerKey, Exercise, ExerciseItem
 
-    assert english["level"] == "B1"
-    assert norwegian["level"] == "NO:B1"
+    exercise_id = uuid4().hex
+    with SessionLocal() as db:
+        db.add(
+            Exercise(
+                id=exercise_id,
+                level_code=level,
+                skill="READING",
+                exercise_type="MULTIPLE_CHOICE",
+                title=title,
+                instructions="Choose one.",
+                difficulty=2,
+                topic_ids=[topic_id],
+            )
+        )
+        item = ExerciseItem(
+            id=f"{exercise_id}-1",
+            exercise_id=exercise_id,
+            position=1,
+            item_type="MULTIPLE_CHOICE",
+            prompt="Pick one.",
+            options=["a", "b"],
+            metadata_json={},
+        )
+        item.answer_key = AnswerKey(accepted_answers=["a"], explanation="a")
+        db.add(item)
+        db.add(
+            Attempt(
+                id=uuid4().hex,
+                user_id=profile_id,
+                exercise_id=exercise_id,
+                item_id=f"{exercise_id}-1",
+                topic_ids=[topic_id],
+                answer="a",
+                is_correct=True,
+                score=1.0,
+                max_score=1.0,
+                feedback="ok",
+            )
+        )
+        db.commit()
+    return exercise_id
 
-    # Activity rows carry their level; each language's list must only hold its
-    # own. A level key is bare for English and prefixed for anything else.
-    for row in english["recent_activities"]:
-        assert ":" not in row["level"], f"English dashboard listed {row['level']}"
-    for row in norwegian["recent_activities"]:
-        assert ":" in row["level"], f"Norwegian dashboard listed {row['level']}"
 
-    # The totals cannot exceed what that language alone accounts for.
-    assert english["totals"]["attempts"] + norwegian["totals"]["attempts"] <= _all_attempts(
-        profile_id
+def test_the_dashboard_reports_one_language_only(isolated_client: TestClient):
+    """KPIs and activity are per language, proved with attempts in both.
+
+    A profile that has practised both languages must see only the active one’s
+    activity; without the filter its list mixed the two and its accuracy
+    averaged two different exams.
+    """
+
+    profile_id = isolated_client.get("/api/profiles/me").json()["profile"]["id"]
+
+    english_id = _seed_attempt(
+        profile_id, level="B1", title="English activity", topic_id="PAST_PERFECT"
     )
+    norwegian_id = _seed_attempt(
+        profile_id, level="NO:A1", title="Norsk aktivitet", topic_id="NO_V2_WORD_ORDER"
+    )
+
+    english = isolated_client.get("/api/progress/summary", params={"level": "B1"}).json()
+    norwegian = isolated_client.get("/api/progress/summary", params={"level": "NO:A1"}).json()
+
+    assert english["totals"]["attempts"] == 1
+    assert norwegian["totals"]["attempts"] == 1
+
+    english_ids = {row["exercise_id"] for row in english["recent_activities"]}
+    norwegian_ids = {row["exercise_id"] for row in norwegian["recent_activities"]}
+    assert english_ids == {english_id}
+    assert norwegian_ids == {norwegian_id}
+    assert english_ids.isdisjoint(norwegian_ids)
+
+    # The history endpoint leaks too if it is not scoped, so check it as well.
+    english_history = isolated_client.get("/api/attempts", params={"level": "B1"}).json()
+    assert {row["exercise_id"] for row in english_history} == {english_id}
 
 
 def _all_attempts(profile_id: int) -> int:
@@ -352,6 +413,27 @@ def _all_attempts(profile_id: int) -> int:
 
 def _profile_id(client: TestClient) -> int:
     return client.get("/api/profiles/me").json()["profile"]["id"]
+
+
+def test_history_without_a_level_stays_in_one_language(isolated_client: TestClient):
+    """The Historial screen asks for a level, but the endpoint must not leak
+    when a caller omits it."""
+
+    profile_id = isolated_client.get("/api/profiles/me").json()["profile"]["id"]
+    with SessionLocal() as db:
+        user = db.get(User, profile_id)
+        user.preferred_language = "no"
+        user.preferred_level = "NO:A1"
+        user.level_by_language = {"no": "NO:A1"}
+        db.commit()
+
+    _seed_attempt(profile_id, level="NO:A1", title="Norsk", topic_id="NO_V2_WORD_ORDER")
+    _seed_attempt(profile_id, level="B1", title="English", topic_id="PAST_PERFECT")
+
+    rows = isolated_client.get("/api/attempts").json()
+
+    assert rows, "the Norwegian attempt should be listed"
+    assert all(":" in row["level"] for row in rows), [row["level"] for row in rows]
 
 
 def test_norwegian_topics_only_declare_their_own_levels():
