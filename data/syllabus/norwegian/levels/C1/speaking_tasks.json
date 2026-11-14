@@ -1,0 +1,29 @@
+{
+  "level": "C1",
+  "version": "1.0",
+  "tasks": [
+    {
+      "id": "NO-C1-SPEAK-01",
+      "part": 1,
+      "task_type": "DISCUSSION",
+      "title": "Drøfting",
+      "instructions": "Drøft om offentlige tjenester bør bli digitale for alle.",
+      "prompts": [
+        "Hvilke grupper kan bli utelatt?",
+        "Hvilke tiltak kan hjelpe?",
+        "Hva mener du?"
+      ],
+      "preparation_seconds": 60,
+      "speaking_seconds": 105,
+      "min_words": 56,
+      "criteria": [
+        "Content",
+        "Fluency",
+        "Language"
+      ],
+      "topics": [
+        "NO_ACADEMIC_VOCABULARY"
+      ]
+    }
+  ]
+}

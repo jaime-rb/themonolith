@@ -1,0 +1,170 @@
+{
+  "level": "B1",
+  "exam_type_id": "NORSKPROVE_B1",
+  "name": "Norskprøven",
+  "version": "pilot",
+  "status": "pilot",
+  "total_duration_minutes": 130,
+  "notes": [
+    "Pilot structure based on the public description of Norskprøven. Verify part counts and timings against the current HK-dir handbook before relying on them.",
+    "Norskprøven has no separate grammar or key word transformation paper, so those formats are not used."
+  ],
+  "sections": [
+    {
+      "skill": "READING",
+      "name": "Leseforståelse",
+      "duration_minutes": 50,
+      "parts": [
+        {
+          "part": 1,
+          "name": "Short texts",
+          "task_type": "MULTIPLE_CHOICE",
+          "item_count": 6,
+          "exercise_types": [
+            "MULTIPLE_CHOICE"
+          ],
+          "instructions": "Les teksten eller lytt til opptaket og velg riktig svar."
+        },
+        {
+          "part": 2,
+          "name": "Matching",
+          "task_type": "MATCHING",
+          "item_count": 6,
+          "exercise_types": [
+            "MATCHING"
+          ],
+          "instructions": "Koble hvert utsagn til riktig tekst eller person."
+        },
+        {
+          "part": 3,
+          "name": "Gapped text",
+          "task_type": "GAPPED_TEXT",
+          "item_count": 6,
+          "exercise_types": [
+            "GAPPED_TEXT"
+          ],
+          "instructions": "Velg setningen som passer i hvert hull."
+        },
+        {
+          "part": 4,
+          "name": "Long text",
+          "task_type": "MULTIPLE_CHOICE",
+          "item_count": 6,
+          "exercise_types": [
+            "MULTIPLE_CHOICE"
+          ],
+          "instructions": "Les teksten eller lytt til opptaket og velg riktig svar."
+        }
+      ]
+    },
+    {
+      "skill": "LISTENING",
+      "name": "Lytteforståelse",
+      "duration_minutes": 35,
+      "parts": [
+        {
+          "part": 1,
+          "name": "Short recordings",
+          "task_type": "MULTIPLE_CHOICE",
+          "item_count": 6,
+          "exercise_types": [
+            "MULTIPLE_CHOICE"
+          ],
+          "instructions": "Les teksten eller lytt til opptaket og velg riktig svar."
+        },
+        {
+          "part": 2,
+          "name": "Longer recording",
+          "task_type": "MULTIPLE_CHOICE",
+          "item_count": 6,
+          "exercise_types": [
+            "MULTIPLE_CHOICE"
+          ],
+          "instructions": "Les teksten eller lytt til opptaket og velg riktig svar."
+        },
+        {
+          "part": 3,
+          "name": "True or false",
+          "task_type": "TRUE_FALSE",
+          "item_count": 6,
+          "exercise_types": [
+            "TRUE_FALSE"
+          ],
+          "instructions": "Avgjør om påstanden er riktig eller gal ut fra teksten."
+        }
+      ]
+    },
+    {
+      "skill": "WRITING",
+      "name": "Skriftlig fremstilling",
+      "duration_minutes": 60,
+      "assessment": {
+        "criteria": [
+          "Content",
+          "Organisation",
+          "Language"
+        ]
+      },
+      "parts": [
+        {
+          "part": 1,
+          "name": "Email",
+          "task_type": "WRITING_TASK",
+          "item_count": 1,
+          "exercise_types": [
+            "WRITING_TASK"
+          ],
+          "min_words": 80,
+          "max_words": 120,
+          "instructions": "Skriv teksten. Husk å svare på alle punktene i oppgaven."
+        },
+        {
+          "part": 2,
+          "name": "Article",
+          "task_type": "WRITING_TASK",
+          "item_count": 1,
+          "exercise_types": [
+            "WRITING_TASK"
+          ],
+          "min_words": 120,
+          "max_words": 160,
+          "instructions": "Skriv teksten. Husk å svare på alle punktene i oppgaven."
+        }
+      ]
+    },
+    {
+      "skill": "SPEAKING",
+      "name": "Muntlig",
+      "duration_minutes": 20,
+      "assessment": {
+        "criteria": [
+          "Content",
+          "Fluency",
+          "Language"
+        ]
+      },
+      "parts": [
+        {
+          "part": 1,
+          "name": "Interview",
+          "task_type": "INTERVIEW",
+          "item_count": 5,
+          "exercise_types": [
+            "SPEAKING_TASK"
+          ],
+          "instructions": "Snakk om temaet. Du blir vurdert etter innhold, flyt og språk."
+        },
+        {
+          "part": 2,
+          "name": "Long turn",
+          "task_type": "LONG_TURN",
+          "item_count": 3,
+          "exercise_types": [
+            "SPEAKING_TASK"
+          ],
+          "instructions": "Snakk om temaet. Du blir vurdert etter innhold, flyt og språk."
+        }
+      ]
+    }
+  ]
+}

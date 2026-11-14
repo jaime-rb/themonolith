@@ -1,0 +1,24 @@
+{
+  "level": "B1",
+  "version": "1.0",
+  "objectives": [
+    {
+      "id": "NO-B1-LO-01",
+      "statement": "Distinguish perfektum from preteritum in spoken and written Norwegian.",
+      "skill": "READING",
+      "topics": [
+        "NO_PERFECT_TENSE"
+      ],
+      "success_criteria": "Selects the correct tense in experience and finished-event contexts."
+    },
+    {
+      "id": "NO-B1-LO-02",
+      "statement": "Place negation correctly in subordinate clauses.",
+      "skill": "WRITING",
+      "topics": [
+        "NO_SUBORDINATE_ORDER"
+      ],
+      "success_criteria": "Puts ikke before the verb after fordi, at and hvis."
+    }
+  ]
+}

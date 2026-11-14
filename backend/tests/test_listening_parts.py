@@ -11,7 +11,7 @@ from __future__ import annotations
 import pytest
 from sqlalchemy import select
 
-from app.constants import LEVEL_CODES
+from app.constants import levels_for
 from app.db import SessionLocal
 from app.engines.exam.listening_parts import (
     FALLBACK_PARTS,
@@ -40,8 +40,10 @@ def _structure_parts(level: str) -> list[dict[str, object]]:
         return parts
 
 
-def test_every_level_defines_four_or_five_parts():
-    assert set(FALLBACK_PARTS) == set(LEVEL_CODES)
+def test_every_english_level_defines_four_or_five_parts():
+    # FALLBACK_PARTS mirrors the Cambridge papers only: other languages must
+    # import their exam structure, and listening_parts() says so explicitly.
+    assert set(FALLBACK_PARTS) == set(levels_for("en"))
     for level, parts in FALLBACK_PARTS.items():
         numbers = [spec.part for spec in parts]
         assert numbers == sorted(numbers), level
@@ -52,7 +54,7 @@ def test_every_level_defines_four_or_five_parts():
 
 def test_fallback_matches_the_imported_exam_structure():
     problems: list[str] = []
-    for level in LEVEL_CODES:
+    for level in levels_for("en"):
         expected = {spec.part: spec for spec in FALLBACK_PARTS[level]}
         for raw in _structure_parts(level):
             part = int(raw["part"])

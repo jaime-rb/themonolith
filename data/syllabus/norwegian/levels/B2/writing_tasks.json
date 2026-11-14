@@ -1,0 +1,25 @@
+{
+  "level": "B2",
+  "version": "1.0",
+  "tasks": [
+    {
+      "id": "NO-B2-WRITE-ARTICLE",
+      "part": 1,
+      "task_type": "ARTICLE",
+      "title": "Artikkel om frivillighet",
+      "instructions": "Skriv en artikkel til skoleavisen om hvorfor unge bør engasjere seg frivillig. Presenter argumenter og kom med eksempler.",
+      "min_words": 180,
+      "max_words": 240,
+      "recommended_minutes": 40,
+      "criteria": [
+        "Content",
+        "Organisation",
+        "Language"
+      ],
+      "topics": [
+        "NO_SOCIETY_VOCABULARY"
+      ],
+      "content_checks": []
+    }
+  ]
+}

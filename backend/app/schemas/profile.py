@@ -13,6 +13,8 @@ class ProfileOut(BaseModel):
     display_name: str
     avatar_color: str
     preferred_level: str | None
+    # "en" or "no": the language this profile is studying.
+    preferred_language: str = "en"
     target_exam: str | None
     last_active_at: str | None
     archived_at: str | None
@@ -23,12 +25,14 @@ class ProfileCreate(BaseModel):
     display_name: str = Field(..., min_length=MIN_NAME, max_length=MAX_NAME)
     avatar_color: str | None = None
     preferred_level: str | None = None
+    preferred_language: str | None = None
 
 
 class ProfileUpdate(BaseModel):
     display_name: str | None = Field(default=None, min_length=MIN_NAME, max_length=MAX_NAME)
     avatar_color: str | None = None
     preferred_level: str | None = None
+    preferred_language: str | None = None
     target_exam: str | None = None
     archived: bool | None = None
 

@@ -1,7 +1,8 @@
-import { lazy, Suspense, useEffect } from "react";
-import { Route, Routes } from "react-router-dom";
+import { lazy, Suspense, useEffect, type ReactNode } from "react";
+import { Link, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
-import { Loading } from "./components/ui";
+import { Loading, PageHeader } from "./components/ui";
+import { useLevel } from "./context/LevelContext";
 import { useProfile } from "./context/ProfileContext";
 import { DashboardPage } from "./features/dashboard/DashboardPage";
 import { ErrorBankPage } from "./features/errors/ErrorBankPage";
@@ -38,7 +39,7 @@ export default function App() {
     preloadSounds();
   }, []);
 
-  if (loading) return <Loading label="Iniciando Cambridge English Trainer…" />;
+  if (loading) return <Loading label="Iniciando el entrenador…" />;
   if (!profile) return <ProfilePickerPage />;
 
   return (
@@ -51,7 +52,14 @@ export default function App() {
           <Route path="practice" element={<TopicsPage />} />
           <Route path="practice/:topicId" element={<PracticePage />} />
           <Route path="grammar-vocabulary" element={<TopicsPage variant="catalog" />} />
-          <Route path="rephrasing" element={<RephrasingPage />} />
+          <Route
+            path="rephrasing"
+            element={
+              <CambridgeOnly>
+                <RephrasingPage />
+              </CambridgeOnly>
+            }
+          />
           <Route path="vocabulary" element={<VocabularyPage />} />
           <Route path="topics/:topicId" element={<TopicDetailPage />} />
           <Route path="history" element={<HistoryPage />} />
@@ -69,4 +77,31 @@ export default function App() {
       </Routes>
     </Suspense>
   );
+}
+
+/**
+ * Renders its children only while the active language is Cambridge English.
+ *
+ * The Re-phrasing section practises key word transformations, a Use of English
+ * Part 4 task with no Norskprøven equivalent. Hiding the nav link is not
+ * enough: a bookmark or a typed URL would still open it and generate English
+ * content inside a Norwegian profile.
+ */
+function CambridgeOnly({ children }: { children: ReactNode }) {
+  const { language, levelsLoading } = useLevel();
+  if (levelsLoading) return null;
+  if (language !== "en") {
+    return (
+      <div className="stack">
+        <PageHeader
+          title="Sección no disponible"
+          subtitle="Rephrasing practica las transformaciones de Cambridge (Use of English, Part 4). El Norskprøven no incluye esta tarea, así que no está disponible en noruego."
+        />
+        <Link to="/practice" className="button">
+          Ir a la práctica
+        </Link>
+      </div>
+    );
+  }
+  return <>{children}</>;
 }

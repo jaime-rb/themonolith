@@ -2,6 +2,8 @@ export interface Level {
   code: string;
   name: string;
   exam_name: string;
+  /** "en" or "no": which language this band belongs to. */
+  language: string;
   sort_order: number;
   topics_count: number;
 }

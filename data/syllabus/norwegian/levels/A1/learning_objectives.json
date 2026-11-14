@@ -1,0 +1,24 @@
+{
+  "level": "A1",
+  "version": "1.0",
+  "objectives": [
+    {
+      "id": "NO-A1-LO-01",
+      "statement": "Use verb-second word order in simple main clauses.",
+      "skill": "READING",
+      "topics": [
+        "NO_V2_WORD_ORDER"
+      ],
+      "success_criteria": "Places the verb in second position in short statements."
+    },
+    {
+      "id": "NO-A1-LO-02",
+      "statement": "Understand and use the three noun genders with the correct article.",
+      "skill": "WRITING",
+      "topics": [
+        "NO_NOUN_GENDER"
+      ],
+      "success_criteria": "Chooses en, ei or et for familiar nouns."
+    }
+  ]
+}

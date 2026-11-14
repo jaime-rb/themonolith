@@ -17,7 +17,9 @@ class WritingTask(Base, TimestampMixin):
     __tablename__ = "writing_tasks"
 
     id: Mapped[str] = mapped_column(String(40), primary_key=True)
-    level_code: Mapped[str] = mapped_column(ForeignKey("levels.code"), nullable=False, index=True)
+    level_code: Mapped[str] = mapped_column(
+        ForeignKey("levels.code"), type_=String(16), nullable=False, index=True
+    )
     part: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     task_type: Mapped[str] = mapped_column(String(30), nullable=False, index=True)
     title: Mapped[str] = mapped_column(String(160), nullable=False)
@@ -44,7 +46,7 @@ class WritingSubmission(Base):
     task_id: Mapped[str] = mapped_column(
         ForeignKey("writing_tasks.id"), nullable=False, index=True
     )
-    level_code: Mapped[str] = mapped_column(String(2), nullable=False)
+    level_code: Mapped[str] = mapped_column(String(16), nullable=False)
     part: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     task_type: Mapped[str] = mapped_column(String(30), nullable=False)
 

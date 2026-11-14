@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from fastapi.testclient import TestClient
 
+from app.constants import LEVEL_CODES
 from app.db import SessionLocal
 from app.models import Exercise
 
@@ -18,10 +19,27 @@ def _answers_from_key(exercise_id: str) -> list[dict[str, str]]:
 def test_health_and_catalogue(client: TestClient):
     health = client.get("/api/health")
     assert health.status_code == 200
-    assert health.json()["counts"]["topics"] == 87
+    # 87 English topics + 25 Norwegian seed topics.
+    assert health.json()["counts"]["topics"] == 112
 
     levels = client.get("/api/levels").json()
-    assert {level["code"] for level in levels} == {"A2", "B1", "B2", "C1", "C2"}
+    # Both languages are seeded; English keeps its bare CEFR keys and Norwegian
+    # is prefixed, so neither collides with the other.
+    assert {level["code"] for level in levels} == set(LEVEL_CODES)
+    assert {level["code"] for level in levels if level["language"] == "en"} == {
+        "A2",
+        "B1",
+        "B2",
+        "C1",
+        "C2",
+    }
+    assert {level["code"] for level in levels if level["language"] == "no"} == {
+        "NO:A1",
+        "NO:A2",
+        "NO:B1",
+        "NO:B2",
+        "NO:C1",
+    }
 
     topics = client.get("/api/topics", params={"level": "B1"}).json()
     assert topics
@@ -153,8 +171,9 @@ def test_catalog_import_is_idempotent(client: TestClient):
     assert response.status_code == 200, response.text
     report = response.json()
     assert report["topics_created"] == 0
-    assert report["topics_updated"] == 87
-    assert report["objectives"] == 50
+    # 87 English topics + 25 Norwegian seed topics.
+    assert report["topics_updated"] == 112
+    assert report["objectives"] == 60
     assert report["errors"] == []
 
 

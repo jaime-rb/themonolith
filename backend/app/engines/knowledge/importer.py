@@ -64,12 +64,12 @@ def seed_levels(db: Session) -> None:
     for code, meta in LEVEL_META.items():
         level = db.get(Level, code)
         if level is None:
-            level = Level(code=code, name=str(meta["name"]), exam_name=str(meta["exam_name"]), sort_order=int(meta["sort_order"]))
+            level = Level(code=code)
             db.add(level)
-        else:
-            level.name = str(meta["name"])
-            level.exam_name = str(meta["exam_name"])
-            level.sort_order = int(meta["sort_order"])
+        level.language = str(meta["language"])
+        level.name = str(meta["name"])
+        level.exam_name = str(meta["exam_name"])
+        level.sort_order = int(meta["sort_order"])
 
 
 def seed_local_user(db: Session) -> User:

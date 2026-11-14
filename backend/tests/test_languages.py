@@ -1,0 +1,294 @@
+"""Two languages in one app.
+
+English and Norwegian share the CEFR scale, so a level has to carry its language
+or the two collide. These tests pin the rules that make that safe: the key
+format, the isolation between languages, and the parts of the product that must
+stay English-only.
+"""
+
+from __future__ import annotations
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import select
+
+from app.constants import (
+    LANGUAGE_LEVELS,
+    LEVEL_CODES,
+    level_cefr,
+    level_dir_name,
+    level_key,
+    level_language,
+    levels_for,
+    normalise_level,
+)
+from app.db import SessionLocal
+from app.engines.exercise.llm import prompts
+from app.engines.exercise.validator import validate_exercise
+from app.models import Topic
+
+
+# ---------------------------------------------------------------------------
+# Level keys
+# ---------------------------------------------------------------------------
+
+
+def test_english_keeps_the_bare_cefr_code():
+    """Every stored row already uses "B1", so English must not be rewritten."""
+
+    assert level_key("en", "B1") == "B1"
+    assert level_key("en", "b1") == "B1"
+
+
+def test_other_languages_are_prefixed_in_upper_case():
+    # Upper case is not cosmetic: ~30 call sites normalise with `.upper()`, so
+    # "NO:B1".upper() must be itself or those guards reject Norwegian levels.
+    assert level_key("no", "B1") == "NO:B1"
+    assert level_key("no", "B1").upper() == level_key("no", "B1")
+
+
+def test_a_level_key_round_trips():
+    for language in LANGUAGE_LEVELS:
+        for cefr in LANGUAGE_LEVELS[language]:
+            key = level_key(language, cefr)
+            assert level_language(key) == language
+            assert level_cefr(key) == cefr
+
+
+def test_normalise_accepts_any_spelling():
+    assert normalise_level("no:b1") == "NO:B1"
+    assert normalise_level("NO:B1") == "NO:B1"
+    assert normalise_level("b1") == "B1"
+    assert normalise_level("  ") == ""
+
+
+def test_every_language_level_is_a_valid_code():
+    assert set(LEVEL_CODES) == {level_key(lang, c) for lang in LANGUAGE_LEVELS for c in LANGUAGE_LEVELS[lang]}
+    assert set(levels_for("no")) == {"NO:A1", "NO:A2", "NO:B1", "NO:B2", "NO:C1"}
+    # English must be untouched by the addition.
+    assert set(levels_for("en")) == {"A2", "B1", "B2", "C1", "C2"}
+
+
+def test_level_directories_do_not_collide():
+    assert level_dir_name("B1") == "levels/B1"
+    assert level_dir_name("NO:B1") == "norwegian/levels/B1"
+
+
+# ---------------------------------------------------------------------------
+# Isolation between the two languages
+# ---------------------------------------------------------------------------
+
+
+def test_the_catalogue_lists_both_languages(client: TestClient):
+    levels = client.get("/api/levels").json()
+    by_language: dict[str, set[str]] = {}
+    for level in levels:
+        by_language.setdefault(level["language"], set()).add(level["code"])
+
+    assert by_language["en"] == set(levels_for("en"))
+    assert by_language["no"] == set(levels_for("no"))
+
+
+def test_topics_belong_to_exactly_one_language(client: TestClient):
+    norwegian = client.get("/api/topics", params={"level": "NO:B1"}).json()
+    english = client.get("/api/topics", params={"level": "B1"}).json()
+
+    assert norwegian, "the Norwegian pilot catalogue should have topics"
+    assert english
+    norwegian_ids = {topic["id"] for topic in norwegian}
+    english_ids = {topic["id"] for topic in english}
+    assert not norwegian_ids & english_ids, "a topic must not appear in both languages"
+    assert all(topic_id.startswith("NO_") for topic_id in norwegian_ids)
+
+
+def test_a_topic_is_refused_at_a_level_of_the_other_language(client: TestClient):
+    """The generator must not accept "NO_PERFECT_TENSE" as an English topic."""
+
+    response = client.post(
+        "/api/exercises/generate",
+        json={"level": "B1", "topic_id": "NO_PERFECT_TENSE", "exercise_type": "MULTIPLE_CHOICE"},
+    )
+
+    # A bad topic for the level is a client error, not a validation surprise.
+    assert response.status_code == 400
+    assert "NO_PERFECT_TENSE" in response.text
+
+
+def test_norskprove_has_no_use_of_english_or_word_formation(client: TestClient):
+    for level in levels_for("no"):
+        sections = client.get(f"/api/exams/{level}").json()["structure"]["sections"]
+        skills = {section["skill"] for section in sections}
+        assert skills == {"READING", "LISTENING", "WRITING", "SPEAKING"}
+
+        declared = set()
+        for section in sections:
+            for part in section.get("parts", []):
+                declared.update(part.get("exercise_types") or [])
+        assert "WORD_FORMATION" not in declared
+        assert "KEY_WORD_TRANSFORMATION" not in declared
+
+
+# ---------------------------------------------------------------------------
+# Validation and prompts
+# ---------------------------------------------------------------------------
+
+
+def _item(**overrides: object) -> dict[str, object]:
+    item = {
+        "prompt": "Hvilken setning er korrekt?",
+        "options": ["Jeg liker kaffe.", "Jeg kaffe liker.", "Liker jeg kaffe."],
+        "answer": "Jeg liker kaffe.",
+        "explanation": "Verbet står på andre plass.",
+    }
+    item.update(overrides)
+    return item
+
+
+def _exercise(**overrides: object) -> dict[str, object]:
+    exercise = {
+        "title": "Ordstilling",
+        "level": "B1",
+        "skill": "READING",
+        "exercise_type": "MULTIPLE_CHOICE",
+        "difficulty": 2,
+        "instructions": "Velg riktig setning.",
+        "topics": ["NO_V2_WORD_ORDER"],
+        "items": [_item()],
+    }
+    exercise.update(overrides)
+    return exercise
+
+
+def test_the_validator_compares_cefr_bands_not_keys():
+    """The model is asked for "B1"; the stored key is "NO:B1"."""
+
+    result = validate_exercise(
+        _exercise(level="B1"),
+        expected_level="NO:B1",
+        expected_type="MULTIPLE_CHOICE",
+        known_topic_ids={"NO_V2_WORD_ORDER"},
+    )
+
+    assert result.valid, [issue.message for issue in result.errors]
+
+
+def test_the_validator_refuses_use_of_english_in_norwegian():
+    result = validate_exercise(
+        _exercise(skill="USE_OF_ENGLISH"),
+        expected_level="NO:B1",
+        expected_type="MULTIPLE_CHOICE",
+    )
+
+    assert not result.valid
+    assert any(issue.code == "skill_not_in_language" for issue in result.errors)
+
+
+def test_the_norwegian_prompt_names_norskprove_and_offers_no_key_word_slot():
+    english = prompts.system_instructions("en")
+    norwegian = prompts.system_instructions("no")
+
+    assert "Cambridge English" in english
+    assert "KEY_WORD_TRANSFORMATION" in english
+    assert "key_word" in english
+
+    assert "Norskprøven" in norwegian
+    assert "KEY_WORD_TRANSFORMATION" not in norwegian
+    assert "key_word" not in norwegian
+    assert "Norwegian" in norwegian
+    # The level enum must be the Norwegian bands, which start at A1.
+    assert '"A1"' in norwegian
+
+
+def test_the_prompt_names_the_band_not_the_internal_key():
+    request = prompts.GenerationRequest(
+        level="NO:B1",
+        topic_id="NO_PERFECT_TENSE",
+        topic_name="Perfect tense",
+        exercise_type="MULTIPLE_CHOICE",
+    )
+    built = prompts.build_prompt(request)
+
+    assert "NO:B1" not in built
+    assert "Level: B1" in built
+    assert "Norskprøven" in built
+
+
+# ---------------------------------------------------------------------------
+# Profiles
+# ---------------------------------------------------------------------------
+
+
+def test_a_profile_can_study_norwegian(client: TestClient):
+    created = client.post(
+        "/api/profiles",
+        json={"display_name": "Norsk elev", "preferred_language": "no", "preferred_level": "NO:B1"},
+    )
+    assert created.status_code == 201, created.text
+    profile = created.json()
+    assert profile["preferred_language"] == "no"
+    assert profile["preferred_level"] == "NO:B1"
+
+
+def test_changing_language_moves_the_level_with_it(client: TestClient):
+    """ "B1" English and "NO:B1" Norwegian are different levels, not one."""
+
+    created = client.post(
+        "/api/profiles",
+        json={"display_name": "Switcher", "preferred_language": "en", "preferred_level": "B1"},
+    ).json()
+
+    updated = client.patch(
+        f"/api/profiles/{created['id']}", json={"preferred_language": "no"}
+    )
+    assert updated.status_code == 200, updated.text
+    body = updated.json()
+    assert body["preferred_language"] == "no"
+    assert body["preferred_level"] == "NO:B1"
+
+    back = client.patch(f"/api/profiles/{created['id']}", json={"preferred_language": "en"})
+    assert back.json()["preferred_level"] == "B1"
+
+
+def test_a_profile_cannot_claim_an_unknown_language(client: TestClient):
+    created = client.post("/api/profiles", json={"display_name": "Bad lang"}).json()
+
+    response = client.patch(
+        f"/api/profiles/{created['id']}", json={"preferred_language": "kl"}
+    )
+
+    assert response.status_code == 422
+
+
+# ---------------------------------------------------------------------------
+# Data integrity
+# ---------------------------------------------------------------------------
+
+
+def test_norwegian_topics_only_declare_their_own_levels():
+    with SessionLocal() as db:
+        topics = [
+            topic
+            for topic in db.scalars(select(Topic).where(Topic.active.is_(True))).all()
+            if topic.id.startswith("NO_")
+        ]
+
+    assert topics
+    for topic in topics:
+        assert topic.levels, f"{topic.id} has no levels"
+        assert all(level_language(level) == "no" for level in topic.levels), topic.levels
+
+
+@pytest.mark.parametrize("level", levels_for("no"))
+def test_every_norwegian_level_has_a_practicable_catalogue(level: str):
+    with SessionLocal() as db:
+        topics = [
+            topic
+            for topic in db.scalars(select(Topic).where(Topic.active.is_(True))).all()
+            if level in (topic.levels or [])
+        ]
+
+    assert topics, f"{level} has no topics"
+    for topic in topics:
+        # Nothing may promise a Cambridge-only format in a Norwegian level.
+        assert "KEY_WORD_TRANSFORMATION" not in (topic.exercise_types or [])
+        assert "WORD_FORMATION" not in (topic.exercise_types or [])

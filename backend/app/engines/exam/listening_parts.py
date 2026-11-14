@@ -8,7 +8,8 @@ contains, so the mapping lives in one place and everything else asks it.
 The database copy of the exam structure is the source of truth when it exists,
 because a catalogue update can then correct the formats without a code change.
 The constant table below is the fallback for a fresh install and for catalogue
-validation, which runs before the exam structures are imported.
+validation, which runs before the exam structures are imported. It mirrors the
+**Cambridge** papers only; other languages rely on their imported structure.
 """
 
 from __future__ import annotations
@@ -155,7 +156,17 @@ def listening_parts(db: Session | None, level: str) -> tuple[ListeningPart, ...]
             found = _from_structure(level, exam)
             if found:
                 return found
-    return FALLBACK_PARTS[level]
+    # The constant table below mirrors the Cambridge papers only. A language
+    # whose shapes are not in code must have its exam structure imported; saying
+    # so is better than a KeyError the caller cannot act on.
+    fallback = FALLBACK_PARTS.get(level)
+    if fallback is None:
+        raise ListeningPartError(
+            f"No listening parts are defined for {level}. Import its exam structure "
+            "first (POST /api/catalog/import).",
+            code="no_structure",
+        )
+    return fallback
 
 
 def find_part(db: Session | None, level: str, part: int) -> ListeningPart:

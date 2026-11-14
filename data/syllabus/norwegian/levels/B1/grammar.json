@@ -1,0 +1,180 @@
+{
+  "level": "B1",
+  "version": "1.0",
+  "topics": [
+    {
+      "id": "NO_PERFECT_TENSE",
+      "name": "Perfect tense",
+      "description": "Perfektum with har plus the past participle, and when to choose it over the preteritum.",
+      "category": "GRAMMAR",
+      "difficulty": 3,
+      "focus": [
+        "perfektum",
+        "past participle",
+        "har + participle"
+      ],
+      "exercise_types": [
+        "MULTIPLE_CHOICE",
+        "GAPPED_TEXT",
+        "MATCHING",
+        "TRUE_FALSE"
+      ],
+      "prerequisites": [],
+      "tags": [
+        "norwegian",
+        "grammar",
+        "pilot"
+      ],
+      "subtopics": [
+        "perfektum",
+        "past participle",
+        "har + participle"
+      ],
+      "examples": [
+        {
+          "sentence": "Jeg har bodd her i tre år."
+        }
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "NO_SUBORDINATE_ORDER",
+      "name": "Word order in subordinate clauses",
+      "description": "In a subordinate clause the negation and adverbs come before the verb.",
+      "category": "GRAMMAR",
+      "difficulty": 3,
+      "focus": [
+        "leddsetning",
+        "subordinate clause order",
+        "fordi/at/hvis"
+      ],
+      "exercise_types": [
+        "MULTIPLE_CHOICE",
+        "GAPPED_TEXT",
+        "MATCHING",
+        "TRUE_FALSE"
+      ],
+      "prerequisites": [],
+      "tags": [
+        "norwegian",
+        "grammar",
+        "pilot"
+      ],
+      "subtopics": [
+        "leddsetning",
+        "subordinate clause order",
+        "fordi/at/hvis"
+      ],
+      "examples": [
+        {
+          "sentence": "Jeg tror at han ikke kommer."
+        }
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "NO_COMPARISON",
+      "name": "Comparison of adjectives",
+      "description": "Comparative and superlative forms, regular and irregular.",
+      "category": "GRAMMAR",
+      "difficulty": 3,
+      "focus": [
+        "comparative",
+        "superlative",
+        "mer/mest",
+        "irregular forms"
+      ],
+      "exercise_types": [
+        "MULTIPLE_CHOICE",
+        "GAPPED_TEXT",
+        "MATCHING",
+        "TRUE_FALSE"
+      ],
+      "prerequisites": [],
+      "tags": [
+        "norwegian",
+        "grammar",
+        "pilot"
+      ],
+      "subtopics": [
+        "comparative",
+        "superlative",
+        "mer/mest",
+        "irregular forms"
+      ],
+      "examples": [
+        {
+          "sentence": "stor - større - størst"
+        }
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "NO_PREPOSITIONS_PLACE",
+      "name": "Prepositions of place",
+      "description": "Choosing i, på, til and hos, which rarely map one-to-one onto English.",
+      "category": "GRAMMAR",
+      "difficulty": 3,
+      "focus": [
+        "i/på",
+        "til/hos",
+        "place prepositions"
+      ],
+      "exercise_types": [
+        "MULTIPLE_CHOICE",
+        "GAPPED_TEXT",
+        "MATCHING",
+        "TRUE_FALSE"
+      ],
+      "prerequisites": [],
+      "tags": [
+        "norwegian",
+        "grammar",
+        "pilot"
+      ],
+      "subtopics": [
+        "i/på",
+        "til/hos",
+        "place prepositions"
+      ],
+      "examples": [
+        {
+          "sentence": "Jeg er på jobb."
+        },
+        {
+          "sentence": "Jeg bor i Norge."
+        }
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "NO_WORK_VOCABULARY",
+      "name": "Work and study vocabulary",
+      "description": "Words for jobs, applications, meetings and education.",
+      "category": "VOCABULARY",
+      "difficulty": 3,
+      "focus": [
+        "everyday words",
+        "collocations"
+      ],
+      "exercise_types": [
+        "MULTIPLE_CHOICE",
+        "GAPPED_TEXT",
+        "MATCHING",
+        "TRUE_FALSE"
+      ],
+      "prerequisites": [],
+      "tags": [
+        "norwegian",
+        "vocabulary",
+        "pilot"
+      ],
+      "subtopics": [
+        "word families",
+        "collocations"
+      ],
+      "examples": [],
+      "version": "1.0"
+    }
+  ]
+}

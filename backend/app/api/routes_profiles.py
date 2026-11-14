@@ -56,6 +56,7 @@ def serialize_profile(user: User, attempts: int = 0) -> dict[str, object]:
         "display_name": user.display_name,
         "avatar_color": user.avatar_color,
         "preferred_level": user.preferred_level,
+        "preferred_language": user.preferred_language,
         "target_exam": user.target_exam,
         "last_active_at": user.last_active_at.isoformat() if user.last_active_at else None,
         "archived_at": user.archived_at.isoformat() if user.archived_at else None,
@@ -99,6 +100,7 @@ def create(
             display_name=payload.display_name,
             avatar_color=payload.avatar_color,
             preferred_level=payload.preferred_level,
+            preferred_language=payload.preferred_language,
         )
     except ProfileNameInvalid as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
@@ -123,6 +125,7 @@ def update(
             display_name=payload.display_name,
             avatar_color=payload.avatar_color,
             preferred_level=payload.preferred_level,
+            preferred_language=payload.preferred_language,
             target_exam=payload.target_exam,
         )
     except ProfileNotFound as exc:

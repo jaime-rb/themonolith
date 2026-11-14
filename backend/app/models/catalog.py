@@ -10,10 +10,34 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.models.base import Base, TimestampMixin
 
 
+class Language(Base, TimestampMixin):
+    """A language the trainer teaches.
+
+    Two are defined: Cambridge English and Norwegian (Norskprøven). The row is
+    mostly descriptive — what matters is that ``Level.language`` points at it, so
+    a level can never be ambiguous between "B1 English" and "B1 Norwegian".
+    """
+
+    __tablename__ = "languages"
+
+    code: Mapped[str] = mapped_column(String(8), primary_key=True)
+    name: Mapped[str] = mapped_column(String(40), nullable=False)
+    exam_family: Mapped[str] = mapped_column(String(80), nullable=False, default="")
+    sort_order: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+
+
 class Level(Base, TimestampMixin):
+    """One CEFR band of one language.
+
+    ``code`` is the global key: English keeps the bare band (``B1``) and any
+    other language is prefixed (``no:B1``). ``language`` is stored explicitly as
+    well so the database can be queried by it without parsing the code.
+    """
+
     __tablename__ = "levels"
 
-    code: Mapped[str] = mapped_column(String(2), primary_key=True)
+    code: Mapped[str] = mapped_column(String(16), primary_key=True)
+    language: Mapped[str] = mapped_column(String(8), nullable=False, default="en", index=True)
     name: Mapped[str] = mapped_column(String(20), nullable=False)
     exam_name: Mapped[str] = mapped_column(String(80), nullable=False)
     sort_order: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
@@ -25,7 +49,9 @@ class ExamType(Base, TimestampMixin):
     __tablename__ = "exam_types"
 
     id: Mapped[str] = mapped_column(String(80), primary_key=True)
-    level_code: Mapped[str] = mapped_column(ForeignKey("levels.code"), nullable=False, index=True)
+    level_code: Mapped[str] = mapped_column(
+        ForeignKey("levels.code"), type_=String(16), nullable=False, index=True
+    )
     name: Mapped[str] = mapped_column(String(120), nullable=False)
     version: Mapped[str] = mapped_column(String(40), nullable=False, default="1.0")
 
@@ -81,7 +107,9 @@ class LearningObjective(Base, TimestampMixin):
     __tablename__ = "learning_objectives"
 
     id: Mapped[str] = mapped_column(String(40), primary_key=True)
-    level_code: Mapped[str] = mapped_column(ForeignKey("levels.code"), nullable=False, index=True)
+    level_code: Mapped[str] = mapped_column(
+        ForeignKey("levels.code"), type_=String(16), nullable=False, index=True
+    )
     statement: Mapped[str] = mapped_column(Text, nullable=False)
     skill: Mapped[str] = mapped_column(String(30), nullable=False, default="USE_OF_ENGLISH")
     topic_ids: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)

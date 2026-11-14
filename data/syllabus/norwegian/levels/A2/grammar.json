@@ -1,0 +1,184 @@
+{
+  "level": "A2",
+  "version": "1.0",
+  "topics": [
+    {
+      "id": "NO_DEFINITE_FORMS",
+      "name": "Definite forms",
+      "description": "The definite form is a suffix on the noun, and adjectives agree with it.",
+      "category": "GRAMMAR",
+      "difficulty": 2,
+      "focus": [
+        "definite suffix",
+        "double definiteness",
+        "adjective agreement"
+      ],
+      "exercise_types": [
+        "MULTIPLE_CHOICE",
+        "GAPPED_TEXT",
+        "MATCHING",
+        "TRUE_FALSE"
+      ],
+      "prerequisites": [],
+      "tags": [
+        "norwegian",
+        "grammar",
+        "pilot"
+      ],
+      "subtopics": [
+        "definite suffix",
+        "double definiteness",
+        "adjective agreement"
+      ],
+      "examples": [
+        {
+          "sentence": "bilen"
+        },
+        {
+          "sentence": "den røde bilen"
+        }
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "NO_PAST_TENSE",
+      "name": "Past tense",
+      "description": "Regular and common irregular verbs in the preteritum.",
+      "category": "GRAMMAR",
+      "difficulty": 2,
+      "focus": [
+        "preteritum",
+        "irregular verbs"
+      ],
+      "exercise_types": [
+        "MULTIPLE_CHOICE",
+        "GAPPED_TEXT",
+        "MATCHING",
+        "TRUE_FALSE"
+      ],
+      "prerequisites": [],
+      "tags": [
+        "norwegian",
+        "grammar",
+        "pilot"
+      ],
+      "subtopics": [
+        "preteritum",
+        "irregular verbs"
+      ],
+      "examples": [
+        {
+          "sentence": "Jeg jobbet i går."
+        },
+        {
+          "sentence": "Jeg gikk hjem."
+        }
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "NO_MODAL_VERBS",
+      "name": "Modal verbs",
+      "description": "Modal verbs are followed by the infinitive without å.",
+      "category": "GRAMMAR",
+      "difficulty": 2,
+      "focus": [
+        "kan",
+        "skal",
+        "vil",
+        "må",
+        "infinitive without å"
+      ],
+      "exercise_types": [
+        "MULTIPLE_CHOICE",
+        "GAPPED_TEXT",
+        "MATCHING",
+        "TRUE_FALSE"
+      ],
+      "prerequisites": [],
+      "tags": [
+        "norwegian",
+        "grammar",
+        "pilot"
+      ],
+      "subtopics": [
+        "kan",
+        "skal",
+        "vil",
+        "må",
+        "infinitive without å"
+      ],
+      "examples": [
+        {
+          "sentence": "Jeg må gå nå."
+        }
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "NO_NEGATION",
+      "name": "Negation with ikke",
+      "description": "Where ikke goes in a main clause and in a subordinate clause.",
+      "category": "GRAMMAR",
+      "difficulty": 2,
+      "focus": [
+        "ikke placement",
+        "negation"
+      ],
+      "exercise_types": [
+        "MULTIPLE_CHOICE",
+        "GAPPED_TEXT",
+        "MATCHING",
+        "TRUE_FALSE"
+      ],
+      "prerequisites": [],
+      "tags": [
+        "norwegian",
+        "grammar",
+        "pilot"
+      ],
+      "subtopics": [
+        "ikke placement",
+        "negation"
+      ],
+      "examples": [
+        {
+          "sentence": "Jeg vet ikke."
+        },
+        {
+          "sentence": "fordi jeg ikke vet"
+        }
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "NO_TRAVEL_VOCABULARY",
+      "name": "Travel and transport vocabulary",
+      "description": "Words for journeys, tickets, timetables and accommodation.",
+      "category": "VOCABULARY",
+      "difficulty": 2,
+      "focus": [
+        "everyday words",
+        "collocations"
+      ],
+      "exercise_types": [
+        "MULTIPLE_CHOICE",
+        "GAPPED_TEXT",
+        "MATCHING",
+        "TRUE_FALSE"
+      ],
+      "prerequisites": [],
+      "tags": [
+        "norwegian",
+        "vocabulary",
+        "pilot"
+      ],
+      "subtopics": [
+        "word families",
+        "collocations"
+      ],
+      "examples": [],
+      "version": "1.0"
+    }
+  ]
+}

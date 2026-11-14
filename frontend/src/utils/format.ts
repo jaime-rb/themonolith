@@ -92,8 +92,23 @@ export function posLabel(value: string | null | undefined): string {
  * capital, including the two-character level, so it reads "C1 Advanced" rather
  * than "Advanced" or "c1 advanced".
  */
+/**
+ * Norskprøven is one exam sat at several bands, so the band goes first:
+ * "B1 · Norskprøven". Cambridge ids keep their own proper names ("C1 Advanced"),
+ * which is why the two cannot share one rule.
+ */
+const NORSKPROVE_LABELS: Record<string, string> = {
+  NORSKPROVE_A1: "A1 · Norskprøven",
+  NORSKPROVE_A2: "A2 · Norskprøven",
+  NORSKPROVE_B1: "B1 · Norskprøven",
+  NORSKPROVE_B2: "B2 · Norskprøven",
+  NORSKPROVE_C1: "C1 · Norskprøven",
+};
+
 export function examGoalLabel(value: string | null | undefined): string {
   if (!value) return "";
+  const exact = NORSKPROVE_LABELS[value];
+  if (exact) return exact;
   return value
     .split("_")
     .filter(Boolean)

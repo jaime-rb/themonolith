@@ -1,7 +1,7 @@
-import { useLevel } from "../context/LevelContext";
+import { levelCefr, useLevel } from "../context/LevelContext";
 
 export function LevelSelect({ compact = false }: { compact?: boolean }) {
-  const { level, setLevel, levels, levelsLoading, levelSaveError } = useLevel();
+  const { level, setLevel, languageLevels, levelsLoading, levelSaveError } = useLevel();
 
   return (
     <label
@@ -24,13 +24,13 @@ export function LevelSelect({ compact = false }: { compact?: boolean }) {
       <select
         value={level}
         onChange={(event) => setLevel(event.target.value)}
-        disabled={levelsLoading || levels.length === 0}
+        disabled={levelsLoading || languageLevels.length === 0}
         aria-label="Nivel de práctica"
       >
-        {levels.length === 0 && <option value={level}>{level}</option>}
-        {levels.map((entry) => (
+        {languageLevels.length === 0 && <option value={level}>{levelCefr(level)}</option>}
+        {languageLevels.map((entry) => (
           <option key={entry.code} value={entry.code}>
-            {entry.code} · {entry.exam_name}
+            {entry.name} · {entry.exam_name}
           </option>
         ))}
       </select>

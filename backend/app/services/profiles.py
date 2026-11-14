@@ -13,7 +13,14 @@ from datetime import datetime, timezone
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
-from app.constants import LEVEL_CODES
+from app.constants import (
+    LANGUAGES,
+    LEVEL_CODES,
+    level_cefr,
+    level_key,
+    level_language,
+    normalise_level,
+)
 from app.models import Attempt, ErrorRecord, ReviewSchedule, StudySession, TopicProgress, User
 
 AVATAR_COLORS = (
@@ -100,10 +107,18 @@ def create_profile(
     display_name: str,
     avatar_color: str | None = None,
     preferred_level: str | None = None,
+    preferred_language: str | None = None,
 ) -> User:
     name = _validate_name(display_name)
     color = avatar_color if avatar_color in AVATAR_COLORS else AVATAR_COLORS[0]
-    level = (preferred_level or "B1").upper()
+    # The language comes from the chosen level when the caller did not say.
+    # A profile that studies Norwegian must not default to English simply
+    # because the language field was omitted.
+    level = level_key(preferred_language or "en", "B1")
+    if preferred_level:
+        level = normalise_level(preferred_level)
+    if level not in LEVEL_CODES:
+        level = level_key(preferred_language or "en", "B1")
     if level not in LEVEL_CODES:
         level = "B1"
 
@@ -112,6 +127,7 @@ def create_profile(
         display_name=name,
         avatar_color=color,
         preferred_level=level,
+        preferred_language=level_language(level),
         last_active_at=_now(),
     )
     db.add(user)
@@ -126,6 +142,7 @@ def rename_profile(
     display_name: str | None = None,
     avatar_color: str | None = None,
     preferred_level: str | None = None,
+    preferred_language: str | None = None,
     target_exam: str | None = None,
 ) -> User:
     user = get_profile(db, user_id, include_archived=True)
@@ -136,10 +153,21 @@ def rename_profile(
             raise ProfileNameInvalid("Unknown avatar colour.")
         user.avatar_color = avatar_color
     if preferred_level is not None:
-        level = preferred_level.upper()
+        level = normalise_level(preferred_level)
         if level not in LEVEL_CODES:
             raise ProfileNameInvalid(f"Unknown level '{preferred_level}'.")
         user.preferred_level = level
+        user.preferred_language = level_language(level)
+    elif preferred_language is not None:
+        if preferred_language not in LEVEL_CODES and preferred_language not in LANGUAGES:
+            raise ProfileNameInvalid(f"Unknown language '{preferred_language}'.")
+        if preferred_language in LANGUAGES:
+            # Changing language moves the level with it: "B1" English and
+            # "NO:B1" Norwegian are different levels, not the same one.
+            user.preferred_language = preferred_language
+            user.preferred_level = level_key(
+                preferred_language, level_cefr(user.preferred_level) or "A1"
+            )
     if target_exam is not None:
         user.target_exam = target_exam or None
     db.commit()

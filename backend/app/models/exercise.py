@@ -14,7 +14,9 @@ class Exercise(Base, TimestampMixin):
     __tablename__ = "exercises"
 
     id: Mapped[str] = mapped_column(String(40), primary_key=True)
-    level_code: Mapped[str] = mapped_column(ForeignKey("levels.code"), nullable=False, index=True)
+    level_code: Mapped[str] = mapped_column(
+        ForeignKey("levels.code"), type_=String(16), nullable=False, index=True
+    )
     skill: Mapped[str] = mapped_column(String(30), nullable=False, default="USE_OF_ENGLISH")
     exam_type_id: Mapped[str | None] = mapped_column(
         ForeignKey("exam_types.id"), nullable=True, index=True

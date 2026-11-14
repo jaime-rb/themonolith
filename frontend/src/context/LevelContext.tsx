@@ -13,7 +13,22 @@ import type { Level } from "../types";
 import { useProfile } from "./ProfileContext";
 
 const STORAGE_KEY = "cambridge:level";
-const LEVEL_PATTERN = /^(A2|B1|B2|C1|C2)$/;
+const LANGUAGE_STORAGE_KEY = "cambridge:language";
+// A level id is a CEFR band, optionally prefixed with a language ("NO:B1").
+// English keeps the bare band, so both shapes must be accepted here.
+const LEVEL_PATTERN = /^([A-Z]{2,8}:)?(A1|A2|B1|B2|C1|C2)$/;
+
+/** The language a level id belongs to. Unprefixed ids are English. */
+export function levelLanguage(level: string | null | undefined): string {
+  if (!level) return "en";
+  return level.includes(":") ? level.split(":")[0].toLowerCase() : "en";
+}
+
+/** The bare CEFR band of a level id, for display. */
+export function levelCefr(level: string | null | undefined): string {
+  if (!level) return "";
+  return (level.includes(":") ? level.split(":")[1] : level).toUpperCase();
+}
 
 interface LevelContextValue {
   level: string;
@@ -24,6 +39,14 @@ interface LevelContextValue {
   levelsError: string | null;
   /** Last failure while saving the level to the profile, if any. */
   levelSaveError: string | null;
+  /** Language the current level belongs to: "en" or "no". */
+  language: string;
+  /** Languages present in the catalogue, in catalogue order. */
+  languages: string[];
+  /** Levels of the active language only. */
+  languageLevels: Level[];
+  /** Switch language, keeping the closest available band. */
+  setLanguage: (language: string) => void;
 }
 
 const LevelContext = createContext<LevelContextValue | null>(null);
@@ -33,8 +56,13 @@ function readStoredLevel(): string {
   return stored && LEVEL_PATTERN.test(stored) ? stored : "B1";
 }
 
+function readStoredLanguage(): string {
+  return window.localStorage.getItem(LANGUAGE_STORAGE_KEY) || "en";
+}
+
 export function LevelProvider({ children }: { children: ReactNode }) {
   const [level, setLevelState] = useState<string>(readStoredLevel);
+  const [storedLanguage] = useState<string>(readStoredLanguage);
   const { profile } = useProfile();
   const [levels, setLevels] = useState<Level[]>([]);
   const [levelsLoading, setLevelsLoading] = useState(true);
@@ -121,9 +149,14 @@ export function LevelProvider({ children }: { children: ReactNode }) {
         if (!alive) return;
         setLevels(data);
         setLevelsError(null);
-        setLevelState((current) =>
-          data.some((entry) => entry.code === current) ? current : (data[0]?.code ?? "B1"),
-        );
+        setLevelState((current) => {
+          const remembered = storedLanguage;
+          if (remembered && levelLanguage(current) !== remembered) {
+            const candidate = data.find((entry) => (entry.language || "en") === remembered);
+            if (candidate) return candidate.code;
+          }
+          return data.some((entry) => entry.code === current) ? current : (data[0]?.code ?? "B1");
+        });
       })
       .catch((error: unknown) => {
         if (alive) setLevelsError(error instanceof Error ? error.message : "Could not load levels");
@@ -147,9 +180,59 @@ export function LevelProvider({ children }: { children: ReactNode }) {
     [persist],
   );
 
+  // The catalogue is the source of truth for which languages and levels exist,
+  // so switching language never hardcodes a band list in the client.
+  const languages = useMemo(
+    () => Array.from(new Set(levels.map((entry) => entry.language || "en"))),
+    [levels],
+  );
+  const language = levelLanguage(level);
+  const languageLevels = useMemo(
+    () => levels.filter((entry) => (entry.language || "en") === language),
+    [levels, language],
+  );
+
+  const setLanguage = useCallback(
+    (next: string) => {
+      if (next === language) return;
+      const candidates = levels.filter((entry) => (entry.language || "en") === next);
+      if (candidates.length === 0) return;
+      // Keep the band the learner was on when the other language offers it.
+      const current = levelCefr(level);
+      const match =
+        candidates.find((entry) => entry.name === current || entry.code === current) ??
+        candidates[0];
+      window.localStorage.setItem(LANGUAGE_STORAGE_KEY, next);
+      setLevel(match.code);
+    },
+    [language, level, levels, setLevel],
+  );
+
   const value = useMemo(
-    () => ({ level, setLevel, levels, levelsLoading, levelsError, levelSaveError }),
-    [level, setLevel, levels, levelsLoading, levelsError, levelSaveError],
+    () => ({
+      level,
+      setLevel,
+      levels,
+      levelsLoading,
+      levelsError,
+      levelSaveError,
+      language,
+      languages,
+      languageLevels,
+      setLanguage,
+    }),
+    [
+      level,
+      setLevel,
+      levels,
+      levelsLoading,
+      levelsError,
+      levelSaveError,
+      language,
+      languages,
+      languageLevels,
+      setLanguage,
+    ],
   );
 
   return <LevelContext.Provider value={value}>{children}</LevelContext.Provider>;

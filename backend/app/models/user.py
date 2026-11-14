@@ -24,7 +24,11 @@ class User(Base, TimestampMixin):
     avatar_color: Mapped[str] = mapped_column(String(20), nullable=False, default="#0f5f5a")
 
     # Level of practice the learner prefers, independent from the exam target.
-    preferred_level: Mapped[str | None] = mapped_column(String(2), nullable=True)
+    # Both are bound to one language: "B1" is English, "no:B1" is Norwegian.
+    preferred_level: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    # The language the profile is studying. Cambridge English by default, so
+    # every existing profile keeps working untouched.
+    preferred_language: Mapped[str] = mapped_column(String(8), nullable=False, default="en")
     target_exam: Mapped[str | None] = mapped_column(String(80), nullable=True)
 
     last_active_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

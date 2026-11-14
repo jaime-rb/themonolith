@@ -6,7 +6,10 @@ from pydantic import BaseModel, Field
 
 
 class GenerateExerciseRequest(BaseModel):
-    level: str = Field(..., min_length=2, max_length=2)
+    # A level id, not a bare band: "B1" for English and "NO:B1" for any other
+    # language. The 2-character limit predates the language dimension and
+    # rejected every Norwegian request before it reached the generator.
+    level: str = Field(..., min_length=2, max_length=16)
     topic_id: str | None = None
     exercise_type: str | None = None
     difficulty: int | None = Field(default=None, ge=1, le=5)

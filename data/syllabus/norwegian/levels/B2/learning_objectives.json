@@ -1,0 +1,24 @@
+{
+  "level": "B2",
+  "version": "1.0",
+  "objectives": [
+    {
+      "id": "NO-B2-LO-01",
+      "statement": "Use the passive voice appropriately in written Norwegian.",
+      "skill": "WRITING",
+      "topics": [
+        "NO_PASSIVE_BLI"
+      ],
+      "success_criteria": "Chooses between the bli-passive and the s-passive."
+    },
+    {
+      "id": "NO-B2-LO-02",
+      "statement": "Link ideas with connectors and the word order each requires.",
+      "skill": "READING",
+      "topics": [
+        "NO_CONJUNCTIONS_CONNECTORS"
+      ],
+      "success_criteria": "Keeps correct order after subordinating connectors."
+    }
+  ]
+}

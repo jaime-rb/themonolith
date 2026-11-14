@@ -1,0 +1,177 @@
+{
+  "level": "C1",
+  "version": "1.0",
+  "topics": [
+    {
+      "id": "NO_ADVANCED_SENTENCE_STRUCTURE",
+      "name": "Advanced sentence structure",
+      "description": "Fronting, cleft sentences and inversion for emphasis in formal Norwegian.",
+      "category": "GRAMMAR",
+      "difficulty": 5,
+      "focus": [
+        "fronting",
+        "cleft",
+        "inversion",
+        "emphasis"
+      ],
+      "exercise_types": [
+        "MULTIPLE_CHOICE",
+        "GAPPED_TEXT",
+        "MATCHING",
+        "TRUE_FALSE"
+      ],
+      "prerequisites": [],
+      "tags": [
+        "norwegian",
+        "grammar",
+        "pilot"
+      ],
+      "subtopics": [
+        "fronting",
+        "cleft",
+        "inversion",
+        "emphasis"
+      ],
+      "examples": [
+        {
+          "sentence": "Det var han som gjorde det."
+        }
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "NO_FORMAL_REGISTER",
+      "name": "Formal register",
+      "description": "Choosing vocabulary and structures suited to formal written Norwegian (bokmål).",
+      "category": "GRAMMAR",
+      "difficulty": 5,
+      "focus": [
+        "formal register",
+        "bokmål",
+        "academic style"
+      ],
+      "exercise_types": [
+        "MULTIPLE_CHOICE",
+        "GAPPED_TEXT",
+        "MATCHING",
+        "TRUE_FALSE"
+      ],
+      "prerequisites": [],
+      "tags": [
+        "norwegian",
+        "grammar",
+        "pilot"
+      ],
+      "subtopics": [
+        "formal register",
+        "bokmål",
+        "academic style"
+      ],
+      "examples": [
+        {
+          "sentence": "På bakgrunn av dette kan en hevde at ..."
+        }
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "NO_IDIOMATIC_EXPRESSIONS",
+      "name": "Idiomatic expressions",
+      "description": "Common fixed expressions whose meaning is not the sum of the words.",
+      "category": "GRAMMAR",
+      "difficulty": 5,
+      "focus": [
+        "idioms",
+        "fixed expressions",
+        "collocations"
+      ],
+      "exercise_types": [
+        "MULTIPLE_CHOICE",
+        "GAPPED_TEXT",
+        "MATCHING",
+        "TRUE_FALSE"
+      ],
+      "prerequisites": [],
+      "tags": [
+        "norwegian",
+        "grammar",
+        "pilot"
+      ],
+      "subtopics": [
+        "idioms",
+        "fixed expressions",
+        "collocations"
+      ],
+      "examples": [
+        {
+          "sentence": "å ta seg sammen"
+        }
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "NO_NOMINALIZATION",
+      "name": "Nominalisation",
+      "description": "Turning clauses into noun phrases, a marker of advanced written style.",
+      "category": "GRAMMAR",
+      "difficulty": 5,
+      "focus": [
+        "nominalisation",
+        "noun phrases",
+        "written style"
+      ],
+      "exercise_types": [
+        "MULTIPLE_CHOICE",
+        "GAPPED_TEXT",
+        "MATCHING",
+        "TRUE_FALSE"
+      ],
+      "prerequisites": [],
+      "tags": [
+        "norwegian",
+        "grammar",
+        "pilot"
+      ],
+      "subtopics": [
+        "nominalisation",
+        "noun phrases",
+        "written style"
+      ],
+      "examples": [
+        {
+          "sentence": "at man øker -> økningen"
+        }
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "NO_ACADEMIC_VOCABULARY",
+      "name": "Academic vocabulary",
+      "description": "Words for argument, evidence, research and evaluation.",
+      "category": "VOCABULARY",
+      "difficulty": 5,
+      "focus": [
+        "everyday words",
+        "collocations"
+      ],
+      "exercise_types": [
+        "MULTIPLE_CHOICE",
+        "GAPPED_TEXT",
+        "MATCHING",
+        "TRUE_FALSE"
+      ],
+      "prerequisites": [],
+      "tags": [
+        "norwegian",
+        "vocabulary",
+        "pilot"
+      ],
+      "subtopics": [
+        "word families",
+        "collocations"
+      ],
+      "examples": [],
+      "version": "1.0"
+    }
+  ]
+}

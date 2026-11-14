@@ -12,7 +12,15 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from app.constants import CATEGORIES, EXERCISE_TYPES, LEVEL_CODES
+from app.constants import (
+    CATEGORIES,
+    EXERCISE_TYPES,
+    LEVEL_CODES,
+    language_has_exercise_type,
+    level_cefr,
+    level_dir_name,
+    level_language,
+)
 from app.engines.exam.listening_parts import FALLBACK_PARTS
 
 TOPIC_ID_PATTERN = re.compile(r"^[A-Z][A-Z0-9_]{2,79}$")
@@ -136,6 +144,20 @@ def _validate_topic(catalog: Catalog, raw: dict[str, Any], source: Path, level: 
                 source,
             )
             return False
+        # A format Cambridge uses is not automatically valid for anotherexam.
+        # Catching it here stops a Norwegian topic from promising a key word
+        # transformation the Norskprøven never asks for.
+        if level is not None and not language_has_exercise_type(
+            level_language(level), exercise_type
+        ):
+            _issue(
+                catalog,
+                "error",
+                "exercise_type_not_in_language",
+                f"{topic_id}: '{exercise_type}' is not used by {level_language(level)}",
+                source,
+            )
+            return False
 
     if level is not None and "level_requirements" in raw:
         for key in raw["level_requirements"]:
@@ -231,7 +253,7 @@ def _load_level_topics(catalog: Catalog, level_dir: Path, level: str) -> None:
             _issue(catalog, "error", "invalid_level_file", f"{path} must contain a 'topics' list", path)
             continue
         declared_level = payload.get("level")
-        if declared_level != level:
+        if not _level_matches(declared_level, level):
             _issue(
                 catalog,
                 "error",
@@ -289,9 +311,23 @@ def _resolve_relations(catalog: Catalog) -> None:
         concept["prerequisites"] = resolved
 
 
+def _level_matches(declared: Any, key: str) -> bool:
+    """Whether a level file's ``level`` field names the level being loaded.
+
+    English files say ``"B1"`` and their level key is ``"B1"``. A Norwegian file
+    in ``norwegian/levels/A1`` naturally says ``"A1"`` while its key is
+    ``"NO:A1"``, so both spellings are accepted.
+    """
+
+    value = str(declared or "").strip().upper()
+    if not value:
+        return False
+    return value in {key.upper(), level_cefr(key)}
+
+
 def _load_exam_structure(catalog: Catalog, path: Path, level: str) -> None:
     payload = _read_json(path)
-    if payload.get("level") != level:
+    if not _level_matches(payload.get("level"), level):
         _issue(catalog, "error", "level_mismatch", f"{path}: level does not match folder", path)
         return
     if not payload.get("exam_type_id"):
@@ -310,7 +346,7 @@ def _load_exam_structure(catalog: Catalog, path: Path, level: str) -> None:
 
 def _load_objectives(catalog: Catalog, path: Path, level: str) -> None:
     payload = _read_json(path)
-    if payload.get("level") != level:
+    if not _level_matches(payload.get("level"), level):
         _issue(catalog, "error", "level_mismatch", f"{path}: level does not match folder", path)
         return
     objectives = payload.get("objectives")
@@ -352,7 +388,7 @@ WRITING_TASK_TYPES = (    "EMAIL",
 
 def _load_writing_tasks(catalog: Catalog, path: Path, level: str) -> None:
     payload = _read_json(path)
-    if payload.get("level") != level:
+    if not _level_matches(payload.get("level"), level):
         _issue(catalog, "error", "level_mismatch", f"{path}: level does not match folder", path)
         return
     tasks = payload.get("tasks")
@@ -452,7 +488,7 @@ def _load_listening_tasks(catalog: Catalog, path: Path, level: str) -> None:
     from app.engines.exercise.validator import validate_exercise
 
     payload = _read_json(path)
-    if payload.get("level") != level:
+    if not _level_matches(payload.get("level"), level):
         _issue(catalog, "error", "level_mismatch", f"{path}: level does not match folder", path)
         return
     tasks = payload.get("tasks")
@@ -594,7 +630,7 @@ SPEAKING_TASK_TYPES = (
 
 def _load_speaking_tasks(catalog: Catalog, path: Path, level: str) -> None:
     payload = _read_json(path)
-    if payload.get("level") != level:
+    if not _level_matches(payload.get("level"), level):
         _issue(catalog, "error", "level_mismatch", f"{path}: level does not match folder", path)
         return
     tasks = payload.get("tasks")
@@ -681,7 +717,7 @@ def load_catalog(syllabus_dir: Path) -> Catalog:
     _load_shared(catalog, syllabus_dir / "shared")
 
     for level in LEVEL_CODES:
-        level_dir = syllabus_dir / "levels" / level
+        level_dir = syllabus_dir / level_dir_name(level)
         if not level_dir.exists():
             continue
         _load_level_topics(catalog, level_dir, level)
@@ -696,12 +732,12 @@ def load_catalog(syllabus_dir: Path) -> Catalog:
     # reference a topic defined at another level (for example a B2 task citing
     # a C1 register topic).
     for level in LEVEL_CODES:
-        writing_path = syllabus_dir / "levels" / level / "writing_tasks.json"
+        writing_path = syllabus_dir / level_dir_name(level) / "writing_tasks.json"
         if writing_path.exists():
             _load_writing_tasks(catalog, writing_path, level)
 
     for level in LEVEL_CODES:
-        level_dir = syllabus_dir / "levels" / level
+        level_dir = syllabus_dir / level_dir_name(level)
         if not level_dir.exists():
             continue
         listening_path = level_dir / "listening_tasks.json"

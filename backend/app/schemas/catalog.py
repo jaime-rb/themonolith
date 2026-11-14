@@ -10,6 +10,8 @@ class LevelOut(BaseModel):
     code: str
     name: str
     exam_name: str
+    # "en" or "no"; the client groups the level picker by this.
+    language: str = "en"
     sort_order: int
     topics_count: int = 0
 

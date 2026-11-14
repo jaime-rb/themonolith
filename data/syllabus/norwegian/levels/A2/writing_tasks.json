@@ -1,0 +1,25 @@
+{
+  "level": "A2",
+  "version": "1.0",
+  "tasks": [
+    {
+      "id": "NO-A2-WRITE-MESSAGE",
+      "part": 1,
+      "task_type": "EMAIL",
+      "title": "Melding til en venn",
+      "instructions": "Vennen din skal flytte til byen din. Skriv en melding der du ønsker ham velkommen, foreslår en dag dere kan møtes, og sier hva dere kan gjøre.",
+      "min_words": 60,
+      "max_words": 90,
+      "recommended_minutes": 20,
+      "criteria": [
+        "Content",
+        "Organisation",
+        "Language"
+      ],
+      "topics": [
+        "NO_TRAVEL_VOCABULARY"
+      ],
+      "content_checks": []
+    }
+  ]
+}

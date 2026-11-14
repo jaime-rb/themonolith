@@ -33,7 +33,7 @@ class StudySession(Base):
     id: Mapped[str] = mapped_column(String(40), primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
     mode: Mapped[str] = mapped_column(String(30), nullable=False, default="TOPIC")
-    level_code: Mapped[str | None] = mapped_column(String(2), nullable=True)
+    level_code: Mapped[str | None] = mapped_column(String(16), nullable=True)
     target_exam: Mapped[str | None] = mapped_column(String(80), nullable=True)
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

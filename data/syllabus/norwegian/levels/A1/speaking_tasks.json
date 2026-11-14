@@ -1,0 +1,29 @@
+{
+  "level": "A1",
+  "version": "1.0",
+  "tasks": [
+    {
+      "id": "NO-A1-SPEAK-01",
+      "part": 1,
+      "task_type": "INTERVIEW",
+      "title": "Introduksjon",
+      "instructions": "Svar på spørsmål om deg selv: navn, alder, hvor du bor og hva du liker.",
+      "prompts": [
+        "Hva heter du?",
+        "Hvor bor du?",
+        "Hva liker du å gjøre?"
+      ],
+      "preparation_seconds": 20,
+      "speaking_seconds": 45,
+      "min_words": 24,
+      "criteria": [
+        "Content",
+        "Fluency",
+        "Language"
+      ],
+      "topics": [
+        "NO_EVERYDAY_VOCABULARY"
+      ]
+    }
+  ]
+}

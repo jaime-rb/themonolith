@@ -1,7 +1,14 @@
 """Import every model so SQLAlchemy metadata is complete."""
 
 from app.models.base import Base, TimestampMixin, utcnow
-from app.models.catalog import ExamType, LearningObjective, Level, Topic, TopicRelation
+from app.models.catalog import (
+    ExamType,
+    Language,
+    LearningObjective,
+    Level,
+    Topic,
+    TopicRelation,
+)
 from app.models.exercise import AnswerKey, Exercise, ExerciseItem
 from app.models.learning import Attempt, ErrorRecord, ReviewSchedule, StudySession, TopicProgress
 from app.models.listening import ListeningPlay
@@ -17,6 +24,7 @@ __all__ = [
     "Base",
     "TimestampMixin",
     "utcnow",
+    "Language",
     "Level",
     "ExamType",
     "LearningObjective",

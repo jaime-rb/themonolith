@@ -1,0 +1,180 @@
+{
+  "level": "B2",
+  "version": "1.0",
+  "topics": [
+    {
+      "id": "NO_PASSIVE_BLI",
+      "name": "Passive with bli",
+      "description": "The bli-passive and the s-passive, and when each is used.",
+      "category": "GRAMMAR",
+      "difficulty": 4,
+      "focus": [
+        "bli-passive",
+        "s-passive",
+        "agent"
+      ],
+      "exercise_types": [
+        "MULTIPLE_CHOICE",
+        "GAPPED_TEXT",
+        "MATCHING",
+        "TRUE_FALSE"
+      ],
+      "prerequisites": [],
+      "tags": [
+        "norwegian",
+        "grammar",
+        "pilot"
+      ],
+      "subtopics": [
+        "bli-passive",
+        "s-passive",
+        "agent"
+      ],
+      "examples": [
+        {
+          "sentence": "Huset blir bygget."
+        }
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "NO_RELATIVE_CLAUSES_SOM",
+      "name": "Relative clauses with som",
+      "description": "Som as subject and object, and when it can be left out.",
+      "category": "GRAMMAR",
+      "difficulty": 4,
+      "focus": [
+        "som",
+        "relative clauses",
+        "resumptive pronouns"
+      ],
+      "exercise_types": [
+        "MULTIPLE_CHOICE",
+        "GAPPED_TEXT",
+        "MATCHING",
+        "TRUE_FALSE"
+      ],
+      "prerequisites": [],
+      "tags": [
+        "norwegian",
+        "grammar",
+        "pilot"
+      ],
+      "subtopics": [
+        "som",
+        "relative clauses",
+        "resumptive pronouns"
+      ],
+      "examples": [
+        {
+          "sentence": "Mannen som bor her."
+        }
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "NO_PARTICLE_VERBS",
+      "name": "Particle verbs",
+      "description": "Verbs whose meaning changes with a particle, and where the particle goes.",
+      "category": "GRAMMAR",
+      "difficulty": 4,
+      "focus": [
+        "partikkelverb",
+        "phrasal verbs",
+        "particle placement"
+      ],
+      "exercise_types": [
+        "MULTIPLE_CHOICE",
+        "GAPPED_TEXT",
+        "MATCHING",
+        "TRUE_FALSE"
+      ],
+      "prerequisites": [],
+      "tags": [
+        "norwegian",
+        "grammar",
+        "pilot"
+      ],
+      "subtopics": [
+        "partikkelverb",
+        "phrasal verbs",
+        "particle placement"
+      ],
+      "examples": [
+        {
+          "sentence": "å gi opp"
+        },
+        {
+          "sentence": "å komme seg"
+        }
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "NO_CONJUNCTIONS_CONNECTORS",
+      "name": "Connectors",
+      "description": "Subordinating and coordinating connectors and the word order each triggers.",
+      "category": "GRAMMAR",
+      "difficulty": 4,
+      "focus": [
+        "fordi",
+        "selv om",
+        "derfor",
+        "likevel"
+      ],
+      "exercise_types": [
+        "MULTIPLE_CHOICE",
+        "GAPPED_TEXT",
+        "MATCHING",
+        "TRUE_FALSE"
+      ],
+      "prerequisites": [],
+      "tags": [
+        "norwegian",
+        "grammar",
+        "pilot"
+      ],
+      "subtopics": [
+        "fordi",
+        "selv om",
+        "derfor",
+        "likevel"
+      ],
+      "examples": [
+        {
+          "sentence": "Selv om det regner, går vi ut."
+        }
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "NO_SOCIETY_VOCABULARY",
+      "name": "Society and news vocabulary",
+      "description": "Words for politics, media, environment and public services.",
+      "category": "VOCABULARY",
+      "difficulty": 4,
+      "focus": [
+        "everyday words",
+        "collocations"
+      ],
+      "exercise_types": [
+        "MULTIPLE_CHOICE",
+        "GAPPED_TEXT",
+        "MATCHING",
+        "TRUE_FALSE"
+      ],
+      "prerequisites": [],
+      "tags": [
+        "norwegian",
+        "vocabulary",
+        "pilot"
+      ],
+      "subtopics": [
+        "word families",
+        "collocations"
+      ],
+      "examples": [],
+      "version": "1.0"
+    }
+  ]
+}

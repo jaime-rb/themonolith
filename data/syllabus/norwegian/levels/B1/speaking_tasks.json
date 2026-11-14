@@ -1,0 +1,28 @@
+{
+  "level": "B1",
+  "version": "1.0",
+  "tasks": [
+    {
+      "id": "NO-B1-SPEAK-01",
+      "part": 1,
+      "task_type": "LONG_TURN",
+      "title": "Erfaringer og planer",
+      "instructions": "Fortell om en reise du har vært på, og hva du planlegger videre.",
+      "prompts": [
+        "Fortell om en reise du husker godt.",
+        "Hva vil du gjøre om et år?"
+      ],
+      "preparation_seconds": 40,
+      "speaking_seconds": 75,
+      "min_words": 40,
+      "criteria": [
+        "Content",
+        "Fluency",
+        "Language"
+      ],
+      "topics": [
+        "NO_WORK_VOCABULARY"
+      ]
+    }
+  ]
+}

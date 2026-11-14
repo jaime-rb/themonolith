@@ -1,0 +1,25 @@
+{
+  "level": "C1",
+  "version": "1.0",
+  "tasks": [
+    {
+      "id": "NO-C1-WRITE-ESSAY",
+      "part": 1,
+      "task_type": "ESSAY",
+      "title": "Diskuterende tekst",
+      "instructions": "Skriv en diskuterende tekst om hvorvidt digitale verktøy har endret måten vi lærer på. Drøft flere sider av spørsmålet og konkluder.",
+      "min_words": 220,
+      "max_words": 280,
+      "recommended_minutes": 50,
+      "criteria": [
+        "Content",
+        "Organisation",
+        "Language"
+      ],
+      "topics": [
+        "NO_ACADEMIC_VOCABULARY"
+      ],
+      "content_checks": []
+    }
+  ]
+}

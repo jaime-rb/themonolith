@@ -27,7 +27,7 @@ class MockExam(Base, TimestampMixin):
         ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
     )
     level_code: Mapped[str] = mapped_column(
-        ForeignKey("levels.code"), nullable=False, index=True
+        ForeignKey("levels.code"), type_=String(16), nullable=False, index=True
     )
     # The paper section this mock covers: USE_OF_ENGLISH, LISTENING, WRITING…
     skill: Mapped[str] = mapped_column(String(30), nullable=False, index=True)

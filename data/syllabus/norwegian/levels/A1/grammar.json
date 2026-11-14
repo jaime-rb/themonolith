@@ -1,0 +1,182 @@
+{
+  "level": "A1",
+  "version": "1.0",
+  "topics": [
+    {
+      "id": "NO_V2_WORD_ORDER",
+      "name": "Verb second (V2)",
+      "description": "In a Norwegian main clause the finite verb comes second, before the subject when the sentence opens with something else.",
+      "category": "GRAMMAR",
+      "difficulty": 1,
+      "focus": [
+        "verb second",
+        "inversion after adverbials",
+        "main clause order"
+      ],
+      "exercise_types": [
+        "MULTIPLE_CHOICE",
+        "GAPPED_TEXT",
+        "MATCHING",
+        "TRUE_FALSE"
+      ],
+      "prerequisites": [],
+      "tags": [
+        "norwegian",
+        "grammar",
+        "pilot"
+      ],
+      "subtopics": [
+        "verb second",
+        "inversion after adverbials",
+        "main clause order"
+      ],
+      "examples": [
+        {
+          "sentence": "I dag går jeg på skolen."
+        },
+        {
+          "sentence": "Yesterday went I to school."
+        }
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "NO_NOUN_GENDER",
+      "name": "Noun gender: en, ei, et",
+      "description": "Norwegian nouns have three genders, and the article shows which one a noun takes.",
+      "category": "GRAMMAR",
+      "difficulty": 1,
+      "focus": [
+        "en nouns",
+        "ei nouns",
+        "et nouns",
+        "article choice"
+      ],
+      "exercise_types": [
+        "MULTIPLE_CHOICE",
+        "GAPPED_TEXT",
+        "MATCHING",
+        "TRUE_FALSE"
+      ],
+      "prerequisites": [],
+      "tags": [
+        "norwegian",
+        "grammar",
+        "pilot"
+      ],
+      "subtopics": [
+        "en nouns",
+        "ei nouns",
+        "et nouns",
+        "article choice"
+      ],
+      "examples": [
+        {
+          "sentence": "en bil"
+        },
+        {
+          "sentence": "ei bok"
+        },
+        {
+          "sentence": "et hus"
+        }
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "NO_PRESENT_TENSE",
+      "name": "Present tense",
+      "description": "The present tense ends in -er for most verbs and does not change with the person.",
+      "category": "GRAMMAR",
+      "difficulty": 1,
+      "focus": [
+        "present tense -er",
+        "no person agreement"
+      ],
+      "exercise_types": [
+        "MULTIPLE_CHOICE",
+        "GAPPED_TEXT",
+        "MATCHING",
+        "TRUE_FALSE"
+      ],
+      "prerequisites": [],
+      "tags": [
+        "norwegian",
+        "grammar",
+        "pilot"
+      ],
+      "subtopics": [
+        "present tense -er",
+        "no person agreement"
+      ],
+      "examples": [
+        {
+          "sentence": "Jeg bor i Oslo. Du bor i Oslo."
+        }
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "NO_PERSONAL_PRONOUNS",
+      "name": "Personal pronouns",
+      "description": "Subject and object forms of the personal pronouns.",
+      "category": "GRAMMAR",
+      "difficulty": 1,
+      "focus": [
+        "jeg/du/han/hun",
+        "meg/deg/ham/henne"
+      ],
+      "exercise_types": [
+        "MULTIPLE_CHOICE",
+        "GAPPED_TEXT",
+        "MATCHING",
+        "TRUE_FALSE"
+      ],
+      "prerequisites": [],
+      "tags": [
+        "norwegian",
+        "grammar",
+        "pilot"
+      ],
+      "subtopics": [
+        "jeg/du/han/hun",
+        "meg/deg/ham/henne"
+      ],
+      "examples": [
+        {
+          "sentence": "Jeg ser ham."
+        }
+      ],
+      "version": "1.0"
+    },
+    {
+      "id": "NO_EVERYDAY_VOCABULARY",
+      "name": "Everyday vocabulary",
+      "description": "High-frequency words for family, home, food and daily routine.",
+      "category": "VOCABULARY",
+      "difficulty": 1,
+      "focus": [
+        "everyday words",
+        "collocations"
+      ],
+      "exercise_types": [
+        "MULTIPLE_CHOICE",
+        "GAPPED_TEXT",
+        "MATCHING",
+        "TRUE_FALSE"
+      ],
+      "prerequisites": [],
+      "tags": [
+        "norwegian",
+        "vocabulary",
+        "pilot"
+      ],
+      "subtopics": [
+        "word families",
+        "collocations"
+      ],
+      "examples": [],
+      "version": "1.0"
+    }
+  ]
+}

@@ -13,6 +13,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from app.constants import level_cefr
+
 CRITERIA_VERSION = "v1"
 EVALUATOR_MODEL = "rules-v1"
 BAND_LABELS = {
@@ -617,4 +619,6 @@ def criteria_for_level(level: str, task: dict[str, object]) -> tuple[str, ...]:
     declared = tuple(str(item) for item in (task.get("criteria") or []))
     if declared:
         return declared
-    return CRITERIA_BY_LEVEL.get(level.upper(), CRITERIA_BY_LEVEL["B1"])
+    # Look up by CEFR band: a language-prefixed key like "NO:B1" must find the
+    # B1 criteria rather than fall through to the default.
+    return CRITERIA_BY_LEVEL.get(level_cefr(level), CRITERIA_BY_LEVEL["B1"])

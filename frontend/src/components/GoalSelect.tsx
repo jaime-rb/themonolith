@@ -1,3 +1,4 @@
+import { levelCefr, levelLanguage, useLevel } from "../context/LevelContext";
 import { useProfile } from "../context/ProfileContext";
 import { useAsync } from "../hooks/useAsync";
 import { api } from "../services/api";
@@ -8,7 +9,11 @@ import { api } from "../services/api";
  */
 export function GoalSelect() {
   const { profile, update } = useProfile();
+  const { language } = useLevel();
   const exams = useAsync(() => api.examOptions(), []);
+  const options = (exams.data ?? []).filter(
+    (exam) => levelLanguage(exam.level) === language,
+  );
 
   if (!profile) return null;
 
@@ -27,9 +32,9 @@ export function GoalSelect() {
         disabled={exams.loading}
       >
         <option value="">Sin examen concreto</option>
-        {(exams.data ?? []).map((exam) => (
+        {options.map((exam) => (
           <option key={exam.id} value={exam.id}>
-            {exam.level} · {exam.name}
+            {levelCefr(exam.level)} · {exam.name}
           </option>
         ))}
       </select>

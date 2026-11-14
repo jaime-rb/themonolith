@@ -24,14 +24,27 @@ def _practice(client: TestClient, level: str, topic: str) -> dict:
     return exercise
 
 
+ENGLISH_LEVELS = ["A2", "B1", "B2", "C1", "C2"]
+NORWEGIAN_LEVELS = ["NO:A1", "NO:A2", "NO:B1", "NO:B2", "NO:C1"]
+
+
 def test_all_levels_have_exam_structures(client: TestClient):
     options = client.get("/api/exams/options").json()
-    assert {option["level"] for option in options} == {"A2", "B1", "B2", "C1", "C2"}
-    assert {"A2_KEY", "B1_PRELIMINARY", "B2_FIRST", "C1_ADVANCED", "C2_PROFICIENCY"} == {
-        option["id"] for option in options
-    }
+    assert {option["level"] for option in options} == set(ENGLISH_LEVELS + NORWEGIAN_LEVELS)
+    assert {
+        "A2_KEY",
+        "B1_PRELIMINARY",
+        "B2_FIRST",
+        "C1_ADVANCED",
+        "C2_PROFICIENCY",
+        "NORSKPROVE_A1",
+        "NORSKPROVE_A2",
+        "NORSKPROVE_B1",
+        "NORSKPROVE_B2",
+        "NORSKPROVE_C1",
+    } == {option["id"] for option in options}
 
-    for level in ["A2", "B1", "B2", "C1", "C2"]:
+    for level in ENGLISH_LEVELS + NORWEGIAN_LEVELS:
         exam = client.get(f"/api/exams/{level}")
         assert exam.status_code == 200, level
         sections = exam.json()["structure"]["sections"]
@@ -39,8 +52,21 @@ def test_all_levels_have_exam_structures(client: TestClient):
         assert all(section.get("parts") for section in sections)
 
 
+def test_norskprove_has_no_use_of_english_section(client: TestClient):
+    """Norskprøven examines reading, listening, writing and speaking only.
+
+    Modelling a Use of English paper for it would be inventing an exam that
+    does not exist, so the seed must never contain one.
+    """
+
+    for level in NORWEGIAN_LEVELS:
+        sections = client.get(f"/api/exams/{level}").json()["structure"]["sections"]
+        skills = {section["skill"] for section in sections}
+        assert skills == {"READING", "LISTENING", "WRITING", "SPEAKING"}, level
+
+
 def test_all_levels_have_topics_and_objectives(client: TestClient):
-    for level in ["A2", "B1", "B2", "C1", "C2"]:
+    for level in ENGLISH_LEVELS:
         topics = client.get("/api/topics", params={"level": level}).json()
         assert len(topics) >= 20, f"{level} has only {len(topics)} topics"
 
@@ -50,8 +76,19 @@ def test_all_levels_have_topics_and_objectives(client: TestClient):
         assert payload["source"] == "database"
         assert len(payload["objectives"]) == 10
 
+    # The Norwegian catalogue is a pilot seed, so the bar is lower, but every
+    # level must still be practicable.
+    for level in NORWEGIAN_LEVELS:
+        topics = client.get("/api/topics", params={"level": level}).json()
+        assert len(topics) >= 5, f"{level} has only {len(topics)} topics"
+
+        objectives = client.get(f"/api/catalog/objectives/{level}")
+        assert objectives.status_code == 200
+        assert objectives.json()["objectives"]
+
     with SessionLocal() as db:
-        assert db.query(LearningObjective).filter(LearningObjective.active.is_(True)).count() == 50
+        total = db.query(LearningObjective).filter(LearningObjective.active.is_(True)).count()
+    assert total == 60  # 50 English + 10 Norwegian
 
 
 def test_objectives_are_linked_to_generated_exercises(client: TestClient):

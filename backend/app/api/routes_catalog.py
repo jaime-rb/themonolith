@@ -33,6 +33,7 @@ def list_levels(db: Session = Depends(get_db)) -> list[dict[str, object]]:
             "code": level.code,
             "name": level.name,
             "exam_name": level.exam_name,
+            "language": level.language,
             "sort_order": level.sort_order,
             "topics_count": sum(1 for topic in topics if level.code in (topic.levels or [])),
         }

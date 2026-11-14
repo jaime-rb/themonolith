@@ -2830,3 +2830,16 @@ textarea {
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- Language switch ---------- */
+
+.language-select {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.language-select .chip {
+  padding: 4px 10px;
+  font-size: 0.78rem;
+}

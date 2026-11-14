@@ -1,0 +1,150 @@
+{
+  "level": "A1",
+  "exam_type_id": "NORSKPROVE_A1",
+  "name": "Norskprøven",
+  "version": "pilot",
+  "status": "pilot",
+  "total_duration_minutes": 90,
+  "notes": [
+    "Pilot structure based on the public description of Norskprøven. Verify part counts and timings against the current HK-dir handbook before relying on them.",
+    "Norskprøven has no separate grammar or key word transformation paper, so those formats are not used."
+  ],
+  "sections": [
+    {
+      "skill": "READING",
+      "name": "Leseforståelse",
+      "duration_minutes": 40,
+      "parts": [
+        {
+          "part": 1,
+          "name": "Short texts",
+          "task_type": "MULTIPLE_CHOICE",
+          "item_count": 4,
+          "exercise_types": [
+            "MULTIPLE_CHOICE"
+          ],
+          "instructions": "Les teksten eller lytt til opptaket og velg riktig svar."
+        },
+        {
+          "part": 2,
+          "name": "Matching",
+          "task_type": "MATCHING",
+          "item_count": 4,
+          "exercise_types": [
+            "MATCHING"
+          ],
+          "instructions": "Koble hvert utsagn til riktig tekst eller person."
+        },
+        {
+          "part": 3,
+          "name": "True or false",
+          "task_type": "TRUE_FALSE",
+          "item_count": 4,
+          "exercise_types": [
+            "TRUE_FALSE"
+          ],
+          "instructions": "Avgjør om påstanden er riktig eller gal ut fra teksten."
+        }
+      ]
+    },
+    {
+      "skill": "LISTENING",
+      "name": "Lytteforståelse",
+      "duration_minutes": 25,
+      "parts": [
+        {
+          "part": 1,
+          "name": "Short recordings",
+          "task_type": "MULTIPLE_CHOICE",
+          "item_count": 4,
+          "exercise_types": [
+            "MULTIPLE_CHOICE"
+          ],
+          "instructions": "Les teksten eller lytt til opptaket og velg riktig svar."
+        },
+        {
+          "part": 2,
+          "name": "True or false",
+          "task_type": "TRUE_FALSE",
+          "item_count": 4,
+          "exercise_types": [
+            "TRUE_FALSE"
+          ],
+          "instructions": "Avgjør om påstanden er riktig eller gal ut fra teksten."
+        }
+      ]
+    },
+    {
+      "skill": "WRITING",
+      "name": "Skriftlig fremstilling",
+      "duration_minutes": 45,
+      "assessment": {
+        "criteria": [
+          "Content",
+          "Organisation",
+          "Language"
+        ]
+      },
+      "parts": [
+        {
+          "part": 1,
+          "name": "Short message",
+          "task_type": "WRITING_TASK",
+          "item_count": 1,
+          "exercise_types": [
+            "WRITING_TASK"
+          ],
+          "min_words": 40,
+          "max_words": 60,
+          "instructions": "Skriv teksten. Husk å svare på alle punktene i oppgaven."
+        },
+        {
+          "part": 2,
+          "name": "Form",
+          "task_type": "WRITING_TASK",
+          "item_count": 1,
+          "exercise_types": [
+            "WRITING_TASK"
+          ],
+          "min_words": 20,
+          "max_words": 40,
+          "instructions": "Skriv teksten. Husk å svare på alle punktene i oppgaven."
+        }
+      ]
+    },
+    {
+      "skill": "SPEAKING",
+      "name": "Muntlig",
+      "duration_minutes": 15,
+      "assessment": {
+        "criteria": [
+          "Content",
+          "Fluency",
+          "Language"
+        ]
+      },
+      "parts": [
+        {
+          "part": 1,
+          "name": "Introduction",
+          "task_type": "INTERVIEW",
+          "item_count": 3,
+          "exercise_types": [
+            "SPEAKING_TASK"
+          ],
+          "instructions": "Snakk om temaet. Du blir vurdert etter innhold, flyt og språk."
+        },
+        {
+          "part": 2,
+          "name": "Picture description",
+          "task_type": "LONG_TURN",
+          "item_count": 2,
+          "exercise_types": [
+            "SPEAKING_TASK"
+          ],
+          "instructions": "Snakk om temaet. Du blir vurdert etter innhold, flyt og språk."
+        }
+      ]
+    }
+  ]
+}

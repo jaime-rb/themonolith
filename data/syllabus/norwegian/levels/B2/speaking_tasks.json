@@ -1,0 +1,29 @@
+{
+  "level": "B2",
+  "version": "1.0",
+  "tasks": [
+    {
+      "id": "NO-B2-SPEAK-01",
+      "part": 1,
+      "task_type": "DISCUSSION",
+      "title": "Samfunnsspørsmål",
+      "instructions": "Diskuter fordeler og ulemper med å jobbe hjemmefra.",
+      "prompts": [
+        "Hva er fordelene?",
+        "Hva er ulempene?",
+        "Hva mener du selv?"
+      ],
+      "preparation_seconds": 50,
+      "speaking_seconds": 90,
+      "min_words": 48,
+      "criteria": [
+        "Content",
+        "Fluency",
+        "Language"
+      ],
+      "topics": [
+        "NO_SOCIETY_VOCABULARY"
+      ]
+    }
+  ]
+}

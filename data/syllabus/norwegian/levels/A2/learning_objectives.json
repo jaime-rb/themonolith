@@ -1,0 +1,24 @@
+{
+  "level": "A2",
+  "version": "1.0",
+  "objectives": [
+    {
+      "id": "NO-A2-LO-01",
+      "statement": "Use the definite form of nouns in everyday contexts.",
+      "skill": "WRITING",
+      "topics": [
+        "NO_DEFINITE_FORMS"
+      ],
+      "success_criteria": "Adds the definite suffix correctly."
+    },
+    {
+      "id": "NO-A2-LO-02",
+      "statement": "Narrate past events using the preteritum.",
+      "skill": "WRITING",
+      "topics": [
+        "NO_PAST_TENSE"
+      ],
+      "success_criteria": "Uses regular and common irregular past forms."
+    }
+  ]
+}

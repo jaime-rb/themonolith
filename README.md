@@ -1,6 +1,7 @@
 # Cambridge English Trainer
 
-An adaptive trainer for Cambridge English exams (A2 Key to C2 Proficiency).
+An adaptive trainer for Cambridge English exams (A2 Key to C2 Proficiency)
+and for Norskprøven (Norwegian, A1 to C1).
 It generates validated exercises, corrects objective answers deterministically,
 explains mistakes and turns the attempt history into a learning plan.
 
@@ -15,10 +16,12 @@ provider interface.
 
 ## Status
 
-- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 401 tests passing.
+- **Backend:** FastAPI + SQLAlchemy + Alembic + SQLite. 425 tests passing.
 - **Frontend:** React + TypeScript + Vite. Production build passing.
-- **Levels:** A2, B1, B2, C1 and C2 with catalogue, exam structure and
-  objectives.
+- **Languages:** Cambridge English (A2–C2) and Norwegian / Norskprøven (A1–C1),
+  chosen per profile. Each language keeps its own levels, content and history.
+- **Levels:** A2, B1, B2, C1 and C2 for English; A1, A2, B1, B2 and C1 for
+  Norwegian, with catalogue, exam structure and objectives.
 - **Content:** 87 catalogue topics, 58 prerequisite relations, 50 learning
   objectives, 21 curated exercises, 15 writing tasks, 10 listening tasks and 14
   speaking tasks, plus exam structures for all five levels.
@@ -53,6 +56,10 @@ provider interface.
   the same deterministic path as the rest of the app.
 - **Speaking:** self-recording, optional browser transcription and rule-based
   feedback per criterion. Pronunciation is deliberately not scored.
+- **Second language:** switch the profile to Norwegian and the app becomes a
+  Norskprøven trainer: A1–C1 levels, Norwegian item prompts, and no Cambridge
+  papers that the exam does not contain (Use of English, key word transformation
+  and word formation are hidden rather than invented).
 - **Providers:** the offline curated bank by default; an optional DeepSeek
   adapter (`deepseek-chat` or `deepseek-reasoner`) whose replies go through the
   same validator before being shown.
@@ -279,6 +286,7 @@ Notes on behaviour:
 │       └── types.ts
 ├── data/
 │   ├── syllabus/
+│   │   ├── norwegian/levels/{A1,A2,B1,B2,C1}/   # Norskprøven seed
 │   │   ├── levels/{A2,B1,B2,C1,C2}/
 │   │   ├── shared/
 │   │   └── schema/topic.schema.json
@@ -334,7 +342,7 @@ All endpoints are under `/api`.
 | GET | `/stats/evolution` | Bucketed series with moving average |
 | GET | `/stats/errors`, `/stats/retention` | Error and retention analytics |
 | GET | `/stats/compare` | Current vs previous period |
-| GET | `/levels` | Levels with topic counts |
+| GET | `/levels` | Levels of every language, with topic counts and their language |
 | GET | `/topics?level=&category=&q=` | Filtered catalogue |
 | GET | `/topics/{id}` | Topic detail, relations, objectives and progress |
 | GET | `/catalog/objectives/{level}` | Persisted learning objectives |
@@ -460,6 +468,8 @@ tolerance and rejection of invalid output).
 
 ## Documentation
 
+- `docs/languages.md` — the language dimension, level keys, what each exam
+  examines and what is withheld from Norwegian
 - `docs/plan.md` — consolidated development plan (v1.1): statistics/evolution
   (§20) and local profiles without password (§21)
 - `docs/statistics.md` — metric definitions, formulae and known limitations

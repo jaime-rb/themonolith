@@ -1,0 +1,25 @@
+{
+  "level": "B1",
+  "version": "1.0",
+  "tasks": [
+    {
+      "id": "NO-B1-WRITE-EMAIL",
+      "part": 1,
+      "task_type": "EMAIL",
+      "title": "E-post om jobbsøknad",
+      "instructions": "Du har sett en utlysning for en deltidsjobb på et bibliotek. Skriv en e-post der du forteller hvorfor du søker, hva du kan bidra med, og når du kan begynne.",
+      "min_words": 80,
+      "max_words": 120,
+      "recommended_minutes": 25,
+      "criteria": [
+        "Content",
+        "Organisation",
+        "Language"
+      ],
+      "topics": [
+        "NO_WORK_VOCABULARY"
+      ],
+      "content_checks": []
+    }
+  ]
+}

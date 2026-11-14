@@ -7,52 +7,120 @@ though it does not send it to a model.
 
 from __future__ import annotations
 
+from app.constants import (
+    LANGUAGE_EXERCISE_TYPES,
+    LANGUAGE_LEVELS,
+    LANGUAGE_SKILLS,
+    level_cefr,
+    level_language,
+)
 from app.engines.exercise.llm.base import GenerationRequest
 
-PROMPT_VERSION = "v1"
+PROMPT_VERSION = "v2"
 
-SYSTEM_INSTRUCTIONS = """You are an experienced Cambridge English item writer.
+# Who writes the items, and in which language. The exam name is what the model
+# is actually being asked to imitate, so it is stated rather than implied: an
+# item writer told "Norskprøven" produces Norwegian, while one told nothing
+# defaults to English whatever the level says.
+LANGUAGE_WRITERS: dict[str, dict[str, str]] = {
+    "en": {
+        "writer": "an experienced Cambridge English item writer",
+        "listening_writer": "an experienced Cambridge English listening item writer",
+        "exam": "Cambridge English",
+        "language": "English",
+    },
+    "no": {
+        "writer": "an experienced Norskprøven item writer",
+        "listening_writer": "an experienced Norskprøven listening item writer",
+        "exam": "Norskprøven",
+        "language": "Norwegian (bokmål)",
+    },
+}
+
+
+def _writer(language: str, key: str = "writer") -> dict[str, str]:
+    return LANGUAGE_WRITERS.get(language, LANGUAGE_WRITERS["en"]) | {"key": key}
+
+
+def language_of(level: str | None) -> str:
+    return level_language(level)
+
+
+def level_label(level: str | None) -> str:
+    """How a level is named to the model: ``B1``, never ``NO:B1``.
+
+    The prefixed key is an internal identifier. Sending it verbatim invites the
+    model to echo "NO:B1" into the exercise, and it says nothing about the exam.
+    """
+
+    return level_cefr(level) or "the requested level"
+
+
+def system_instructions(language: str) -> str:
+    info = LANGUAGE_WRITERS.get(language, LANGUAGE_WRITERS["en"])
+    levels = " | ".join(f'"{value}"' for value in LANGUAGE_LEVELS.get(language, ()))
+    skills = " | ".join(f'"{value}"' for value in LANGUAGE_SKILLS.get(language, ()))
+    types = " | ".join(
+        f'"{value}"' for value in LANGUAGE_EXERCISE_TYPES.get(language, ())
+    )
+    # The key word slot only exists for the Cambridge transformation format.
+    # Leaving it in a Norskprøven prompt invites the model to write one.
+    key_word_line = (
+        '      "key_word": string,                // KEY_WORD_TRANSFORMATION only\n'
+        if "KEY_WORD_TRANSFORMATION" in LANGUAGE_EXERCISE_TYPES.get(language, ())
+        else ""
+    )
+    return f"""You are {info["writer"]}.
 Create a single exercise that matches the requested level, exercise type and
-learning objectives. Return strictly valid JSON with this shape:
-{
+learning objectives for {info["exam"]}. Return strictly valid JSON with this shape:
+{{
   "title": string,
-  "level": "A2" | "B1" | "B2" | "C1" | "C2",
-  "skill": "READING" | "USE_OF_ENGLISH" | "WRITING" | "LISTENING" | "SPEAKING",
-  "exercise_type": "MULTIPLE_CHOICE" | "OPEN_CLOZE" | "WORD_FORMATION" | "KEY_WORD_TRANSFORMATION",
+  "level": {levels},
+  "skill": {skills},
+  "exercise_type": {types},
   "part": integer | null,
   "difficulty": 1-5,
   "instructions": string,
   "context": string | null,
   "topics": [TOPIC_ID, ...],
   "items": [
-    {
+    {{
       "prompt": string,
       "options": [string, ...],          // MULTIPLE_CHOICE only
       "answer": string,                  // MULTIPLE_CHOICE only
       "answers": [string, ...],          // other types, all accepted variants
-      "key_word": string,                // KEY_WORD_TRANSFORMATION only
-      "explanation": string
-    }
+{key_word_line}      "explanation": string
+    }}
   ]
-}
+}}
 Rules:
 - Every item must have exactly one defensible answer.
 - Distractors must be plausible but unambiguously wrong.
 - The explanation must justify the answer using the target topic.
 - Do not invent topic IDs outside the supplied list.
-- Use natural English appropriate to the level.
+- Write all content in natural {info["language"]} appropriate to the level.
+- Use only the exercise types listed above; they are the formats this exam uses.
 """
 
 
+# English remains the default so callers that predate the language dimension
+# keep working unchanged.
+SYSTEM_INSTRUCTIONS = system_instructions("en")
+
+
 def build_prompt(request: GenerationRequest, focus: list[str] | None = None) -> str:
+    language = language_of(request.level)
+    info = LANGUAGE_WRITERS.get(language, LANGUAGE_WRITERS["en"])
     focus_text = ", ".join(focus or []) or "the level-appropriate core of the topic"
     topic_text = request.topic_id or "any topic available at this level"
     difficulty = request.difficulty or "level-appropriate"
     part_text = f"exam part {request.part}" if request.part else "a general practice exercise"
     return (
-        f"{SYSTEM_INSTRUCTIONS}\n"
+        f"{system_instructions(language)}\n"
         f"Request:\n"
-        f"- Level: {request.level}\n"
+        f"- Exam: {info['exam']}\n"
+        f"- Level: {level_label(request.level)}\n"
+        f"- Language of the content: {info['language']}\n"
         f"- Topic: {topic_text}"
         + (f" ({request.topic_name})" if request.topic_name else "")
         + f"\n- Level focus: {focus_text}\n"
@@ -62,7 +130,7 @@ def build_prompt(request: GenerationRequest, focus: list[str] | None = None) -> 
     )
 
 
-LISTENING_SYSTEM_INSTRUCTIONS = """You are an experienced Cambridge English listening item writer.
+_LISTENING_TEMPLATE = """You are __WRITER__ (__EXAM__).
 The user supplies the transcript of their own audio recording. Write
 comprehension items that can only be answered by listening carefully to that
 transcript. Do not invent facts that are not in it. Reply with valid JSON only:
@@ -84,10 +152,22 @@ Rules:
 - Exactly one defensible answer per item.
 - Distractors must be plausible and clearly wrong according to the transcript.
 - Test gist, detail, attitude, opinion or inference, not spelling trivia.
-- Keep the language and paraphrase level appropriate to the CEFR level requested.
+- Write everything in __LANGUAGE__, at the CEFR level requested.
 - Use only topic ids from the supplied list.
 - Never mention that the exercise was auto-generated.
 """
+
+
+def listening_system_instructions(language: str) -> str:
+    info = LANGUAGE_WRITERS.get(language, LANGUAGE_WRITERS["en"])
+    return (
+        _LISTENING_TEMPLATE.replace("__WRITER__", info["listening_writer"])
+        .replace("__EXAM__", info["exam"])
+        .replace("__LANGUAGE__", info["language"])
+    )
+
+
+LISTENING_SYSTEM_INSTRUCTIONS = listening_system_instructions("en")
 
 
 def build_listening_prompt(
@@ -104,10 +184,14 @@ def build_listening_prompt(
 
     allowed = ", ".join(topic_ids) or "(no topic list supplied)"
     extra = f"\nTask instruction given by the user: {instruction}" if instruction else ""
+    language = language_of(level)
+    info = LANGUAGE_WRITERS.get(language, LANGUAGE_WRITERS["en"])
     return (
-        f"{LISTENING_SYSTEM_INSTRUCTIONS}\n"
+        f"{listening_system_instructions(language)}\n"
         f"Request:\n"
-        f"- Level: {level}\n"
+        f"- Exam: {info['exam']}\n"
+        f"- Level: {level_label(level)}\n"
+        f"- Language of the content: {info['language']}\n"
         f"- Exam part: {part}\n"
         f"- Item type: {exercise_type}\n"
         f"- Number of items: {item_count}\n"
@@ -117,8 +201,7 @@ def build_listening_prompt(
     )
 
 
-AUTO_PAPER_SYSTEM_INSTRUCTIONS = """You are an experienced Cambridge English item writer and
-script author. Write an ORIGINAL listening script for one part of the paper, then
+_AUTO_PAPER_TEMPLATE = """You are __WRITER__ and script author (__EXAM__). Write an ORIGINAL listening script for one part of the paper, then
 write comprehension items about that script. The script must sound like real
 speech, not a written essay: natural fillers, false starts, rephrasing and
 turn-taking are welcome where the format allows them. Reply with valid JSON only:
@@ -141,10 +224,23 @@ Rules:
 - Exactly one defensible answer per item; distractors must be clearly wrong.
 - Match the part format: the number of items and the item type are fixed.
 - The script must be long enough for the part (roughly the stated word count).
-- Original content only: do not reproduce published Cambridge material.
+- Original content only: do not reproduce published __EXAM__ material.
+- Write everything in __LANGUAGE__.
 - Use only topic ids from the supplied list.
 - Never mention that the exercise was auto-generated.
 """
+
+
+def auto_paper_system_instructions(language: str) -> str:
+    info = LANGUAGE_WRITERS.get(language, LANGUAGE_WRITERS["en"])
+    return (
+        _AUTO_PAPER_TEMPLATE.replace("__WRITER__", info["writer"])
+        .replace("__EXAM__", info["exam"])
+        .replace("__LANGUAGE__", info["language"])
+    )
+
+
+AUTO_PAPER_SYSTEM_INSTRUCTIONS = auto_paper_system_instructions("en")
 
 
 def build_auto_paper_prompt(
@@ -168,10 +264,14 @@ def build_auto_paper_prompt(
         else "- Theme: choose any plausible everyday or exam-style topic.\n"
     )
     extra = f"- Extra instruction: {instruction}\n" if instruction else ""
+    language = language_of(level)
+    info = LANGUAGE_WRITERS.get(language, LANGUAGE_WRITERS["en"])
     return (
-        f"{AUTO_PAPER_SYSTEM_INSTRUCTIONS}\n"
+        f"{auto_paper_system_instructions(language)}\n"
         f"Request:\n"
-        f"- Level: {level}\n"
+        f"- Exam: {info['exam']}\n"
+        f"- Level: {level_label(level)}\n"
+        f"- Language of the content: {info['language']}\n"
         f"- Exam part: {part} ({part_name})\n"
         f"- Item type: {exercise_type}\n"
         f"- Number of items: {item_count}\n"

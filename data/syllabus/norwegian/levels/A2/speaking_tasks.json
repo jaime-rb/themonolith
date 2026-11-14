@@ -1,0 +1,28 @@
+{
+  "level": "A2",
+  "version": "1.0",
+  "tasks": [
+    {
+      "id": "NO-A2-SPEAK-01",
+      "part": 1,
+      "task_type": "INTERVIEW",
+      "title": "Hverdag og fritid",
+      "instructions": "Snakk om hverdagen din og hva du gjør i fritiden.",
+      "prompts": [
+        "Hvordan ser en vanlig dag ut for deg?",
+        "Hva gjør du i helgene?"
+      ],
+      "preparation_seconds": 30,
+      "speaking_seconds": 60,
+      "min_words": 32,
+      "criteria": [
+        "Content",
+        "Fluency",
+        "Language"
+      ],
+      "topics": [
+        "NO_TRAVEL_VOCABULARY"
+      ]
+    }
+  ]
+}

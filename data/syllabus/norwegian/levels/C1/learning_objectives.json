@@ -1,0 +1,24 @@
+{
+  "level": "C1",
+  "version": "1.0",
+  "objectives": [
+    {
+      "id": "NO-C1-LO-01",
+      "statement": "Use fronting and cleft sentences for emphasis in formal writing.",
+      "skill": "WRITING",
+      "topics": [
+        "NO_ADVANCED_SENTENCE_STRUCTURE"
+      ],
+      "success_criteria": "Produces emphasis structures without breaking word order."
+    },
+    {
+      "id": "NO-C1-LO-02",
+      "statement": "Sustain a formal register across a discursive text.",
+      "skill": "WRITING",
+      "topics": [
+        "NO_FORMAL_REGISTER"
+      ],
+      "success_criteria": "Avoids informal vocabulary in an argumentative text."
+    }
+  ]
+}

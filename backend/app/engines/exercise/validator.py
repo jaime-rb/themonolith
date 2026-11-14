@@ -10,7 +10,14 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
-from app.constants import EXERCISE_TYPES, SKILLS, VALIDATOR_VERSION
+from app.constants import (
+    EXERCISE_TYPES,
+    SKILLS,
+    VALIDATOR_VERSION,
+    language_has_skill,
+    level_cefr,
+    level_language,
+)
 from app.engines.exercise.normalization import normalize_answer
 
 _CAPITAL_STEM = re.compile(r"\(([A-Z][A-Z '\-]{1,30})\)")
@@ -150,13 +157,25 @@ def validate_exercise(
     if len(title) < 3:
         _error(issues, "missing_title", "The exercise needs a title")
 
+    # Compare CEFR bands, not level keys. The model is asked for "B1"; the
+    # stored key may be "NO:B1", and treating those as different rejected every
+    # Norwegian exercise at validation.
     level = str(raw.get("level", "")).strip()
-    if level != expected_level:
+    if level_cefr(level) != level_cefr(expected_level):
         _error(issues, "level_mismatch", f"Expected level {expected_level}, got '{level}'")
 
     skill = str(raw.get("skill", "USE_OF_ENGLISH")).strip()
+    language = level_language(expected_level)
     if skill not in SKILLS:
         _error(issues, "invalid_skill", f"Unknown skill '{skill}'")
+    elif not language_has_skill(language, skill):
+        # Norskprøven has no Use of English paper; an item claiming one is
+        # mislabelled, not merely unusual.
+        _error(
+            issues,
+            "skill_not_in_language",
+            f"'{skill}' is not examined in {language}",
+        )
 
     exercise_type = str(raw.get("exercise_type", "")).strip()
     if exercise_type not in EXERCISE_TYPES:
