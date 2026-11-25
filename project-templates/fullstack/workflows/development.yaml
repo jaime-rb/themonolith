@@ -1,0 +1,59 @@
+workflow:
+  id: development
+  name: Software Development Workflow
+  version: 1.0.0
+
+  trigger: approved_requirement
+
+  steps:
+    - id: analyze
+      agent: architect
+      action: analyze_requirement
+      outputs:
+        - technical_specification
+
+    - id: design
+      agent: architect
+      action: design_solution
+      depends_on:
+        - analyze
+      outputs:
+        - architecture_document
+        - technical_decisions
+
+    - id: implement
+      agent: developer
+      action: implement_feature
+      depends_on:
+        - design
+      outputs:
+        - source_code
+
+    - id: review
+      agent: reviewer
+      action: review_code
+      depends_on:
+        - implement
+      outputs:
+        - review_report
+
+    - id: test
+      agent: qa
+      action: execute_tests
+      depends_on:
+        - review
+      outputs:
+        - test_report
+
+    - id: capture
+      agent: orchestrator
+      action: capture_learning
+      depends_on:
+        - test
+      outputs:
+        - learning_proposal
+
+  completion:
+    require_all_steps: true
+    require_review_approval: true
+    require_tests_passed: true

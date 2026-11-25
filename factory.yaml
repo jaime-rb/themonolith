@@ -1,0 +1,36 @@
+factory:
+  id: ai-factory
+  name: AI Software Factory
+  version: 0.1.0
+
+# Every path is relative to the factory root, so the repository can be cloned
+# anywhere and the same configuration still applies.
+paths:
+  projects: projects
+  templates: project-templates
+  brain: factory-brain
+  schemas: schemas
+  registry: registry.yaml
+
+defaults:
+  template: fullstack
+  project_status: initializing
+
+runtime:
+  # The adapter that executes agent tasks. `mock` proves the architecture
+  # without a model: real runtimes plug in here.
+  adapter: mock
+
+memory:
+  # Documentation lives in Git as Markdown; operational memory and embeddings
+  # are optional and off by default.
+  knowledge_provider: filesystem
+  operational_provider: postgres
+  semantic_provider: pgvector
+
+governance:
+  require_project_validation: true
+  # A project never writes the shared Brain directly; proposals go through
+  # review, which is what keeps the shared knowledge from drifting.
+  allow_direct_factory_writes: false
+  require_learning_approval: true

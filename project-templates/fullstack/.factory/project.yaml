@@ -1,0 +1,20 @@
+# Generated project manifest. The shape is schemas/project.schema.json: the
+# entity is flat, so there is only one way to read a project.
+id: "{{PROJECT_ID}}"
+name: "{{PROJECT_NAME}}"
+description: "{{PROJECT_DESCRIPTION}}"
+version: 0.1.0
+status: "{{PROJECT_STATUS}}"
+created_at: "{{CREATED_AT}}"
+
+template:
+  id: "{{TEMPLATE_ID}}"
+  version: "{{TEMPLATE_VERSION}}"
+
+brain:
+  enabled: true
+  scope: project
+  inherit_factory_knowledge: true
+
+runtime:
+  adapter: "{{RUNTIME_ADAPTER}}"

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-factory.local/schemas/memory.schema.json",
+  "title": "AI Factory Memory Entry",
+  "type": "object",
+  "required": ["id", "scope", "type", "content", "source", "created_at", "status"],
+  "properties": {
+    "id": { "type": "string" },
+    "scope": {
+      "enum": ["factory", "project", "agent"]
+    },
+    "project_id": {
+      "type": ["string", "null"]
+    },
+    "agent_id": {
+      "type": ["string", "null"]
+    },
+    "type": {
+      "enum": ["knowledge", "decision", "learning", "experience", "error"]
+    },
+    "content": { "type": "string" },
+    "source": { "type": "string" },
+    "status": {
+      "enum": ["pending", "validated", "rejected", "deprecated"]
+    },
+    "confidence": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "additionalProperties": false
+}

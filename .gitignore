@@ -1,3 +1,6 @@
+# Factory-level ignores. The projects under projects/ carry their own
+# .gitignore, because a project's runtime state belongs to that project.
+
 # Python
 .venv/
 __pycache__/
@@ -8,47 +11,19 @@ __pycache__/
 .coverage
 htmlcov/
 *.egg-info/
+build/
+dist/
 
-# Databases
-database/*.db
-database/*.db-journal
-database/*.db-wal
-database/*.db-shm
-database/session.secret
-# Backups made before a destructive import: they hold real learner progress.
-database/backups/
-
-# Docker deployment state (SQLite, audio, uploads, Whisper weights).
-storage/
-
-# Node
+# Node (the factory itself has none yet, but generated projects might be built
+# from the factory root by mistake)
 node_modules/
-frontend/dist/
-frontend/.vite/
-npm-debug.log*
 
-# Environment / secrets
+# Environment / secrets. Never committed, never written into a Brain.
 .env
 .env.local
+.env.*.local
 
 # Editors / OS
 .DS_Store
 .idea/
 .vscode/
-
-# Audio / user uploads
-# Listening recordings are licensed material: they stay on this machine.
-data/audio/listening/*
-!data/audio/listening/.gitkeep
-database/audio/
-data/uploads/
-
-# Vocabulary data
-# Word lists are supplied by the operator, not shipped: anything scraped from a
-# licensed source stays local, see data/vocabulary/*.NOTICE.txt. The starter list
-# is generated on demand by scripts/build_starter_vocabulary.py and is ignored
-# too, so running it cannot quietly add a list to the repository.
-data/vocabulary/evp-*.csv
-data/vocabulary/evp-*.NOTICE.txt
-data/vocabulary/*-import.csv
-data/vocabulary/starter.csv

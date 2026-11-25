@@ -1,0 +1,32 @@
+workflow:
+  id: knowledge-capture
+  name: Knowledge Capture Workflow
+  version: 1.0.0
+
+  trigger: workflow_completed
+
+  steps:
+    - id: gather
+      agent: orchestrator
+      action: gather_outputs
+      outputs:
+        - captured_outputs
+
+    - id: propose
+      agent: orchestrator
+      action: propose_learnings
+      depends_on:
+        - gather
+      outputs:
+        - learning_proposals
+
+    - id: review
+      agent: architect
+      action: review_proposals
+      depends_on:
+        - propose
+      outputs:
+        - reviewed_learnings
+
+  completion:
+    require_all_steps: true

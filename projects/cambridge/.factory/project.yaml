@@ -1,0 +1,24 @@
+# Cambridge English Trainer, as a factory project.
+#
+# The file is the project entity itself, flat, which is exactly what
+# schemas/project.schema.json describes: one shape, one way to read it. It is
+# registered rather than generated, so `template` records the template it is
+# closest to, not one it was rendered from.
+id: cambridge
+name: Cambridge English Trainer
+description: Adaptive trainer for Cambridge English and Norskprøven, with grammar guides, spaced repetition and mock exams.
+version: 0.1.0
+status: active
+created_at: "2026-11-25T00:00:00Z"
+
+template:
+  id: fullstack
+  version: 1.0.0
+
+brain:
+  enabled: true
+  scope: project
+  inherit_factory_knowledge: true
+
+runtime:
+  adapter: mock

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-factory.local/schemas/agent.schema.json",
+  "title": "AI Factory Agent",
+  "type": "object",
+  "required": ["id", "role", "responsibilities", "memory_scope"],
+  "properties": {
+    "id": { "type": "string" },
+    "role": { "type": "string" },
+    "description": { "type": "string" },
+    "responsibilities": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "capabilities": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "model": {
+      "type": "object",
+      "properties": {
+        "provider": { "type": "string" },
+        "model_id": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "memory_scope": {
+      "enum": ["agent", "project", "factory"]
+    },
+    "tools": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "permissions": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "additionalProperties": false
+}

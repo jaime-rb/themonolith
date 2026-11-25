@@ -1,0 +1,48 @@
+template:
+  id: fullstack
+  name: Full-stack Software Project
+  version: 1.0.0
+  description: Autonomous full-stack application template
+
+project:
+  type: software
+  architecture: modular_monolith
+
+technology:
+  backend:
+    language: python
+    framework: fastapi
+  frontend:
+    language: typescript
+    framework: react
+  database:
+    engine: postgresql
+
+brain:
+  enabled: true
+  inherit_factory_knowledge: true
+  local_knowledge: true
+  learning_capture: true
+
+agents:
+  team: default-fullstack
+
+workflows:
+  - requirements
+  - architecture
+  - development
+  - code-review
+  - testing
+  - deployment
+  - knowledge-capture
+
+quality:
+  tests_required: true
+  code_review_required: true
+  security_review_required: true
+
+governance:
+  approval_required_for:
+    - architecture_changes
+    - production_deployment
+    - factory_knowledge_promotion

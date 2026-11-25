@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-factory.local/schemas/deploy.schema.json",
+  "title": "AI Factory Project Deployment",
+  "description": "How a project is deployed. This is factory-level metadata, not part of the project application: the mechanism is declared once, so `factory deploy` and the project's own script read the same source of truth.",
+  "type": "object",
+  "required": ["deploy"],
+  "properties": {
+    "deploy": {
+      "type": "object",
+      "required": ["mechanism"],
+      "properties": {
+        "mechanism": {
+          "description": "script runs the project's own deploy script; docker-compose runs compose on the target.",
+          "enum": ["script", "docker-compose", "none"]
+        },
+        "target": {
+          "description": "SSH target, e.g. eniac@192.168.1.151. Null means the local machine.",
+          "type": ["string", "null"]
+        },
+        "remote_dir": {
+          "type": ["string", "null"]
+        },
+        "http_port": {
+          "type": ["integer", "null"],
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "storage_dir": {
+          "description": "Where persistent state lives, relative to the project on the target.",
+          "type": ["string", "null"]
+        },
+        "env_template": {
+          "description": "The example env copied to .env on the target the first time.",
+          "type": ["string", "null"]
+        },
+        "script": {
+          "description": "Path to the script, relative to the project root.",
+          "type": ["string", "null"]
+        },
+        "backup": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "keep": { "type": "integer", "minimum": 1 }
+          },
+          "additionalProperties": false
+        },
+        "post_deploy": {
+          "description": "Named steps the mechanism runs after the containers are up.",
+          "type": "array",
+          "items": {
+            "enum": ["vocabulary-import", "migrate-database"]
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

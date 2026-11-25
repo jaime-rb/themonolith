@@ -1,0 +1,35 @@
+# Project permissions.
+#
+# What the agents of this project may do. The defaults are the narrow ones: read
+# the shared Brain, write this project's own, propose to the shared one but never
+# write it directly.
+permissions:
+  brain:
+    factory:
+      read: true
+      propose: true
+      write: false
+    project:
+      read: true
+      write: true
+    agent:
+      read: true
+      write: true
+
+  filesystem:
+    # Paths are relative to the project root. Anything outside is not granted.
+    read:
+      - "**"
+    write:
+      - "brain/**"
+      - "agents/**"
+      - "workflows/**"
+      - "requirements/**"
+      - "architecture/**"
+      - "backend/**"
+      - "frontend/**"
+      - "tests/**"
+      - "quality/**"
+      - "infrastructure/**"
+
+  tools: []

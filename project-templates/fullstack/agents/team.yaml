@@ -1,0 +1,51 @@
+team:
+  id: default-fullstack
+  orchestrator: orchestrator
+
+agents:
+  - id: orchestrator
+    role: orchestrator
+    memory_scope: project
+    responsibilities:
+      - plan_workflow
+      - assign_steps
+      - capture_learning
+
+  - id: architect
+    role: software_architect
+    memory_scope: agent
+    responsibilities:
+      - requirements_analysis
+      - architecture_design
+      - technical_decisions
+
+  - id: developer
+    role: fullstack_developer
+    memory_scope: agent
+    responsibilities:
+      - backend_development
+      - frontend_development
+      - implementation
+
+  - id: reviewer
+    role: code_reviewer
+    memory_scope: agent
+    responsibilities:
+      - code_review
+      - standards_compliance
+
+  - id: qa
+    role: quality_engineer
+    memory_scope: agent
+    responsibilities:
+      - test_design
+      - test_execution
+      - defect_reporting
+
+  - id: devops
+    role: devops_engineer
+    memory_scope: agent
+    responsibilities:
+      - ci_cd
+      - deployment
+      - monitoring

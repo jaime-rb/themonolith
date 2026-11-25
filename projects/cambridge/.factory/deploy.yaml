@@ -1,0 +1,19 @@
+# How Cambridge deploys.
+#
+# This file is the single source of the deployment settings. `factory deploy`
+# reads it, and the project's own deploy.sh reads the same file for its defaults,
+# so the port lives in exactly one place.
+deploy:
+  mechanism: script
+  script: deploy.sh
+  target: eniac@192.168.1.151
+  remote_dir: /home/eniac/cambridge
+  http_port: 8081
+  storage_dir: storage
+  env_template: .env.docker.example
+  backup:
+    enabled: true
+    keep: 10
+  post_deploy:
+    - migrate-database
+    - vocabulary-import

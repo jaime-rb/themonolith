@@ -1,0 +1,3 @@
+# Frontend
+
+The browser application.

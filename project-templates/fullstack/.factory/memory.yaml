@@ -1,0 +1,14 @@
+# Project memory configuration.
+#
+# Where this project's knowledge lives and what is captured automatically. The
+# filesystem provider is the default because it runs anywhere and the content
+# stays reviewable in Git.
+memory:
+  knowledge_provider: filesystem
+  capture:
+    decisions: true
+    learnings: true
+    errors: true
+  # A generated entry is a proposal until a person or a governance step accepts
+  # it; nothing an agent writes is promoted on its own.
+  proposal_status: pending
