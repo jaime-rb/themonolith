@@ -30,6 +30,12 @@ from app.models.base import Base, TimestampMixin
 CEFR_LEVELS: tuple[str, ...] = ("A1", "A2", "B1", "B2", "C1", "C2")
 STATUSES: tuple[str, ...] = ("new", "learning", "known")
 
+# How hard the gap exercise is asked to be. "standard" rules options out at a
+# glance; "hard" makes every option plausible and decides on collocation,
+# dependent preposition, register or a subtle difference in meaning.
+DIFFICULTIES: tuple[str, ...] = ("standard", "hard")
+DEFAULT_DIFFICULTY = "standard"
+
 # The marker a stored sentence uses where the word was removed. Kept as a
 # constant because the prompt, the validation and the renderer all have to agree
 # on it.
@@ -115,16 +121,24 @@ class VocabularyState(Base):
 
 
 class VocabularyCloze(Base, TimestampMixin):
-    """One fill-the-gap sentence for a word, written once and reused.
+    """One fill-the-gap sentence for a word at one difficulty, written once.
 
     Stored per entry rather than per learner: the sentence tests the word, not
     the person, so regenerating it for every profile would pay for the same
     content twice and give two learners two different exercises for one word.
+
+    It is stored per *difficulty* as well, because the two are genuinely
+    different exercises: the standard one can be answered by ruling out absurd
+    options, the hard one cannot. Keeping them under separate keys means turning
+    the option on never overwrites the sentence the learner already has, and
+    turning it off costs nothing.
     """
 
     __tablename__ = "vocabulary_clozes"
     __table_args__ = (
-        UniqueConstraint("entry_id", name="uq_vocab_cloze_entry"),
+        UniqueConstraint(
+            "entry_id", "difficulty", name="uq_vocab_cloze_entry_difficulty"
+        ),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
@@ -132,6 +146,10 @@ class VocabularyCloze(Base, TimestampMixin):
         ForeignKey("vocabulary_entries.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
+    )
+    # "standard" or "hard"; part of the identity, never rewritten in place.
+    difficulty: Mapped[str] = mapped_column(
+        String(20), nullable=False, default=DEFAULT_DIFFICULTY, index=True
     )
     # The sentence with CLOZE_GAP where the word was removed.
     sentence: Mapped[str] = mapped_column(Text, nullable=False)

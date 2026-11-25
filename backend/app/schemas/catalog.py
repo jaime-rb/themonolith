@@ -31,6 +31,10 @@ class TopicSummary(BaseModel):
     # When this profile last answered something on the topic, or None if it has
     # never been practised. The practice list sorts and labels by it.
     last_practised_at: datetime | None = None
+    # True when a lesson explains this topic at the requested level. The list
+    # tags these "Lesson" and the rest "Extra", so the learner knows whether
+    # there is theory to read before practising.
+    has_lesson: bool = False
 
 
 class TopicRelationOut(BaseModel):

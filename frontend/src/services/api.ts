@@ -11,6 +11,8 @@ import type {
   ExerciseTypeStats,
   ExamOption,
   Health,
+  GuideExplanation,
+  GuideListing,
   Lesson,
   LessonCoverage,
   LessonSummary,
@@ -45,6 +47,7 @@ import type {
   TranscriptionInfo,
   TranscriptionJob,
   VocabularyCloze,
+  VocabularyClozeDifficulty,
   VocabularySession,
   VocabularyStats,
   VocabularyWord,
@@ -363,28 +366,42 @@ export const api = {
   vocabularyLevelCounts: () =>
     request<Array<{ level: string; count: number }>>("/vocabulary/levels"),
 
-  vocabularyCloze: (entryId: number) =>
-    request<VocabularyCloze>(`/vocabulary/${entryId}/cloze`),
+  vocabularyCloze: (
+    entryId: number,
+    difficulty: VocabularyClozeDifficulty = "standard",
+  ) =>
+    request<VocabularyCloze>(`/vocabulary/${entryId}/cloze${query({ difficulty })}`),
 
   // Read-only: the adaptive session already chose the word and only needs the card.
   vocabularyEntry: (entryId: number) =>
     request<VocabularyWord>(`/vocabulary/${entryId}`),
 
-  answerVocabularyCloze: (entryId: number, choice: string) =>
+  answerVocabularyCloze: (
+    entryId: number,
+    choice: string,
+    difficulty: VocabularyClozeDifficulty = "standard",
+  ) =>
     request<VocabularyCloze>(`/vocabulary/${entryId}/cloze/answer`, {
       method: "POST",
-      body: JSON.stringify({ choice }),
+      body: JSON.stringify({ choice, difficulty }),
     }),
 
-  resetVocabularyCloze: (entryId: number) =>
-    request<{ entry_id: number; reset: boolean }>(`/vocabulary/${entryId}/cloze`, {
-      method: "DELETE",
-    }),
+  resetVocabularyCloze: (
+    entryId: number,
+    difficulty: VocabularyClozeDifficulty = "standard",
+  ) =>
+    request<{ entry_id: number; difficulty: string; reset: boolean }>(
+      `/vocabulary/${entryId}/cloze${query({ difficulty })}`,
+      { method: "DELETE" },
+    ),
 
-  prefetchVocabularyClozes: (entryIds: number[]) =>
+  prefetchVocabularyClozes: (
+    entryIds: number[],
+    difficulty: VocabularyClozeDifficulty = "standard",
+  ) =>
     request<{ queued: number }>("/vocabulary/cloze/prefetch", {
       method: "POST",
-      body: JSON.stringify({ entry_ids: entryIds }),
+      body: JSON.stringify({ entry_ids: entryIds, difficulty }),
     }),
 
   listeningTask: (exerciseId: string) =>
@@ -494,6 +511,46 @@ export const api = {
 
   lessonCoverage: (level: string) =>
     request<LessonCoverage>(`/lessons/coverage${query({ level })}`),
+
+  // --- Guide-driven lessons ----------------------------------------------
+  //
+  // The imported grammar syllabus. These sit alongside the hand-written
+  // lessons above: the catalogue answers "is there a lesson for this topic?",
+  // the guide answers "what does the syllabus teach, in what order?".
+
+  /** Categories and blocks for a language, in the guide's teaching order. */
+  guideLessons: (params: { language?: string; level?: string } = {}) =>
+    request<GuideListing>(`/lessons/guides${query(params)}`),
+
+  /** One block's explanation; `generated` is false until it has been asked for. */
+  guideBlock: (level: string, slug: string, language = "en") =>
+    request<GuideExplanation>(
+      `/lessons/guides/${encodeURIComponent(level)}/${encodeURIComponent(slug)}${query({ language })}`,
+    ),
+
+  /** Generate the explanation for a block, or return the cached one. */
+  explainGuideBlock: (level: string, slug: string, language = "en", force = false) =>
+    request<GuideExplanation>(
+      `/lessons/guides/${encodeURIComponent(level)}/${encodeURIComponent(slug)}/explain${query({
+        language,
+        force: force ? "true" : undefined,
+      })}`,
+      { method: "POST" },
+    ),
+
+  /** Practice the block that was just read, including blocks with no topic. */
+  guidePractice: (
+    level: string,
+    slug: string,
+    language = "en",
+    exerciseType?: string,
+  ) =>
+    request<Exercise>(
+      `/lessons/guides/${encodeURIComponent(level)}/${encodeURIComponent(slug)}/practice${query({
+        language,
+      })}`,
+      { method: "POST", body: JSON.stringify({ exercise_type: exerciseType ?? null }) },
+    ),
 
   // --- Rephrasing ---------------------------------------------------------
 

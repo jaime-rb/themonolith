@@ -79,6 +79,37 @@ def _validate_item(
     if len(explanation) < 10:
         _error(issues, "missing_explanation", "Each item needs an explanation of at least 10 characters", index)
 
+    # A contrast item is answered with a competing structure, so a learner
+    # cannot pass a lesson by matching every blank to the lesson's tense. The
+    # validator does not judge the linguistics; it refuses a marker that
+    # explains nothing.
+    tests_contrast = bool(raw_item.get("tests_contrast"))
+    contrast_with = str(raw_item.get("contrast_with") or "").strip()
+    if tests_contrast and not contrast_with:
+        _error(
+            issues,
+            "missing_contrast_with",
+            "A contrast item must name the competing structure in contrast_with",
+            index,
+        )
+    elif contrast_with and normalize_answer(contrast_with) not in normalize_answer(explanation):
+        _warning(
+            issues,
+            "contrast_not_explained",
+            f"The explanation does not mention the competing structure '{contrast_with}'",
+            index,
+        )
+
+    if exercise_type == "TRUE_FALSE":
+        options = _string_list(raw_item.get("options"))
+        if len(options) != 2:
+            _error(
+                issues,
+                "true_false_needs_two_options",
+                "A true/false item must offer exactly two options",
+                index,
+            )
+
     if exercise_type == "MULTIPLE_CHOICE":
         options = _string_list(raw_item.get("options"))
         if len(options) < 2:
@@ -144,8 +175,20 @@ def validate_exercise(
     expected_level: str,
     expected_type: str | None = None,
     known_topic_ids: set[str] | None = None,
+    require_topics: bool = True,
+    require_contrast: bool = False,
 ) -> ValidationResult:
-    """Validate a structured exercise before it is shown to a learner."""
+    """Validate a structured exercise before it is shown to a learner.
+
+    ``require_topics`` is False for practice generated from a guide block that
+    has no catalogue topic. Such an exercise is tagged with the block instead,
+    so demanding a topic would reject every one of them.
+
+    ``require_contrast`` is True for lesson practice: the exercise should include
+    at least one item whose answer is a competing structure. A missing contrast
+    item is a warning, not an error, because rejecting the exercise would leave
+    the learner with nothing to practise when a model ignores the instruction.
+    """
 
     issues: list[ValidationIssue] = []
 
@@ -197,7 +240,12 @@ def validate_exercise(
 
     topics = _string_list(raw.get("topics"))
     if not topics:
-        _error(issues, "missing_topics", "The exercise must assess at least one topic")
+        if require_topics:
+            _error(
+                issues,
+                "missing_topics",
+                "The exercise must assess at least one topic",
+            )
     elif known_topic_ids is not None:
         for topic_id in topics:
             if topic_id not in known_topic_ids:
@@ -215,5 +263,15 @@ def validate_exercise(
             _error(issues, "invalid_item", "Each item must be an object", index)
             continue
         _validate_item(item, exercise_type, index, issues)
+
+    if require_contrast and not any(
+        isinstance(item, dict) and item.get("tests_contrast") for item in items
+    ):
+        _warning(
+            issues,
+            "no_contrast_item",
+            "Lesson practice should include at least one item answered with a "
+            "competing structure, not only the structure the lesson teaches",
+        )
 
     return ValidationResult(not any(issue.severity == "error" for issue in issues), issues)

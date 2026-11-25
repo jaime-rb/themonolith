@@ -105,7 +105,11 @@ class DeepSeekProvider:
         )
 
     def _chat_body(
-        self, messages: list[dict[str, str]], *, max_tokens: int | None = None
+        self,
+        messages: list[dict[str, str]],
+        *,
+        max_tokens: int | None = None,
+        json_object: bool = True,
     ) -> dict[str, Any]:
         body: dict[str, Any] = {
             "model": self.model,
@@ -115,7 +119,10 @@ class DeepSeekProvider:
         }
         if not self.is_reasoning_model:
             body["temperature"] = self.temperature
-            body["response_format"] = {"type": "json_object"}
+            # Free-text answers (explanations) must not be forced into a JSON
+            # object: the model would escape the markdown into a string.
+            if json_object:
+                body["response_format"] = {"type": "json_object"}
         return body
 
     def _post(self, body: dict[str, Any]) -> httpx.Response:
@@ -214,6 +221,35 @@ class DeepSeekProvider:
             self._post(self._chat_body(messages, max_tokens=self.max_tokens))
         )
         return self._read_json(message, payload)
+
+    def complete_text(self, prompt: str, *, system: str | None = None) -> str:
+        """Ask the model for free-form text, such as a grammar explanation.
+
+        The exercise path always wants JSON; an explanation is markdown, so this
+        turns the JSON response format off rather than wrapping prose in a JSON
+        string.
+        """
+
+        messages: list[dict[str, str]] = []
+        if system:
+            messages.append({"role": "system", "content": system})
+        messages.append({"role": "user", "content": prompt})
+        message, payload = self._message(
+            self._post(self._chat_body(messages, json_object=False))
+        )
+        text = str(message.get("content") or "").strip()
+        if not text:
+            raise ExerciseGenerationUnavailable(
+                "DeepSeek returned an empty answer.",
+                details={
+                    "provider": self.name,
+                    "reason": "empty_completion",
+                    "finish_reason": (payload.get("choices") or [{}])[0].get(
+                        "finish_reason"
+                    ),
+                },
+            )
+        return text
 
     def _read_json(
         self, message: dict[str, Any], payload: dict[str, Any]

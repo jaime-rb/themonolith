@@ -16,7 +16,7 @@ from app.constants import (
 )
 from app.engines.exercise.llm.base import GenerationRequest
 
-PROMPT_VERSION = "v2"
+PROMPT_VERSION = "v3"
 
 # Who writes the items, and in which language. The exam name is what the model
 # is actually being asked to imitate, so it is stated rather than implied: an
@@ -86,18 +86,30 @@ learning objectives for {info["exam"]}. Return strictly valid JSON with this sha
   "items": [
     {{
       "prompt": string,
-      "options": [string, ...],          // MULTIPLE_CHOICE only
-      "answer": string,                  // MULTIPLE_CHOICE only
-      "answers": [string, ...],          // other types, all accepted variants
-{key_word_line}      "explanation": string
+      "options": [string, ...],          // MULTIPLE_CHOICE and TRUE_FALSE
+      "answer": string,                  // value chosen from "options"
+      "answers": [string, ...],          // written formats: every accepted variant
+{key_word_line}      "tests_contrast": boolean,         // true when the keyed answer is NOT the focus structure
+      "contrast_with": string | null,    // the competing structure that is correct
+      "explanation": string
     }}
   ]
 }}
 Rules:
 - Every item must have exactly one defensible answer.
 - Distractors must be plausible but unambiguously wrong.
-- The explanation must justify the answer using the target topic.
+- The explanation must justify the answer with the deciding cue in the item,
+  not merely by naming the target topic.
 - Do not invent topic IDs outside the supplied list.
+- When contrast is requested, at least one item must be answered with a
+  competing structure instead of the focus structure: put the deciding cue in
+  the sentence (a time expression, a stative verb, a temporary situation) and
+  name the rejected form, including the focus structure, in that item's
+  explanation to say why it does not fit.
+- Mark such an item "tests_contrast": true and name the winning structure in
+  "contrast_with". Every other item sets "tests_contrast" to false and
+  "contrast_with" to null.
+- The title and instructions must not reveal which structure is correct.
 - Write all content in natural {info["language"]} appropriate to the level.
 - Use only the exercise types listed above; they are the formats this exam uses.
 """
@@ -108,25 +120,96 @@ Rules:
 SYSTEM_INSTRUCTIONS = system_instructions("en")
 
 
-def build_prompt(request: GenerationRequest, focus: list[str] | None = None) -> str:
+def build_prompt(request: GenerationRequest) -> str:
     language = language_of(request.level)
     info = LANGUAGE_WRITERS.get(language, LANGUAGE_WRITERS["en"])
-    focus_text = ", ".join(focus or []) or "the level-appropriate core of the topic"
-    topic_text = request.topic_id or "any topic available at this level"
+    focus_text = (
+        ", ".join(request.focus) or "the level-appropriate core of the topic"
+    )
+
+    # A guide block may be practised without a catalogue topic. Without this the
+    # prompt fell back to "any topic available at this level", which invites the
+    # model to write about whatever it likes instead of the grammar just read.
+    # When both exist the block is named first: the catalogue topic is broader,
+    # and leading with it made "Present Continuous" produce present perfect items.
+    if request.block_label and request.topic_id:
+        topic_text = (
+            f"{request.block_label} (catalogue topic {request.topic_id}"
+            + (f", {request.topic_name})" if request.topic_name else ")")
+        )
+        topics_rule = f"- Use only this topic id: \"{request.topic_id}\"."
+    elif request.topic_id:
+        topic_text = request.topic_id
+        if request.topic_name:
+            topic_text += f" ({request.topic_name})"
+        topics_rule = "- Use only topic ids from the supplied list."
+    else:
+        topic_text = request.block_label or "any topic available at this level"
+        topics_rule = (
+            "- This exercise is not tied to a catalogue topic: return an empty "
+            '\"topics\" array.'
+        )
+
+    # The validator checks the shape of these formats, so the writer has to be
+    # told it. Without it the model wrote a sensible transformation whose key
+    # word was only implied, which the validator rejects: the key word must be
+    # printed in the prompt, which is also what the learner reads.
+    format_line = ""
+    if request.exercise_type == "KEY_WORD_TRANSFORMATION":
+        format_line = (
+            "- Each prompt has exactly three lines: the original sentence, then "
+            "the key word alone in CAPITALS on its own line, then the beginning "
+            "of the second sentence with a ___ gap. The key_word field repeats "
+            "that word. Answers contain only the words that replace the gap, "
+            "never the whole sentence, and never change the key word itself.\n"
+        )
+    elif request.exercise_type == "TRUE_FALSE":
+        format_line = (
+            "- Each item states one claim about the language point in \"prompt\". "
+            "Every item MUST include \"options\" with exactly two entries, the two "
+            "truth values in the language of the content (for Norwegian: "
+            '[\"Sant\", \"Usant\"]; for English: [\"True\", \"False\"]), and '
+            "\"answer\" set to exactly one of them. Do not use \"answers\", and do "
+            "not leave \"options\" out. The explanation says what makes the claim "
+            "true or false, quoting the part of the claim that decides it.\n"
+        )
+    elif request.exercise_type == "WORD_FORMATION":
+        format_line = (
+            "- Each prompt is one sentence with a ___ gap followed by the base "
+            "word in CAPITALS in brackets, for example \"... (DEVELOP)\". "
+            "Answers are the single transformed word that fills the gap.\n"
+        )
+
     difficulty = request.difficulty or "level-appropriate"
     part_text = f"exam part {request.part}" if request.part else "a general practice exercise"
+    # Only practice started from a lesson asks for contrast items, and only
+    # where there is a set of options to contrast with. A transformation has no
+    # options, so the instruction would be meaningless there.
+    wants_contrast = request.block_label and request.exercise_type in (
+        "MULTIPLE_CHOICE",
+        "OPEN_CLOZE",
+    )
+    contrast_line = (
+        f"- Contrast: at least one item must be answered with a structure other "
+        f"than {request.block_label}, decided by an explicit cue in the sentence. "
+        f"Do not let the focus structure win every item.\n"
+        if wants_contrast
+        else ""
+    )
     return (
         f"{system_instructions(language)}\n"
         f"Request:\n"
         f"- Exam: {info['exam']}\n"
         f"- Level: {level_label(request.level)}\n"
         f"- Language of the content: {info['language']}\n"
-        f"- Topic: {topic_text}"
-        + (f" ({request.topic_name})" if request.topic_name else "")
-        + f"\n- Level focus: {focus_text}\n"
+        f"- Topic: {topic_text}\n"
+        f"- Level focus: {focus_text}\n"
         f"- Exercise type: {request.exercise_type}\n"
         f"- Format: {part_text}\n"
         f"- Target difficulty: {difficulty}\n"
+        f"{format_line}"
+        f"{contrast_line}"
+        f"{topics_rule}\n"
     )
 
 

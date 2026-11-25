@@ -1,0 +1,1814 @@
+{
+  "level": "C1",
+  "language": "en",
+  "categories": [
+    {
+      "name": "Advanced Verb Tenses",
+      "blocks": [
+        {
+          "topic": "Present Simple",
+          "subtopics": [
+            "Advanced uses",
+            "General truths",
+            "Narratives",
+            "Future meaning"
+          ],
+          "slug": "present-simple",
+          "topic_id": "PRESENT_TENSES"
+        },
+        {
+          "topic": "Present Continuous",
+          "subtopics": [
+            "Temporary situations",
+            "Trends and changes",
+            "Repeated behaviour with always",
+            "Future arrangements"
+          ],
+          "slug": "present-continuous",
+          "topic_id": "PRESENT_TENSES"
+        },
+        {
+          "topic": "Present Perfect Simple",
+          "subtopics": [
+            "Experiences and results",
+            "Recent actions",
+            "Continuing situations",
+            "Already, yet, just, ever, never"
+          ],
+          "slug": "present-perfect-simple",
+          "topic_id": "PRESENT_TENSES"
+        },
+        {
+          "topic": "Present Perfect Continuous",
+          "subtopics": [
+            "Duration and continuity",
+            "Visible results",
+            "Contrast with Present Perfect Simple"
+          ],
+          "slug": "present-perfect-continuous",
+          "topic_id": "PRESENT_TENSES"
+        },
+        {
+          "topic": "Past Simple",
+          "subtopics": [
+            "Narratives",
+            "Past habits and states",
+            "Hypothetical uses"
+          ],
+          "slug": "past-simple",
+          "topic_id": "PAST_TENSES"
+        },
+        {
+          "topic": "Past Continuous",
+          "subtopics": [
+            "Simultaneous actions",
+            "Narrative background",
+            "Temporary past situations"
+          ],
+          "slug": "past-continuous",
+          "topic_id": "PAST_TENSES"
+        },
+        {
+          "topic": "Past Perfect Simple",
+          "subtopics": [
+            "Past anteriority",
+            "Narrative sequences",
+            "Past explanations"
+          ],
+          "slug": "past-perfect-simple",
+          "topic_id": "PAST_PERFECT"
+        },
+        {
+          "topic": "Past Perfect Continuous",
+          "subtopics": [
+            "Duration before a past moment",
+            "Past causes and results",
+            "Contrast with Past Perfect Simple"
+          ],
+          "slug": "past-perfect-continuous",
+          "topic_id": "PAST_PERFECT"
+        },
+        {
+          "topic": "Future Simple (Will)",
+          "subtopics": [
+            "Predictions",
+            "Spontaneous decisions",
+            "Promises and offers"
+          ],
+          "slug": "future-simple-will",
+          "topic_id": "FUTURE_FORMS"
+        },
+        {
+          "topic": "Be Going To",
+          "subtopics": [
+            "Intentions",
+            "Evidence-based predictions"
+          ],
+          "slug": "be-going-to",
+          "topic_id": "FUTURE_FORMS"
+        },
+        {
+          "topic": "Future Continuous",
+          "subtopics": [
+            "Actions in progress in the future",
+            "Polite questions about plans"
+          ],
+          "slug": "future-continuous",
+          "topic_id": "FUTURE_FORMS"
+        },
+        {
+          "topic": "Future Perfect Simple",
+          "subtopics": [
+            "Actions completed before a future moment"
+          ],
+          "slug": "future-perfect-simple",
+          "topic_id": "FUTURE_FORMS"
+        },
+        {
+          "topic": "Future Perfect Continuous",
+          "subtopics": [
+            "Duration up to a future moment"
+          ],
+          "slug": "future-perfect-continuous",
+          "topic_id": "FUTURE_FORMS"
+        },
+        {
+          "topic": "Future in the Past",
+          "subtopics": [
+            "Was going to",
+            "Would",
+            "Was about to",
+            "Was due to"
+          ],
+          "slug": "future-in-the-past",
+          "topic_id": "FUTURE_FORMS"
+        },
+        {
+          "topic": "Future Arrangements and Schedules",
+          "subtopics": [
+            "Present Simple",
+            "Present Continuous",
+            "Future forms contrast"
+          ],
+          "slug": "future-arrangements-and-schedules",
+          "topic_id": "FUTURE_FORMS"
+        },
+        {
+          "topic": "Tense Consistency",
+          "subtopics": [
+            "Temporal coherence",
+            "Narrative tense changes",
+            "Tenses in complex texts"
+          ],
+          "slug": "tense-consistency",
+          "topic_id": null
+        }
+      ]
+    },
+    {
+      "name": "Advanced Modal Verbs",
+      "blocks": [
+        {
+          "topic": "Modal Verbs of Ability",
+          "subtopics": [
+            "Can",
+            "Could",
+            "Be able to",
+            "Manage to",
+            "Succeed in"
+          ],
+          "slug": "modal-verbs-of-ability",
+          "topic_id": "MODAL_VERBS"
+        },
+        {
+          "topic": "Modal Verbs of Obligation",
+          "subtopics": [
+            "Must",
+            "Have to",
+            "Need to",
+            "Be required to",
+            "Be obliged to"
+          ],
+          "slug": "modal-verbs-of-obligation",
+          "topic_id": "MODAL_VERBS"
+        },
+        {
+          "topic": "Modal Verbs of Prohibition",
+          "subtopics": [
+            "Mustn't",
+            "Can't",
+            "Be not allowed to"
+          ],
+          "slug": "modal-verbs-of-prohibition",
+          "topic_id": "MODAL_VERBS"
+        },
+        {
+          "topic": "Modal Verbs of Absence of Obligation",
+          "subtopics": [
+            "Don't have to",
+            "Needn't",
+            "Didn't need to",
+            "Needn't have done"
+          ],
+          "slug": "modal-verbs-of-absence-of-obligation",
+          "topic_id": "MODAL_VERBS"
+        },
+        {
+          "topic": "Modal Verbs of Advice",
+          "subtopics": [
+            "Should",
+            "Ought to",
+            "Had better",
+            "Would be advisable to"
+          ],
+          "slug": "modal-verbs-of-advice",
+          "topic_id": "MODAL_VERBS"
+        },
+        {
+          "topic": "Modal Verbs of Possibility",
+          "subtopics": [
+            "May",
+            "Might",
+            "Could",
+            "Be likely to",
+            "Be unlikely to",
+            "Be bound to"
+          ],
+          "slug": "modal-verbs-of-possibility",
+          "topic_id": "MODAL_VERBS"
+        },
+        {
+          "topic": "Modal Verbs of Deduction",
+          "subtopics": [
+            "Must",
+            "Can't",
+            "Couldn't",
+            "May",
+            "Might",
+            "Could",
+            "Present and past deductions"
+          ],
+          "slug": "modal-verbs-of-deduction",
+          "topic_id": "ADVANCED_MODALITY"
+        },
+        {
+          "topic": "Past Modals",
+          "subtopics": [
+            "Must have + past participle",
+            "Might have + past participle",
+            "Could have + past participle",
+            "Should have + past participle",
+            "Ought to have + past participle",
+            "Needn't have + past participle",
+            "Would have + past participle"
+          ],
+          "slug": "past-modals",
+          "topic_id": "MODAL_VERBS"
+        },
+        {
+          "topic": "Modal Perfects",
+          "subtopics": [
+            "Past deduction",
+            "Criticism and regret",
+            "Unrealised possibilities",
+            "Unfulfilled obligations"
+          ],
+          "slug": "modal-perfects",
+          "topic_id": "MODAL_VERBS"
+        },
+        {
+          "topic": "Modal Verbs in the Passive",
+          "subtopics": [
+            "Must be done",
+            "Should have been done",
+            "Might be being done"
+          ],
+          "slug": "modal-verbs-in-the-passive",
+          "topic_id": "PASSIVE_VOICE"
+        }
+      ]
+    },
+    {
+      "name": "Advanced Conditionals",
+      "blocks": [
+        {
+          "topic": "Zero Conditional",
+          "subtopics": [
+            "General facts",
+            "Universal truths"
+          ],
+          "slug": "zero-conditional",
+          "topic_id": "CONDITIONALS"
+        },
+        {
+          "topic": "First Conditional",
+          "subtopics": [
+            "Real future situations",
+            "Variations with modal verbs"
+          ],
+          "slug": "first-conditional",
+          "topic_id": "CONDITIONALS"
+        },
+        {
+          "topic": "Second Conditional",
+          "subtopics": [
+            "Hypothetical situations",
+            "Were for all persons"
+          ],
+          "slug": "second-conditional",
+          "topic_id": "CONDITIONALS"
+        },
+        {
+          "topic": "Third Conditional",
+          "subtopics": [
+            "Past hypothetical situations",
+            "Regrets",
+            "Imaginary consequences"
+          ],
+          "slug": "third-conditional",
+          "topic_id": "CONDITIONALS"
+        },
+        {
+          "topic": "Mixed Conditionals",
+          "subtopics": [
+            "Past condition + present result",
+            "Present condition + past result"
+          ],
+          "slug": "mixed-conditionals",
+          "topic_id": "CONDITIONALS"
+        },
+        {
+          "topic": "Conditional Alternatives",
+          "subtopics": [
+            "Unless",
+            "Provided that",
+            "Providing that",
+            "As long as",
+            "On condition that",
+            "Supposing",
+            "Suppose",
+            "Even if"
+          ],
+          "slug": "conditional-alternatives",
+          "topic_id": "CONDITIONALS"
+        },
+        {
+          "topic": "Inverted Conditionals",
+          "subtopics": [
+            "Had I known",
+            "Were I to",
+            "Should you need"
+          ],
+          "slug": "inverted-conditionals",
+          "topic_id": "INVERSION"
+        },
+        {
+          "topic": "Implied Conditionals",
+          "subtopics": [
+            "Without",
+            "But for",
+            "Otherwise",
+            "If it hadn't been for"
+          ],
+          "slug": "implied-conditionals",
+          "topic_id": "CONDITIONALS"
+        },
+        {
+          "topic": "Conditional Structures with Modals",
+          "subtopics": [
+            "If + modal verbs",
+            "Would",
+            "Could",
+            "Might",
+            "Meaning differences"
+          ],
+          "slug": "conditional-structures-with-modals",
+          "topic_id": "MODAL_VERBS"
+        }
+      ]
+    },
+    {
+      "name": "Advanced Passive Voice",
+      "blocks": [
+        {
+          "topic": "Passive Voice - All Tenses",
+          "subtopics": [
+            "Present Simple",
+            "Present Continuous",
+            "Past Simple",
+            "Past Continuous",
+            "Present Perfect",
+            "Past Perfect",
+            "Future Simple",
+            "Future Perfect"
+          ],
+          "slug": "passive-voice-all-tenses",
+          "topic_id": "PASSIVE_VOICE"
+        },
+        {
+          "topic": "Passive with Modal Verbs",
+          "subtopics": [
+            "Can be done",
+            "Must be completed",
+            "Should have been done"
+          ],
+          "slug": "passive-with-modal-verbs",
+          "topic_id": "PASSIVE_VOICE"
+        },
+        {
+          "topic": "Passive Reporting Structures",
+          "subtopics": [
+            "It is believed that",
+            "It is thought that",
+            "It is claimed that"
+          ],
+          "slug": "passive-reporting-structures",
+          "topic_id": "PASSIVE_VOICE"
+        },
+        {
+          "topic": "Personal Passive Structures",
+          "subtopics": [
+            "He is believed to",
+            "She is thought to have"
+          ],
+          "slug": "personal-passive-structures",
+          "topic_id": "PASSIVE_VOICE"
+        },
+        {
+          "topic": "Have / Get Something Done",
+          "subtopics": [
+            "Causative structures",
+            "Third-party services and actions"
+          ],
+          "slug": "have-get-something-done",
+          "topic_id": null
+        },
+        {
+          "topic": "Get-Passive",
+          "subtopics": [
+            "Get injured",
+            "Get promoted",
+            "Get caught"
+          ],
+          "slug": "get-passive",
+          "topic_id": "PASSIVE_VOICE"
+        },
+        {
+          "topic": "Passive Infinitives",
+          "subtopics": [
+            "To be done",
+            "To have been done"
+          ],
+          "slug": "passive-infinitives",
+          "topic_id": "PASSIVE_VOICE"
+        },
+        {
+          "topic": "Passive Gerunds",
+          "subtopics": [
+            "Being done",
+            "Having been done"
+          ],
+          "slug": "passive-gerunds",
+          "topic_id": "PASSIVE_VOICE"
+        },
+        {
+          "topic": "Impersonal Passive",
+          "subtopics": [
+            "It is said that",
+            "It has been suggested that"
+          ],
+          "slug": "impersonal-passive",
+          "topic_id": "PASSIVE_VOICE"
+        }
+      ]
+    },
+    {
+      "name": "Advanced Reported Speech",
+      "blocks": [
+        {
+          "topic": "Reported Statements",
+          "subtopics": [
+            "Tense changes",
+            "Pronoun changes",
+            "Time expression changes"
+          ],
+          "slug": "reported-statements",
+          "topic_id": "REPORTED_SPEECH"
+        },
+        {
+          "topic": "Reported Questions",
+          "subtopics": [
+            "Yes/No questions",
+            "Wh- questions",
+            "Word order changes"
+          ],
+          "slug": "reported-questions",
+          "topic_id": "REPORTED_SPEECH"
+        },
+        {
+          "topic": "Reported Commands and Requests",
+          "subtopics": [
+            "Tell someone to do something",
+            "Ask someone to do something",
+            "Warn someone not to do something"
+          ],
+          "slug": "reported-commands-and-requests",
+          "topic_id": "REPORTED_SPEECH"
+        },
+        {
+          "topic": "Reporting Verbs",
+          "subtopics": [
+            "Admit",
+            "Deny",
+            "Claim",
+            "Insist",
+            "Suggest",
+            "Recommend",
+            "Accuse",
+            "Warn",
+            "Persuade",
+            "Convince",
+            "Encourage",
+            "Remind",
+            "Apologise"
+          ],
+          "slug": "reporting-verbs",
+          "topic_id": "REPORTED_SPEECH"
+        },
+        {
+          "topic": "Reporting Verb Patterns",
+          "subtopics": [
+            "Verb + to-infinitive",
+            "Verb + gerund",
+            "Verb + object + infinitive",
+            "Verb + that-clause"
+          ],
+          "slug": "reporting-verb-patterns",
+          "topic_id": "REPORTED_SPEECH"
+        },
+        {
+          "topic": "Advanced Reporting Structures",
+          "subtopics": [
+            "He denied having done it",
+            "She is believed to have left",
+            "He admitted that he had lied"
+          ],
+          "slug": "advanced-reporting-structures",
+          "topic_id": null
+        }
+      ]
+    },
+    {
+      "name": "Inversion",
+      "blocks": [
+        {
+          "topic": "Negative Adverbial Inversion",
+          "subtopics": [
+            "Never have I",
+            "Rarely do we",
+            "Seldom have they",
+            "Hardly ever do I"
+          ],
+          "slug": "negative-adverbial-inversion",
+          "topic_id": "INVERSION"
+        },
+        {
+          "topic": "Inversion with Restrictive Expressions",
+          "subtopics": [
+            "Not only",
+            "Not until",
+            "Not since",
+            "Not for one moment"
+          ],
+          "slug": "inversion-with-restrictive-expressions",
+          "topic_id": "INVERSION"
+        },
+        {
+          "topic": "Inversion with Time Expressions",
+          "subtopics": [
+            "No sooner... than",
+            "Hardly... when",
+            "Scarcely... when",
+            "Barely... when"
+          ],
+          "slug": "inversion-with-time-expressions",
+          "topic_id": "INVERSION"
+        },
+        {
+          "topic": "Inversion with Only",
+          "subtopics": [
+            "Only then",
+            "Only later",
+            "Only after",
+            "Only when"
+          ],
+          "slug": "inversion-with-only",
+          "topic_id": "INVERSION"
+        },
+        {
+          "topic": "Inversion with Little",
+          "subtopics": [
+            "Little did I know",
+            "Little had she realised"
+          ],
+          "slug": "inversion-with-little",
+          "topic_id": "INVERSION"
+        },
+        {
+          "topic": "Inversion with So and Such",
+          "subtopics": [
+            "So important was",
+            "Such was the impact"
+          ],
+          "slug": "inversion-with-so-and-such",
+          "topic_id": "INVERSION"
+        },
+        {
+          "topic": "Conditional Inversion",
+          "subtopics": [
+            "Had I known",
+            "Were I to",
+            "Should you require"
+          ],
+          "slug": "conditional-inversion",
+          "topic_id": "INVERSION"
+        },
+        {
+          "topic": "Inversion after Place Expressions",
+          "subtopics": [
+            "On the wall stood",
+            "Into the room came"
+          ],
+          "slug": "inversion-after-place-expressions",
+          "topic_id": "INVERSION"
+        }
+      ]
+    },
+    {
+      "name": "Subjunctive",
+      "blocks": [
+        {
+          "topic": "Present Subjunctive",
+          "subtopics": [
+            "It is essential that he be",
+            "I suggest that she go"
+          ],
+          "slug": "present-subjunctive",
+          "topic_id": null
+        },
+        {
+          "topic": "Mandative Subjunctive",
+          "subtopics": [
+            "Recommend that",
+            "Demand that",
+            "Insist that",
+            "Suggest that"
+          ],
+          "slug": "mandative-subjunctive",
+          "topic_id": null
+        },
+        {
+          "topic": "Past Subjunctive",
+          "subtopics": [
+            "If I were",
+            "I wish I were"
+          ],
+          "slug": "past-subjunctive",
+          "topic_id": null
+        },
+        {
+          "topic": "Expressions Followed by the Subjunctive",
+          "subtopics": [
+            "It is vital that",
+            "It is important that",
+            "It is imperative that",
+            "It is advisable that"
+          ],
+          "slug": "expressions-followed-by-the-subjunctive",
+          "topic_id": null
+        },
+        {
+          "topic": "Formal Alternatives",
+          "subtopics": [
+            "It is essential for someone to",
+            "It is essential that someone should"
+          ],
+          "slug": "formal-alternatives",
+          "topic_id": null
+        }
+      ]
+    },
+    {
+      "name": "Advanced Infinitives and Gerunds",
+      "blocks": [
+        {
+          "topic": "Perfect Infinitive",
+          "subtopics": [
+            "To have done",
+            "To have been",
+            "To have forgotten"
+          ],
+          "slug": "perfect-infinitive",
+          "topic_id": "GERUNDS_AND_INFINITIVES"
+        },
+        {
+          "topic": "Perfect Gerund",
+          "subtopics": [
+            "Having done",
+            "Having finished",
+            "Having seen"
+          ],
+          "slug": "perfect-gerund",
+          "topic_id": "GERUNDS_AND_INFINITIVES"
+        },
+        {
+          "topic": "Passive Infinitive",
+          "subtopics": [
+            "To be invited",
+            "To be considered"
+          ],
+          "slug": "passive-infinitive",
+          "topic_id": "PASSIVE_VOICE"
+        },
+        {
+          "topic": "Passive Gerund",
+          "subtopics": [
+            "Being invited",
+            "Being considered"
+          ],
+          "slug": "passive-gerund",
+          "topic_id": "PASSIVE_VOICE"
+        },
+        {
+          "topic": "Bare Infinitive",
+          "subtopics": [
+            "After modal verbs",
+            "Make",
+            "Let",
+            "Help",
+            "Perception verbs"
+          ],
+          "slug": "bare-infinitive",
+          "topic_id": "GERUNDS_AND_INFINITIVES"
+        },
+        {
+          "topic": "Infinitive vs Gerund",
+          "subtopics": [
+            "Remember doing / to do",
+            "Forget doing / to do",
+            "Stop doing / to do",
+            "Regret doing / to do",
+            "Try doing / to do",
+            "Mean doing / to do"
+          ],
+          "slug": "infinitive-vs-gerund",
+          "topic_id": "GERUNDS_AND_INFINITIVES"
+        },
+        {
+          "topic": "Verbs Followed by Different Patterns",
+          "subtopics": [
+            "Verb + object + infinitive",
+            "Verb + gerund",
+            "Verb + that-clause"
+          ],
+          "slug": "verbs-followed-by-different-patterns",
+          "topic_id": null
+        },
+        {
+          "topic": "Infinitive of Purpose",
+          "subtopics": [
+            "In order to",
+            "So as to",
+            "So that"
+          ],
+          "slug": "infinitive-of-purpose",
+          "topic_id": "GERUNDS_AND_INFINITIVES"
+        },
+        {
+          "topic": "Reduced Infinitive Structures",
+          "subtopics": [
+            "I'd rather not",
+            "I would prefer to",
+            "I'd rather you didn't"
+          ],
+          "slug": "reduced-infinitive-structures",
+          "topic_id": "GERUNDS_AND_INFINITIVES"
+        }
+      ]
+    },
+    {
+      "name": "Advanced Relative Clauses",
+      "blocks": [
+        {
+          "topic": "Defining Relative Clauses",
+          "subtopics": [
+            "Who",
+            "Which",
+            "That",
+            "Whose",
+            "Where"
+          ],
+          "slug": "defining-relative-clauses",
+          "topic_id": "RELATIVE_CLAUSES"
+        },
+        {
+          "topic": "Non-defining Relative Clauses",
+          "subtopics": [
+            "Additional information",
+            "Comma usage"
+          ],
+          "slug": "non-defining-relative-clauses",
+          "topic_id": "RELATIVE_CLAUSES"
+        },
+        {
+          "topic": "Prepositions in Relative Clauses",
+          "subtopics": [
+            "The person to whom",
+            "The topic about which"
+          ],
+          "slug": "prepositions-in-relative-clauses",
+          "topic_id": "RELATIVE_CLAUSES"
+        },
+        {
+          "topic": "Reduced Relative Clauses",
+          "subtopics": [
+            "The man standing there",
+            "The documents submitted yesterday"
+          ],
+          "slug": "reduced-relative-clauses",
+          "topic_id": "RELATIVE_CLAUSES"
+        },
+        {
+          "topic": "Participle Relative Clauses",
+          "subtopics": [
+            "Present participle",
+            "Past participle"
+          ],
+          "slug": "participle-relative-clauses",
+          "topic_id": "RELATIVE_CLAUSES"
+        },
+        {
+          "topic": "Which Referring to a Whole Clause",
+          "subtopics": [
+            "He failed the exam, which surprised everyone"
+          ],
+          "slug": "which-referring-to-a-whole-clause",
+          "topic_id": null
+        },
+        {
+          "topic": "Whose for People and Things",
+          "subtopics": [
+            "Advanced possessive structures"
+          ],
+          "slug": "whose-for-people-and-things",
+          "topic_id": null
+        },
+        {
+          "topic": "Relative Clauses with Quantifiers",
+          "subtopics": [
+            "Some of whom",
+            "Many of which",
+            "All of whom"
+          ],
+          "slug": "relative-clauses-with-quantifiers",
+          "topic_id": "RELATIVE_CLAUSES"
+        }
+      ]
+    },
+    {
+      "name": "Advanced Clauses",
+      "blocks": [
+        {
+          "topic": "Noun Clauses",
+          "subtopics": [
+            "That-clauses",
+            "Wh-clauses",
+            "Whether / If clauses"
+          ],
+          "slug": "noun-clauses",
+          "topic_id": "CONJUNCTIONS_AND_LINKERS"
+        },
+        {
+          "topic": "Adverbial Clauses",
+          "subtopics": [
+            "Time",
+            "Reason",
+            "Purpose",
+            "Result",
+            "Concession",
+            "Condition"
+          ],
+          "slug": "adverbial-clauses",
+          "topic_id": null
+        },
+        {
+          "topic": "Concessive Clauses",
+          "subtopics": [
+            "Although",
+            "Even though",
+            "Much as",
+            "Despite the fact that",
+            "No matter how"
+          ],
+          "slug": "concessive-clauses",
+          "topic_id": null
+        },
+        {
+          "topic": "Purpose Clauses",
+          "subtopics": [
+            "So that",
+            "In order that",
+            "For fear that",
+            "In case"
+          ],
+          "slug": "purpose-clauses",
+          "topic_id": null
+        },
+        {
+          "topic": "Result Clauses",
+          "subtopics": [
+            "So... that",
+            "Such... that",
+            "Consequently",
+            "As a result"
+          ],
+          "slug": "result-clauses",
+          "topic_id": null
+        },
+        {
+          "topic": "Reason Clauses",
+          "subtopics": [
+            "Because",
+            "Since",
+            "As",
+            "Given that",
+            "In view of the fact that"
+          ],
+          "slug": "reason-clauses",
+          "topic_id": null
+        },
+        {
+          "topic": "Time Clauses",
+          "subtopics": [
+            "Once",
+            "By the time",
+            "Whenever",
+            "As soon as",
+            "No sooner... than"
+          ],
+          "slug": "time-clauses",
+          "topic_id": null
+        }
+      ]
+    },
+    {
+      "name": "Advanced Comparisons",
+      "blocks": [
+        {
+          "topic": "Advanced Comparatives",
+          "subtopics": [
+            "Far more",
+            "Considerably less",
+            "Significantly better",
+            "Slightly worse"
+          ],
+          "slug": "advanced-comparatives",
+          "topic_id": "COMPARATIVES_AND_SUPERLATIVES"
+        },
+        {
+          "topic": "Double Comparatives",
+          "subtopics": [
+            "The more... the more",
+            "The less... the less"
+          ],
+          "slug": "double-comparatives",
+          "topic_id": "COMPARATIVES_AND_SUPERLATIVES"
+        },
+        {
+          "topic": "Gradable and Non-gradable Adjectives",
+          "subtopics": [
+            "Very tired",
+            "Absolutely exhausted",
+            "Completely impossible"
+          ],
+          "slug": "gradable-and-non-gradable-adjectives",
+          "topic_id": null
+        },
+        {
+          "topic": "Comparative Structures",
+          "subtopics": [
+            "As... as",
+            "Not nearly as... as",
+            "Nothing like as... as",
+            "Nowhere near as... as"
+          ],
+          "slug": "comparative-structures",
+          "topic_id": "COMPARATIVES_AND_SUPERLATIVES"
+        },
+        {
+          "topic": "Superlative Structures",
+          "subtopics": [
+            "By far the best",
+            "Easily the most important"
+          ],
+          "slug": "superlative-structures",
+          "topic_id": "COMPARATIVES_AND_SUPERLATIVES"
+        },
+        {
+          "topic": "Parallel Comparisons",
+          "subtopics": [
+            "The more you practise, the more confident you become"
+          ],
+          "slug": "parallel-comparisons",
+          "topic_id": "COMPARATIVES_AND_SUPERLATIVES"
+        },
+        {
+          "topic": "Comparisons with Like and As",
+          "subtopics": [
+            "Like + noun",
+            "As + clause",
+            "As if / As though"
+          ],
+          "slug": "comparisons-with-like-and-as",
+          "topic_id": "COMPARATIVES_AND_SUPERLATIVES"
+        }
+      ]
+    },
+    {
+      "name": "Advanced Nouns, Articles and Determiners",
+      "blocks": [
+        {
+          "topic": "Advanced Countable and Uncountable Nouns",
+          "subtopics": [
+            "Nouns with different meanings",
+            "Abstract nouns",
+            "Collective nouns"
+          ],
+          "slug": "advanced-countable-and-uncountable-nouns",
+          "topic_id": "QUANTIFIERS"
+        },
+        {
+          "topic": "Articles",
+          "subtopics": [
+            "A / An",
+            "The",
+            "Zero article",
+            "General and specific contexts"
+          ],
+          "slug": "articles",
+          "topic_id": "ARTICLES_AND_DETERMINERS"
+        },
+        {
+          "topic": "Generic and Specific Reference",
+          "subtopics": [
+            "The + singular noun",
+            "Plural nouns without articles",
+            "Uncountable nouns without articles"
+          ],
+          "slug": "generic-and-specific-reference",
+          "topic_id": "ELLIPSIS_AND_SUBSTITUTION"
+        },
+        {
+          "topic": "Determiners",
+          "subtopics": [
+            "Each / Every",
+            "Either / Neither",
+            "Both",
+            "All / Whole",
+            "Both of / Neither of"
+          ],
+          "slug": "determiners",
+          "topic_id": "ARTICLES_AND_DETERMINERS"
+        },
+        {
+          "topic": "Advanced Quantifiers",
+          "subtopics": [
+            "A great deal of",
+            "A considerable amount of",
+            "A large proportion of",
+            "A number of",
+            "The majority of",
+            "A handful of",
+            "A wealth of"
+          ],
+          "slug": "advanced-quantifiers",
+          "topic_id": "QUANTIFIERS"
+        },
+        {
+          "topic": "Compound Nouns",
+          "subtopics": [
+            "Noun + noun",
+            "Adjective + noun",
+            "Plural forms"
+          ],
+          "slug": "compound-nouns",
+          "topic_id": null
+        },
+        {
+          "topic": "Possessive Structures",
+          "subtopics": [
+            "Double genitive",
+            "Of + possessive",
+            "Whose and possessive forms"
+          ],
+          "slug": "possessive-structures",
+          "topic_id": null
+        }
+      ]
+    },
+    {
+      "name": "Advanced Pronouns",
+      "blocks": [
+        {
+          "topic": "Advanced Indefinite Pronouns",
+          "subtopics": [
+            "Whoever",
+            "Whatever",
+            "Whichever",
+            "Wherever",
+            "Whenever",
+            "However"
+          ],
+          "slug": "advanced-indefinite-pronouns",
+          "topic_id": null
+        },
+        {
+          "topic": "Reciprocal Pronouns",
+          "subtopics": [
+            "Each other",
+            "One another"
+          ],
+          "slug": "reciprocal-pronouns",
+          "topic_id": null
+        },
+        {
+          "topic": "Distributive Pronouns",
+          "subtopics": [
+            "Each",
+            "Either",
+            "Neither"
+          ],
+          "slug": "distributive-pronouns",
+          "topic_id": null
+        },
+        {
+          "topic": "Dummy Subjects",
+          "subtopics": [
+            "It is believed that",
+            "There appears to be",
+            "There is no denying that"
+          ],
+          "slug": "dummy-subjects",
+          "topic_id": null
+        },
+        {
+          "topic": "One / Ones",
+          "subtopics": [
+            "Noun substitution",
+            "Avoiding repetition"
+          ],
+          "slug": "one-ones",
+          "topic_id": null
+        },
+        {
+          "topic": "Pronoun Reference",
+          "subtopics": [
+            "Clear references",
+            "Avoiding ambiguity"
+          ],
+          "slug": "pronoun-reference",
+          "topic_id": "ELLIPSIS_AND_SUBSTITUTION"
+        }
+      ]
+    },
+    {
+      "name": "Advanced Prepositions",
+      "blocks": [
+        {
+          "topic": "Advanced Prepositions of Time",
+          "subtopics": [
+            "Throughout",
+            "Within",
+            "Beyond",
+            "By the time",
+            "In the course of"
+          ],
+          "slug": "advanced-prepositions-of-time",
+          "topic_id": "PREPOSITIONS_OF_TIME_AND_PLACE"
+        },
+        {
+          "topic": "Advanced Prepositions of Place and Movement",
+          "subtopics": [
+            "Beneath",
+            "Beyond",
+            "Within",
+            "Throughout",
+            "Amid",
+            "Alongside"
+          ],
+          "slug": "advanced-prepositions-of-place-and-movement",
+          "topic_id": "PREPOSITIONS_OF_TIME_AND_PLACE"
+        },
+        {
+          "topic": "Prepositions of Cause and Reason",
+          "subtopics": [
+            "Due to",
+            "Owing to",
+            "On account of",
+            "As a result of"
+          ],
+          "slug": "prepositions-of-cause-and-reason",
+          "topic_id": "PREPOSITIONS_OF_TIME_AND_PLACE"
+        },
+        {
+          "topic": "Prepositions of Contrast",
+          "subtopics": [
+            "Despite",
+            "In spite of",
+            "Regardless of",
+            "Contrary to"
+          ],
+          "slug": "prepositions-of-contrast",
+          "topic_id": "PREPOSITIONS_OF_TIME_AND_PLACE"
+        },
+        {
+          "topic": "Adjective + Preposition",
+          "subtopics": [
+            "Capable of",
+            "Accountable for",
+            "Conscious of",
+            "Susceptible to",
+            "Relevant to",
+            "Indifferent to"
+          ],
+          "slug": "adjective-preposition",
+          "topic_id": "PREPOSITIONS_OF_TIME_AND_PLACE"
+        },
+        {
+          "topic": "Verb + Preposition",
+          "subtopics": [
+            "Insist on",
+            "Object to",
+            "Comply with",
+            "Refrain from",
+            "Attribute to",
+            "Associate with"
+          ],
+          "slug": "verb-preposition",
+          "topic_id": "PREPOSITIONS_OF_TIME_AND_PLACE"
+        },
+        {
+          "topic": "Noun + Preposition",
+          "subtopics": [
+            "Access to",
+            "Awareness of",
+            "Demand for",
+            "Implication of",
+            "Advantage of",
+            "Responsibility for"
+          ],
+          "slug": "noun-preposition",
+          "topic_id": "PREPOSITIONS_OF_TIME_AND_PLACE"
+        },
+        {
+          "topic": "Preposition + Gerund",
+          "subtopics": [
+            "In doing so",
+            "By working",
+            "Without knowing",
+            "Despite having"
+          ],
+          "slug": "preposition-gerund",
+          "topic_id": "GERUNDS_AND_INFINITIVES"
+        }
+      ]
+    },
+    {
+      "name": "Advanced Adjectives and Adverbs",
+      "blocks": [
+        {
+          "topic": "Advanced Adjective Formation",
+          "subtopics": [
+            "Prefixes and suffixes",
+            "Compound adjectives",
+            "Derived adjectives"
+          ],
+          "slug": "advanced-adjective-formation",
+          "topic_id": null
+        },
+        {
+          "topic": "Participial Adjectives",
+          "subtopics": [
+            "Exhausted / Exhausting",
+            "Overwhelmed / Overwhelming",
+            "Convincing / Convinced"
+          ],
+          "slug": "participial-adjectives",
+          "topic_id": "CULTURE_AND_ARTS"
+        },
+        {
+          "topic": "Adjective Order",
+          "subtopics": [
+            "Opinion",
+            "Size",
+            "Age",
+            "Shape",
+            "Colour",
+            "Origin",
+            "Material",
+            "Purpose"
+          ],
+          "slug": "adjective-order",
+          "topic_id": null
+        },
+        {
+          "topic": "Gradable and Extreme Adjectives",
+          "subtopics": [
+            "Very good / Excellent",
+            "Very bad / Awful",
+            "Very tired / Exhausted"
+          ],
+          "slug": "gradable-and-extreme-adjectives",
+          "topic_id": null
+        },
+        {
+          "topic": "Advanced Adverbs",
+          "subtopics": [
+            "Barely",
+            "Hardly",
+            "Scarcely",
+            "Merely",
+            "Relatively",
+            "Substantially",
+            "Virtually"
+          ],
+          "slug": "advanced-adverbs",
+          "topic_id": null
+        },
+        {
+          "topic": "Adverb Position",
+          "subtopics": [
+            "Initial position",
+            "Mid position",
+            "End position"
+          ],
+          "slug": "adverb-position",
+          "topic_id": null
+        },
+        {
+          "topic": "Adverbial Phrases",
+          "subtopics": [
+            "To a certain extent",
+            "By no means",
+            "For the most part",
+            "In all likelihood"
+          ],
+          "slug": "adverbial-phrases",
+          "topic_id": null
+        }
+      ]
+    },
+    {
+      "name": "Linking Devices and Cohesion",
+      "blocks": [
+        {
+          "topic": "Addition",
+          "subtopics": [
+            "Furthermore",
+            "Moreover",
+            "In addition",
+            "What is more"
+          ],
+          "slug": "addition",
+          "topic_id": null
+        },
+        {
+          "topic": "Contrast",
+          "subtopics": [
+            "Nevertheless",
+            "Nonetheless",
+            "Conversely",
+            "Whereas",
+            "Whilst",
+            "On the other hand"
+          ],
+          "slug": "contrast",
+          "topic_id": null
+        },
+        {
+          "topic": "Concession",
+          "subtopics": [
+            "Admittedly",
+            "Even so",
+            "Despite this",
+            "Having said that"
+          ],
+          "slug": "concession",
+          "topic_id": null
+        },
+        {
+          "topic": "Cause and Effect",
+          "subtopics": [
+            "Consequently",
+            "Therefore",
+            "Hence",
+            "Thus",
+            "Accordingly"
+          ],
+          "slug": "cause-and-effect",
+          "topic_id": null
+        },
+        {
+          "topic": "Clarification",
+          "subtopics": [
+            "In other words",
+            "That is to say",
+            "More specifically"
+          ],
+          "slug": "clarification",
+          "topic_id": null
+        },
+        {
+          "topic": "Emphasis",
+          "subtopics": [
+            "Indeed",
+            "Above all",
+            "In particular",
+            "Notably"
+          ],
+          "slug": "emphasis",
+          "topic_id": "CLEFT_SENTENCES"
+        },
+        {
+          "topic": "Sequencing",
+          "subtopics": [
+            "Subsequently",
+            "Eventually",
+            "Meanwhile",
+            "Prior to this",
+            "Ultimately"
+          ],
+          "slug": "sequencing",
+          "topic_id": null
+        },
+        {
+          "topic": "Concluding",
+          "subtopics": [
+            "All things considered",
+            "On balance",
+            "To sum up",
+            "Taking everything into account"
+          ],
+          "slug": "concluding",
+          "topic_id": null
+        }
+      ]
+    },
+    {
+      "name": "Special and Advanced Structures",
+      "blocks": [
+        {
+          "topic": "Cleft Sentences",
+          "subtopics": [
+            "It-cleft sentences",
+            "What-cleft sentences",
+            "All-cleft sentences"
+          ],
+          "slug": "cleft-sentences",
+          "topic_id": "CLEFT_SENTENCES"
+        },
+        {
+          "topic": "Emphatic Structures",
+          "subtopics": [
+            "Do / Does / Did for emphasis",
+            "What I really want is",
+            "The thing is"
+          ],
+          "slug": "emphatic-structures",
+          "topic_id": null
+        },
+        {
+          "topic": "Ellipsis",
+          "subtopics": [
+            "Omitting repeated words",
+            "So do I / Neither do I",
+            "Omitting auxiliary verbs where appropriate"
+          ],
+          "slug": "ellipsis",
+          "topic_id": "ELLIPSIS_AND_SUBSTITUTION"
+        },
+        {
+          "topic": "Substitution",
+          "subtopics": [
+            "So / Neither",
+            "Do so",
+            "One / Ones",
+            "Not"
+          ],
+          "slug": "substitution",
+          "topic_id": "ELLIPSIS_AND_SUBSTITUTION"
+        },
+        {
+          "topic": "Participle Clauses",
+          "subtopics": [
+            "Present participle clauses",
+            "Past participle clauses",
+            "Perfect participle clauses",
+            "Having done / Having been done"
+          ],
+          "slug": "participle-clauses",
+          "topic_id": "PARTICIPLE_CLAUSES"
+        },
+        {
+          "topic": "Absolute Clauses",
+          "subtopics": [
+            "Weather permitting",
+            "All things considered",
+            "The meeting having ended"
+          ],
+          "slug": "absolute-clauses",
+          "topic_id": null
+        },
+        {
+          "topic": "Reduced Clauses",
+          "subtopics": [
+            "Reduced relative clauses",
+            "Reduced adverbial clauses"
+          ],
+          "slug": "reduced-clauses",
+          "topic_id": null
+        },
+        {
+          "topic": "Fronting",
+          "subtopics": [
+            "Initial position for emphasis",
+            "Fronted expressions"
+          ],
+          "slug": "fronting",
+          "topic_id": "CLEFT_SENTENCES"
+        },
+        {
+          "topic": "Nominalisation",
+          "subtopics": [
+            "Verb to noun transformations",
+            "Adjective to noun transformations",
+            "Academic and formal style"
+          ],
+          "slug": "nominalisation",
+          "topic_id": "NOMINALISATION"
+        },
+        {
+          "topic": "Parallel Structures",
+          "subtopics": [
+            "Balanced coordinated structures",
+            "Intentional grammatical repetition"
+          ],
+          "slug": "parallel-structures",
+          "topic_id": null
+        }
+      ]
+    },
+    {
+      "name": "Word Formation and Lexical Structures",
+      "blocks": [
+        {
+          "topic": "Word Formation",
+          "subtopics": [
+            "Noun formation",
+            "Verb formation",
+            "Adjective formation",
+            "Adverb formation"
+          ],
+          "slug": "word-formation",
+          "topic_id": "WORD_FORMATION"
+        },
+        {
+          "topic": "Prefixes",
+          "subtopics": [
+            "Un-",
+            "Dis-",
+            "Mis-",
+            "Over-",
+            "Under-",
+            "Anti-",
+            "Counter-",
+            "Inter-",
+            "In-",
+            "Im-",
+            "Il-",
+            "Ir-"
+          ],
+          "slug": "prefixes",
+          "topic_id": "WORD_FORMATION"
+        },
+        {
+          "topic": "Suffixes",
+          "subtopics": [
+            "-tion",
+            "-ment",
+            "-ness",
+            "-ity",
+            "-able",
+            "-ible",
+            "-ful",
+            "-less",
+            "-ise",
+            "-ify",
+            "-en",
+            "-ly",
+            "-ward",
+            "-wise"
+          ],
+          "slug": "suffixes",
+          "topic_id": "WORD_FORMATION"
+        },
+        {
+          "topic": "Negative Word Formation",
+          "subtopics": [
+            "Unnecessary",
+            "Irresponsible",
+            "Inaccurate",
+            "Misunderstanding"
+          ],
+          "slug": "negative-word-formation",
+          "topic_id": "WORD_FORMATION"
+        },
+        {
+          "topic": "Compound Words",
+          "subtopics": [
+            "Compound nouns",
+            "Compound adjectives",
+            "Compound verbs"
+          ],
+          "slug": "compound-words",
+          "topic_id": null
+        },
+        {
+          "topic": "Collocations",
+          "subtopics": [
+            "Make a significant contribution",
+            "Draw a conclusion",
+            "Raise awareness",
+            "Pose a threat",
+            "Meet expectations"
+          ],
+          "slug": "collocations",
+          "topic_id": "COLLOCATIONS"
+        },
+        {
+          "topic": "Phrasal Verbs",
+          "subtopics": [
+            "Inseparable phrasal verbs",
+            "Separable phrasal verbs",
+            "Three-word phrasal verbs",
+            "Multiple meanings"
+          ],
+          "slug": "phrasal-verbs",
+          "topic_id": "PHRASAL_VERBS"
+        },
+        {
+          "topic": "Fixed Expressions",
+          "subtopics": [
+            "As far as I am concerned",
+            "For the time being",
+            "In the long run",
+            "To some extent"
+          ],
+          "slug": "fixed-expressions",
+          "topic_id": "IDIOMS_AND_FIXED_EXPRESSIONS"
+        }
+      ]
+    },
+    {
+      "name": "C1 Key Word Transformations",
+      "blocks": [
+        {
+          "topic": "Conditional Transformations",
+          "subtopics": [
+            "Conditional sentence reformulation"
+          ],
+          "slug": "conditional-transformations",
+          "topic_id": "CONDITIONALS"
+        },
+        {
+          "topic": "Passive Transformations",
+          "subtopics": [
+            "Active to passive reformulation"
+          ],
+          "slug": "passive-transformations",
+          "topic_id": "PASSIVE_VOICE"
+        },
+        {
+          "topic": "Reported Speech Transformations",
+          "subtopics": [
+            "Direct to reported speech reformulation"
+          ],
+          "slug": "reported-speech-transformations",
+          "topic_id": "REPORTED_SPEECH"
+        },
+        {
+          "topic": "Modal Verb Transformations",
+          "subtopics": [
+            "Modal equivalence and reformulation"
+          ],
+          "slug": "modal-verb-transformations",
+          "topic_id": "MODAL_VERBS"
+        },
+        {
+          "topic": "Comparative Transformations",
+          "subtopics": [
+            "Comparative and superlative reformulation"
+          ],
+          "slug": "comparative-transformations",
+          "topic_id": "COMPARATIVES_AND_SUPERLATIVES"
+        },
+        {
+          "topic": "Inversion Transformations",
+          "subtopics": [
+            "Inverted sentence reformulation"
+          ],
+          "slug": "inversion-transformations",
+          "topic_id": "INVERSION"
+        },
+        {
+          "topic": "Gerund and Infinitive Transformations",
+          "subtopics": [
+            "Verb pattern reformulation"
+          ],
+          "slug": "gerund-and-infinitive-transformations",
+          "topic_id": "GERUNDS_AND_INFINITIVES"
+        },
+        {
+          "topic": "Causative Transformations",
+          "subtopics": [
+            "Have / Get something done"
+          ],
+          "slug": "causative-transformations",
+          "topic_id": null
+        },
+        {
+          "topic": "Wish and Regret Transformations",
+          "subtopics": [
+            "Wish",
+            "If only",
+            "Regret"
+          ],
+          "slug": "wish-and-regret-transformations",
+          "topic_id": "CONDITIONALS"
+        },
+        {
+          "topic": "Emphasis Transformations",
+          "subtopics": [
+            "Cleft sentences",
+            "Emphatic structures"
+          ],
+          "slug": "emphasis-transformations",
+          "topic_id": "CLEFT_SENTENCES"
+        },
+        {
+          "topic": "Phrasal Verb Transformations",
+          "subtopics": [
+            "Phrasal verb equivalence"
+          ],
+          "slug": "phrasal-verb-transformations",
+          "topic_id": "PHRASAL_VERBS"
+        },
+        {
+          "topic": "Collocation Transformations",
+          "subtopics": [
+            "Collocation equivalence"
+          ],
+          "slug": "collocation-transformations",
+          "topic_id": "COLLOCATIONS"
+        },
+        {
+          "topic": "Concession and Contrast Transformations",
+          "subtopics": [
+            "Concessive and contrastive reformulation"
+          ],
+          "slug": "concession-and-contrast-transformations",
+          "topic_id": null
+        },
+        {
+          "topic": "Purpose and Result Transformations",
+          "subtopics": [
+            "Purpose and result reformulation"
+          ],
+          "slug": "purpose-and-result-transformations",
+          "topic_id": null
+        },
+        {
+          "topic": "Unreal Past Transformations",
+          "subtopics": [
+            "Unreal past",
+            "Hypothetical situations",
+            "Past wishes"
+          ],
+          "slug": "unreal-past-transformations",
+          "topic_id": "CONDITIONALS"
+        }
+      ]
+    }
+  ],
+  "exam": "Cambridge C1 Advanced (CAE)"
+}

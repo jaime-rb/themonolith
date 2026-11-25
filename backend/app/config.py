@@ -33,6 +33,10 @@ class Settings(BaseSettings):
     data_dir: Path = REPO_ROOT / "data"
     syllabus_dir: Path = REPO_ROOT / "data" / "syllabus"
     examples_dir: Path = REPO_ROOT / "data" / "examples"
+    # Imported grammar guides, one folder per language. These drive the
+    # lessons screen, which is why they are separate from the hand-written
+    # lesson seeds under data/syllabus.
+    lesson_guides_dir: Path = REPO_ROOT / "data" / "lessons"
     # Recorded listening audio is optional and usually licensed, so it is not
     # committed. Tasks whose file is missing fall back to browser synthesis.
     listening_audio_dir: Path = REPO_ROOT / "data" / "audio" / "listening"

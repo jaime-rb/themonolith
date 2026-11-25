@@ -20,6 +20,12 @@ export interface TopicSummary {
   exercise_types: string[];
   /** Null when this profile has never answered anything on the topic. */
   last_practised_at: string | null;
+  /**
+   * True when a lesson explains this topic at the level being studied. The UI
+   * tags those "Lesson" and the rest "Extra": a topic either has theory behind
+   * it or it is practice only.
+   */
+  has_lesson: boolean;
 }
 
 export interface TopicProgressSummary {
@@ -598,12 +604,20 @@ export interface VocabularyLevelCount {
   count: number;
 }
 
+/** Two exercises exist per word; the hard one has plausible wrong options. */
+export type VocabularyClozeDifficulty = "standard" | "hard";
+
 /** A fill-the-gap exercise. The word is absent until it has been answered. */
 export interface VocabularyCloze {
   entry_id: number;
   level: string;
   part_of_speech: string;
   topic: string | null;
+  /**
+   * Which exercise this is: `standard` can mostly be answered by eliminating
+   * absurd options, `hard` needs the collocation or the shade of meaning.
+   */
+  difficulty: VocabularyClozeDifficulty;
   /** The sentence, with `gap` where the word was removed. */
   sentence: string;
   gap: string;
@@ -1054,4 +1068,72 @@ export interface LessonCoverage {
   with_lesson: number;
   coverage: number;
   missing: string[];
+}
+
+// --- Guide-driven lessons --------------------------------------------------
+//
+// The lesson screen lists the imported grammar guide, not the hand-written
+// lessons above. A block is the unit: it is what the guide teaches, what an
+// explanation is generated for, and what practice is started from.
+
+export interface GuideBlock {
+  /** The block's name, as the guide writes it ("Present Continuous"). */
+  topic: string;
+  /** What the block covers, shown as a preview and used as the exercise focus. */
+  subtopics: string[];
+  /**
+   * One-line summary. The Norwegian guides describe each block instead of
+   * listing subtopics, so this is what the block shows and practises.
+   */
+  description?: string;
+  slug: string;
+  /** Level key of the block: "B1" for English, "NO:B1" for Norwegian. */
+  level: string;
+  /** Catalogue topic used for practice, when this block maps to one. */
+  topic_id: string | null;
+  /** ISO timestamp of the last submitted exercise from this block. */
+  last_practised_at: string | null;
+  /** True once the explanation has been generated (the cache is shared). */
+  has_explanation: boolean;
+}
+
+export interface GuideCategory {
+  name: string;
+  blocks: GuideBlock[];
+}
+
+export interface GuideSection {
+  level: string;
+  categories: GuideCategory[];
+}
+
+export interface GuideListing {
+  language: string;
+  levels: string[];
+  sections: GuideSection[];
+  /** Level that was asked for. Empty sections with this set mean "no guide". */
+  requested_level?: string | null;
+}
+
+export interface GuideExplanation {
+  /** False until the text exists; the block is described either way. */
+  generated: boolean;
+  level: string;
+  slug: string;
+  topic: string;
+  category: string;
+  subtopics: string[];
+  description?: string;
+  topic_id: string | null;
+  /**
+   * Formats this block can be practised in, best first. Derived from the
+   * catalogue topic when the block maps to one, and narrowed to what the
+   * configured provider can actually generate, so every option works.
+   */
+  exercise_types?: string[];
+  markdown: string | null;
+  provider?: string;
+  model?: string;
+  prompt_version: string;
+  created_at?: string | null;
 }

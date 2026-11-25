@@ -55,6 +55,9 @@ export function TopicDetailPage() {
         <div>
           <div className="detail-hero__meta">
             <Badge tone="info">{categoryLabel(topic.category)}</Badge>
+            <Badge tone={topic.has_lesson ? "success" : "neutral"}>
+              {topic.has_lesson ? "Lesson" : "Extra"}
+            </Badge>
             <span className="muted">Levels: {topic.levels.join(", ")}</span>
             <DifficultyDots value={topic.difficulty} />
           </div>

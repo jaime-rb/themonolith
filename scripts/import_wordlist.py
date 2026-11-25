@@ -17,6 +17,7 @@ Usage:
     python scripts/import_wordlist.py --file list.tsv --delimiter tab --dry-run
     python scripts/import_wordlist.py --file list.csv --deactivate-missing
     python scripts/import_wordlist.py --file list.csv --source "EVP Online" --replace
+    python scripts/import_wordlist.py --file list.csv --if-empty   # seed only
 """
 
 from __future__ import annotations
@@ -29,7 +30,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 
-from sqlalchemy import delete, select  # noqa: E402
+from sqlalchemy import delete, func, select  # noqa: E402
 
 from app.db import SessionLocal  # noqa: E402
 from app.models import VocabularyEntry, VocabularyState  # noqa: E402
@@ -265,7 +266,29 @@ def main(argv: list[str] | None = None) -> int:
             "exactly this file. Back up database/cambridge.db first."
         ),
     )
+    parser.add_argument(
+        "--if-empty",
+        action="store_true",
+        help=(
+            "Do nothing when the vocabulary table already has entries. The "
+            "deployment uses this to seed a fresh database: re-importing would "
+            "replace each stored definition with the file's (the EVP list has "
+            "none), erasing definitions generated in the app."
+        ),
+    )
     args = parser.parse_args(argv)
+
+    if args.if_empty:
+        with SessionLocal() as db:
+            existing = int(
+                db.scalar(select(func.count()).select_from(VocabularyEntry)) or 0
+            )
+        if existing:
+            print(
+                f"Skipped: {existing} vocabulary entries already in the database "
+                f"(--if-empty). Omit the flag to import anyway."
+            )
+            return 0
 
     if not args.file.is_file():
         raise SystemExit(f"No such file: {args.file}")
@@ -288,7 +311,6 @@ def main(argv: list[str] | None = None) -> int:
         deactivate_missing=args.deactivate_missing,
         replace=args.replace,
     )
-
     verb = "Would import" if args.dry_run else "Imported"
     print(f"{verb} {report['accepted']} entries from {args.file.name}")
     if args.replace:

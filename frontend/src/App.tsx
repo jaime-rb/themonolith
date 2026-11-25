@@ -51,6 +51,10 @@ export default function App() {
           <Route index element={<DashboardPage />} />
           <Route path="session" element={<AdaptiveSessionPage />} />
           <Route path="practice" element={<TopicsPage />} />
+          {/* Practice started from a lesson block. Declared before the topic
+              route because a guide block is not a catalogue topic: it may have
+              none at all, and its exercise is generated from the block. */}
+          <Route path="practice/guide/:level/:slug" element={<PracticePage />} />
           <Route path="practice/:topicId" element={<PracticePage />} />
           <Route path="lessons" element={<LessonsPage />} />
           <Route path="grammar-vocabulary" element={<TopicsPage variant="catalog" />} />

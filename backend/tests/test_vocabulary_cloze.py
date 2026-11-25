@@ -665,6 +665,215 @@ def test_answering_an_unknown_word_is_404(client):
 
 
 # ---------------------------------------------------------------------------
+# Hard mode
+# ---------------------------------------------------------------------------
+
+
+def test_the_hard_exercise_is_stored_beside_the_standard_one(client):
+    """Turning the option on must not replace the sentence the learner had."""
+
+    entry_id = _entry()
+    with SessionLocal() as db:
+        entry = db.get(VocabularyEntry, entry_id)
+        provider = _Provider(
+            [
+                _good(entry),
+                _passing_check(entry_id),
+                _good(entry),
+                _passing_check(entry_id),
+            ]
+        )
+
+        standard = cloze_service.build_or_get(
+            db, entry_id=entry_id, settings=get_settings(), provider=provider
+        )
+        hard = cloze_service.build_or_get(
+            db,
+            entry_id=entry_id,
+            settings=get_settings(),
+            difficulty="hard",
+            provider=provider,
+        )
+        rows = db.scalars(
+            select(VocabularyCloze).where(VocabularyCloze.entry_id == entry_id)
+        ).all()
+        # Both are still there, so switching back costs nothing.
+        again = cloze_service.build_or_get(
+            db, entry_id=entry_id, settings=get_settings(), provider=provider
+        )
+
+    try:
+        assert standard["difficulty"] == "standard"
+        assert hard["difficulty"] == "hard"
+        assert {row.difficulty for row in rows} == {"standard", "hard"}
+        assert again["sentence"] == standard["sentence"]
+    finally:
+        _drop(entry_id)
+
+
+def test_the_hard_prompt_asks_for_plausible_wrong_options(client):
+    """The point of the mode is that elimination does not work."""
+
+    entry_id = _entry()
+    with SessionLocal() as db:
+        entry = db.get(VocabularyEntry, entry_id)
+        provider = _Provider(
+            [
+                _good(entry),
+                _passing_check(entry_id),
+                _good(entry),
+                _passing_check(entry_id),
+            ]
+        )
+        cloze_service.build_or_get(
+            db,
+            entry_id=entry_id,
+            settings=get_settings(),
+            difficulty="hard",
+            provider=provider,
+        )
+        standard_prompt = provider.prompts[0]
+
+    try:
+        assert "grammatically possible in the gap" in standard_prompt
+        assert "eliminating absurd" in standard_prompt
+        # None of the standard mode's "rule it out immediately" wording leaks in.
+        assert "cannot work in that sentence at all" not in standard_prompt
+        assert "one that is a real trap" not in standard_prompt
+    finally:
+        _drop(entry_id)
+
+
+def test_the_hard_prompt_forbids_options_that_would_also_fit(client):
+    entry_id = _entry()
+    with SessionLocal() as db:
+        entry = db.get(VocabularyEntry, entry_id)
+        provider = _Provider(
+            [
+                _good(entry),
+                _passing_check(entry_id),
+                _good(entry),
+                _passing_check(entry_id),
+            ]
+        )
+        cloze_service.build_or_get(
+            db,
+            entry_id=entry_id,
+            settings=get_settings(),
+            difficulty="hard",
+            provider=provider,
+        )
+        prompt = provider.prompts[0]
+
+    try:
+        assert "would also make the sentence" in prompt
+        assert "precise, subtle reason" in prompt
+    finally:
+        _drop(entry_id)
+
+
+def test_grading_needs_the_difficulty_it_was_written_for(client):
+    """A hard sentence must not be graded against the standard one."""
+
+    entry_id = _entry()
+    with SessionLocal() as db:
+        entry = db.get(VocabularyEntry, entry_id)
+        display = entry.display
+        provider = _Provider([_good(entry), _passing_check(entry_id)])
+        cloze_service.build_or_get(
+            db, entry_id=entry_id, settings=get_settings(), provider=provider
+        )
+
+    try:
+        with SessionLocal() as db:
+            profile = db.get(User, _profile_id(client))
+            with pytest.raises(vocab.VocabularyError) as error:
+                cloze_service.answer(
+                    db,
+                    profile,
+                    entry_id=entry_id,
+                    choice=display,
+                    difficulty="hard",
+                )
+        assert error.value.code == "cloze_missing"
+    finally:
+        _drop(entry_id)
+
+
+def test_an_unknown_difficulty_is_refused(client):
+    entry_id = _entry()
+    try:
+        with SessionLocal() as db:
+            with pytest.raises(vocab.VocabularyError) as error:
+                cloze_service.build_or_get(
+                    db,
+                    entry_id=entry_id,
+                    settings=get_settings(),
+                    difficulty="impossible",
+                )
+        assert error.value.code == "invalid_difficulty"
+    finally:
+        _drop(entry_id)
+
+
+def test_resetting_one_difficulty_keeps_the_other(client):
+    entry_id = _entry()
+    with SessionLocal() as db:
+        entry_name = db.get(VocabularyEntry, entry_id).display
+        provider = _Provider(
+            [
+                _good(db.get(VocabularyEntry, entry_id)),
+                _passing_check(entry_id),
+                _good(db.get(VocabularyEntry, entry_id)),
+                _passing_check(entry_id),
+            ]
+        )
+        cloze_service.build_or_get(
+            db, entry_id=entry_id, settings=get_settings(), provider=provider
+        )
+        cloze_service.build_or_get(
+            db,
+            entry_id=entry_id,
+            settings=get_settings(),
+            difficulty="hard",
+            provider=provider,
+        )
+
+        cloze_service.reset(db, entry_id=entry_id, difficulty="hard")
+        remaining = db.scalars(
+            select(VocabularyCloze).where(VocabularyCloze.entry_id == entry_id)
+        ).all()
+
+    try:
+        assert [row.difficulty for row in remaining] == ["standard"], entry_name
+    finally:
+        _drop(entry_id)
+
+
+def test_the_api_serves_each_difficulty_separately(client, monkeypatch):
+    """The endpoint the screen calls must honour ``difficulty``."""
+
+    entry_id = _entry(pos="verb")
+    provider = _SentenceProvider()
+    monkeypatch.setattr(cloze_service, "get_provider", lambda settings: provider)
+
+    try:
+        standard = client.get(f"/api/vocabulary/{entry_id}/cloze").json()
+        hard = client.get(
+            f"/api/vocabulary/{entry_id}/cloze", params={"difficulty": "hard"}
+        ).json()
+        rejected = client.get(
+            f"/api/vocabulary/{entry_id}/cloze", params={"difficulty": "impossible"}
+        )
+
+        assert standard["difficulty"] == "standard"
+        assert hard["difficulty"] == "hard"
+        assert rejected.status_code == 400
+    finally:
+        _drop(entry_id)
+
+
+# ---------------------------------------------------------------------------
 # Prefetch
 # ---------------------------------------------------------------------------
 
@@ -802,17 +1011,20 @@ def test_a_card_waits_for_a_sentence_another_request_is_writing(client, monkeypa
         with SessionLocal() as db:
             # Claim the word as the prefetch would, and write it from another
             # session while this one is waiting.
-            assert cloze_service._claim(entry_id)
+            assert cloze_service._claim(entry_id, "standard")
             try:
                 with SessionLocal() as writer:
                     cloze_service._write(
-                        writer, writer.get(VocabularyEntry, entry_id), provider
+                        writer,
+                        writer.get(VocabularyEntry, entry_id),
+                        provider,
+                        "standard",
                     )
                 body = cloze_service.build_or_get(
                     db, entry_id=entry_id, settings=get_settings()
                 )
             finally:
-                cloze_service._release(entry_id)
+                cloze_service._release(entry_id, "standard")
 
         assert body["entry_id"] == entry_id
         assert body["sentence"]

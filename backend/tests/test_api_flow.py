@@ -26,7 +26,10 @@ def test_health_and_catalogue(client: TestClient):
     # Both languages are seeded; English keeps its bare CEFR keys and Norwegian
     # is prefixed, so neither collides with the other.
     assert {level["code"] for level in levels} == set(LEVEL_CODES)
+    # English keeps its bare CEFR keys, including A1: the A1 grammar guide ships
+    # with the app even though Cambridge sells no A1 exam.
     assert {level["code"] for level in levels if level["language"] == "en"} == {
+        "A1",
         "A2",
         "B1",
         "B2",

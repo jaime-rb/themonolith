@@ -1,0 +1,763 @@
+{
+  "level": "A2",
+  "language": "no",
+  "categories": [
+    {
+      "name": "Repaso y ampliación de sustantivos",
+      "blocks": [
+        {
+          "topic": "Género de los sustantivos: casos frecuentes",
+          "subtopics": [],
+          "slug": "genero-de-los-sustantivos-casos-frecuentes",
+          "topic_id": "NO_DEFINITE_FORMS",
+          "description": "Repaso de en, ei y et y patrones habituales para reconocer el género."
+        },
+        {
+          "topic": "Plural de sustantivos: patrones ampliados",
+          "subtopics": [],
+          "slug": "plural-de-sustantivos-patrones-ampliados",
+          "topic_id": "NO_DEFINITE_FORMS",
+          "description": "Terminaciones frecuentes y cambios ortográficos en plurales."
+        },
+        {
+          "topic": "Sustantivos definidos e indefinidos en contexto",
+          "subtopics": [],
+          "slug": "sustantivos-definidos-e-indefinidos-en-contexto",
+          "topic_id": "NO_DEFINITE_FORMS",
+          "description": "Elección de la forma según si la referencia es nueva, conocida o específica."
+        },
+        {
+          "topic": "Sustantivos compuestos",
+          "subtopics": [],
+          "slug": "sustantivos-compuestos",
+          "topic_id": "NO_DEFINITE_FORMS",
+          "description": "Formación y escritura de compuestos frecuentes en Bokmål."
+        }
+      ]
+    },
+    {
+      "name": "Determinantes y cuantificadores",
+      "blocks": [
+        {
+          "topic": "Demostrativos denne, dette y disse",
+          "subtopics": [],
+          "slug": "demostrativos-denne-dette-y-disse",
+          "topic_id": null,
+          "description": "Uso y concordancia de los demostrativos en distintos contextos."
+        },
+        {
+          "topic": "Cada y todo: hver, hvert y alle",
+          "subtopics": [],
+          "slug": "cada-y-todo-hver-hvert-y-alle",
+          "topic_id": null,
+          "description": "Diferencias entre cada, todos y todas las personas o cosas."
+        },
+        {
+          "topic": "Cuantificadores mange, mye, få y lite",
+          "subtopics": [],
+          "slug": "cuantificadores-mange-mye-fa-y-lite",
+          "topic_id": null,
+          "description": "Uso con sustantivos contables y no contables."
+        },
+        {
+          "topic": "Alguno y ninguno: noen y ingen",
+          "subtopics": [],
+          "slug": "alguno-y-ninguno-noen-y-ingen",
+          "topic_id": "NO_NEGATION",
+          "description": "Uso en preguntas, afirmaciones y negaciones."
+        },
+        {
+          "topic": "Otro y el mismo: annen y samme",
+          "subtopics": [],
+          "slug": "otro-y-el-mismo-annen-y-samme",
+          "topic_id": null,
+          "description": "Expresar diferencia, alternativa e identidad."
+        }
+      ]
+    },
+    {
+      "name": "Pronombres",
+      "blocks": [
+        {
+          "topic": "Pronombres personales tónicos y átonos",
+          "subtopics": [],
+          "slug": "pronombres-personales-tonicos-y-atonos",
+          "topic_id": null,
+          "description": "Repaso y ampliación de las formas de sujeto y objeto."
+        },
+        {
+          "topic": "Pronombres reflexivos seg y sin, si, sitt, sine",
+          "subtopics": [],
+          "slug": "pronombres-reflexivos-seg-y-sin-si-sitt-sine",
+          "topic_id": null,
+          "description": "Uso básico para referirse al sujeto de la oración."
+        },
+        {
+          "topic": "Pronombres recíprocos hverandre",
+          "subtopics": [],
+          "slug": "pronombres-reciprocos-hverandre",
+          "topic_id": null,
+          "description": "Expresar acciones mutuas."
+        },
+        {
+          "topic": "Pronombres indefinidos noen, man y alle",
+          "subtopics": [],
+          "slug": "pronombres-indefinidos-noen-man-y-alle",
+          "topic_id": null,
+          "description": "Referencias generales a personas o cosas."
+        },
+        {
+          "topic": "Pronombres relativos som",
+          "subtopics": [],
+          "slug": "pronombres-relativos-som",
+          "topic_id": null,
+          "description": "Unir información sobre personas y cosas mediante oraciones relativas sencillas."
+        }
+      ]
+    },
+    {
+      "name": "Posesivos y relaciones de pertenencia",
+      "blocks": [
+        {
+          "topic": "Concordancia de los posesivos",
+          "subtopics": [],
+          "slug": "concordancia-de-los-posesivos",
+          "topic_id": null,
+          "description": "Elección de min, mi, mitt, mine y otras formas según género y número."
+        },
+        {
+          "topic": "Posesivos antes y después del sustantivo",
+          "subtopics": [],
+          "slug": "posesivos-antes-y-despues-del-sustantivo",
+          "topic_id": null,
+          "description": "Diferencia entre min bil y bilen min."
+        },
+        {
+          "topic": "Reflexivo posesivo sin y sus formas",
+          "subtopics": [],
+          "slug": "reflexivo-posesivo-sin-y-sus-formas",
+          "topic_id": null,
+          "description": "Contraste inicial entre sin y los posesivos hans, hennes y deres."
+        },
+        {
+          "topic": "Expresar pertenencia con tilhøre y sin",
+          "subtopics": [],
+          "slug": "expresar-pertenencia-con-tilhre-y-sin",
+          "topic_id": null,
+          "description": "Formas habituales de indicar a quién pertenece algo."
+        }
+      ]
+    },
+    {
+      "name": "Adjetivos: ampliación",
+      "blocks": [
+        {
+          "topic": "Concordancia regular en género y número",
+          "subtopics": [],
+          "slug": "concordancia-regular-en-genero-y-numero",
+          "topic_id": null,
+          "description": "Formas básica, neutra y plural/definida."
+        },
+        {
+          "topic": "Adjetivos en forma definida",
+          "subtopics": [],
+          "slug": "adjetivos-en-forma-definida",
+          "topic_id": null,
+          "description": "Uso de adjetivo con den, det, de y sustantivo definido."
+        },
+        {
+          "topic": "Comparativo de adjetivos",
+          "subtopics": [],
+          "slug": "comparativo-de-adjetivos",
+          "topic_id": null,
+          "description": "Formación con -ere y formas frecuentes."
+        },
+        {
+          "topic": "Superlativo de adjetivos",
+          "subtopics": [],
+          "slug": "superlativo-de-adjetivos",
+          "topic_id": null,
+          "description": "Formación con -est y formas frecuentes."
+        },
+        {
+          "topic": "Comparativos y superlativos irregulares",
+          "subtopics": [],
+          "slug": "comparativos-y-superlativos-irregulares",
+          "topic_id": null,
+          "description": "Formas como bedre, best, verre y verst."
+        },
+        {
+          "topic": "Adjetivos usados después de verbos",
+          "subtopics": [],
+          "slug": "adjetivos-usados-despues-de-verbos",
+          "topic_id": null,
+          "description": "Uso predicativo con være, bli, føle seg y parecer."
+        }
+      ]
+    },
+    {
+      "name": "Verbos: presente y pasado",
+      "blocks": [
+        {
+          "topic": "Presente: usos y expresiones temporales",
+          "subtopics": [],
+          "slug": "presente-usos-y-expresiones-temporales",
+          "topic_id": null,
+          "description": "Presente para hábitos, hechos y situaciones actuales."
+        },
+        {
+          "topic": "Pasado simple de verbos regulares",
+          "subtopics": [],
+          "slug": "pasado-simple-de-verbos-regulares",
+          "topic_id": "NO_PAST_TENSE",
+          "description": "Formación de pretérito con patrones -et, -te y -de."
+        },
+        {
+          "topic": "Pasado simple de verbos irregulares",
+          "subtopics": [],
+          "slug": "pasado-simple-de-verbos-irregulares",
+          "topic_id": "NO_PAST_TENSE",
+          "description": "Formas frecuentes como var, hadde, gikk, kom y så."
+        },
+        {
+          "topic": "Verbos de cambio vocálico",
+          "subtopics": [],
+          "slug": "verbos-de-cambio-vocalico",
+          "topic_id": null,
+          "description": "Patrones frecuentes de alternancia vocálica en pasado."
+        },
+        {
+          "topic": "Contraste entre presente y pasado",
+          "subtopics": [],
+          "slug": "contraste-entre-presente-y-pasado",
+          "topic_id": "NO_PAST_TENSE",
+          "description": "Elegir el tiempo según el momento y el contexto."
+        },
+        {
+          "topic": "Verbos frecuentes con preposición",
+          "subtopics": [],
+          "slug": "verbos-frecuentes-con-preposicion",
+          "topic_id": null,
+          "description": "Combinaciones habituales como vente på y snakke med."
+        }
+      ]
+    },
+    {
+      "name": "Verbos: futuro y modalidad",
+      "blocks": [
+        {
+          "topic": "Futuro con skal",
+          "subtopics": [],
+          "slug": "futuro-con-skal",
+          "topic_id": null,
+          "description": "Planes, decisiones e intenciones."
+        },
+        {
+          "topic": "Futuro con kommer til å",
+          "subtopics": [],
+          "slug": "futuro-con-kommer-til-a",
+          "topic_id": null,
+          "description": "Predicciones y acontecimientos esperados."
+        },
+        {
+          "topic": "Presente con valor de futuro",
+          "subtopics": [],
+          "slug": "presente-con-valor-de-futuro",
+          "topic_id": null,
+          "description": "Uso del presente con expresiones temporales futuras."
+        },
+        {
+          "topic": "Modales kan, må, vil, skal y bør",
+          "subtopics": [],
+          "slug": "modales-kan-ma-vil-skal-y-br",
+          "topic_id": "NO_MODAL_VERBS",
+          "description": "Obligación, posibilidad, voluntad, permiso y consejo."
+        },
+        {
+          "topic": "Pasado de los verbos modales",
+          "subtopics": [],
+          "slug": "pasado-de-los-verbos-modales",
+          "topic_id": "NO_MODAL_VERBS",
+          "description": "Formas y usos básicos como kunne, måtte, ville y skulle."
+        },
+        {
+          "topic": "Infinitivo con y sin å",
+          "subtopics": [],
+          "slug": "infinitivo-con-y-sin-a",
+          "topic_id": null,
+          "description": "Patrones frecuentes después de verbos y expresiones."
+        }
+      ]
+    },
+    {
+      "name": "Perfecto y experiencias",
+      "blocks": [
+        {
+          "topic": "Presente perfecto: har + participio",
+          "subtopics": [],
+          "slug": "presente-perfecto-har-participio",
+          "topic_id": null,
+          "description": "Formación del perfecto con har y participio pasado."
+        },
+        {
+          "topic": "Participio pasado regular e irregular",
+          "subtopics": [],
+          "slug": "participio-pasado-regular-e-irregular",
+          "topic_id": null,
+          "description": "Formas frecuentes y patrones de formación."
+        },
+        {
+          "topic": "Uso del presente perfecto",
+          "subtopics": [],
+          "slug": "uso-del-presente-perfecto",
+          "topic_id": null,
+          "description": "Experiencias, resultados y acciones vinculadas al presente."
+        },
+        {
+          "topic": "Contraste entre pasado simple y perfecto",
+          "subtopics": [],
+          "slug": "contraste-entre-pasado-simple-y-perfecto",
+          "topic_id": null,
+          "description": "Diferencia entre un momento pasado terminado y una experiencia o periodo conectado al presente."
+        }
+      ]
+    },
+    {
+      "name": "Orden de palabras en oraciones principales",
+      "blocks": [
+        {
+          "topic": "Regla V2 con complementos iniciales",
+          "subtopics": [],
+          "slug": "regla-v2-con-complementos-iniciales",
+          "topic_id": null,
+          "description": "Inversión sujeto-verbo cuando la oración comienza con tiempo, lugar u otro elemento."
+        },
+        {
+          "topic": "Posición de ikke con verbos finitos",
+          "subtopics": [],
+          "slug": "posicion-de-ikke-con-verbos-finitos",
+          "topic_id": "NO_NEGATION",
+          "description": "Ubicación de la negación en afirmaciones y preguntas."
+        },
+        {
+          "topic": "Posición de adverbios de frecuencia",
+          "subtopics": [],
+          "slug": "posicion-de-adverbios-de-frecuencia",
+          "topic_id": null,
+          "description": "Orden con siempre, a menudo, normalmente y nunca."
+        },
+        {
+          "topic": "Oraciones con objeto directo e indirecto",
+          "subtopics": [],
+          "slug": "oraciones-con-objeto-directo-e-indirecto",
+          "topic_id": null,
+          "description": "Orden básico de dos complementos."
+        },
+        {
+          "topic": "Orden de complementos de tiempo, modo y lugar",
+          "subtopics": [],
+          "slug": "orden-de-complementos-de-tiempo-modo-y-lugar",
+          "topic_id": null,
+          "description": "Patrones habituales y variaciones frecuentes."
+        }
+      ]
+    },
+    {
+      "name": "Preguntas y respuestas",
+      "blocks": [
+        {
+          "topic": "Preguntas con inversión",
+          "subtopics": [],
+          "slug": "preguntas-con-inversion",
+          "topic_id": null,
+          "description": "Orden verbo-sujeto en preguntas cerradas y abiertas."
+        },
+        {
+          "topic": "Preguntas con preposición",
+          "subtopics": [],
+          "slug": "preguntas-con-preposicion",
+          "topic_id": null,
+          "description": "Colocación de preposiciones en preguntas sencillas."
+        },
+        {
+          "topic": "Preguntas con hvor + adjetivo o adverbio",
+          "subtopics": [],
+          "slug": "preguntas-con-hvor-adjetivo-o-adverbio",
+          "topic_id": null,
+          "description": "Expresar grado, distancia, duración y frecuencia."
+        },
+        {
+          "topic": "Preguntas indirectas sencillas",
+          "subtopics": [],
+          "slug": "preguntas-indirectas-sencillas",
+          "topic_id": null,
+          "description": "Introducción a preguntas integradas en otra oración."
+        },
+        {
+          "topic": "Respuestas con jo, nei y ikke",
+          "subtopics": [],
+          "slug": "respuestas-con-jo-nei-y-ikke",
+          "topic_id": "NO_NEGATION",
+          "description": "Matices básicos en respuestas afirmativas y negativas."
+        }
+      ]
+    },
+    {
+      "name": "Oraciones subordinadas",
+      "blocks": [
+        {
+          "topic": "Conjunciones subordinantes frecuentes",
+          "subtopics": [],
+          "slug": "conjunciones-subordinantes-frecuentes",
+          "topic_id": null,
+          "description": "Uso de at, fordi, hvis, når y da."
+        },
+        {
+          "topic": "Orden de palabras en subordinadas",
+          "subtopics": [],
+          "slug": "orden-de-palabras-en-subordinadas",
+          "topic_id": null,
+          "description": "Posición del sujeto, la negación y el verbo en la subordinada."
+        },
+        {
+          "topic": "Subordinadas con at",
+          "subtopics": [],
+          "slug": "subordinadas-con-at",
+          "topic_id": null,
+          "description": "Expresar pensamientos, afirmaciones y opiniones."
+        },
+        {
+          "topic": "Subordinadas con fordi",
+          "subtopics": [],
+          "slug": "subordinadas-con-fordi",
+          "topic_id": null,
+          "description": "Expresar causa y razón."
+        },
+        {
+          "topic": "Subordinadas temporales con når y da",
+          "subtopics": [],
+          "slug": "subordinadas-temporales-con-nar-y-da",
+          "topic_id": null,
+          "description": "Distinguir situaciones habituales y momentos pasados concretos."
+        },
+        {
+          "topic": "Condicionales reales con hvis",
+          "subtopics": [],
+          "slug": "condicionales-reales-con-hvis",
+          "topic_id": null,
+          "description": "Expresar condiciones posibles y sus resultados."
+        }
+      ]
+    },
+    {
+      "name": "Preposiciones: usos ampliados",
+      "blocks": [
+        {
+          "topic": "Preposiciones de lugar",
+          "subtopics": [],
+          "slug": "preposiciones-de-lugar",
+          "topic_id": null,
+          "description": "Contraste y ampliación de i, på, ved, under, over, foran y bak."
+        },
+        {
+          "topic": "Preposiciones de movimiento",
+          "subtopics": [],
+          "slug": "preposiciones-de-movimiento",
+          "topic_id": null,
+          "description": "Uso de til, fra, gjennom, inn i y ut av."
+        },
+        {
+          "topic": "Preposiciones de tiempo",
+          "subtopics": [],
+          "slug": "preposiciones-de-tiempo",
+          "topic_id": null,
+          "description": "Expresiones con i, på, om, for y siden."
+        },
+        {
+          "topic": "Preposiciones con verbos y adjetivos",
+          "subtopics": [],
+          "slug": "preposiciones-con-verbos-y-adjetivos",
+          "topic_id": null,
+          "description": "Combinaciones frecuentes que requieren una preposición concreta."
+        },
+        {
+          "topic": "Contraste entre i y på",
+          "subtopics": [],
+          "slug": "contraste-entre-i-y-pa",
+          "topic_id": null,
+          "description": "Usos habituales con lugares, actividades y expresiones temporales."
+        }
+      ]
+    },
+    {
+      "name": "Adverbios y conectores",
+      "blocks": [
+        {
+          "topic": "Adverbios de tiempo y duración",
+          "subtopics": [],
+          "slug": "adverbios-de-tiempo-y-duracion",
+          "topic_id": null,
+          "description": "Expresiones como allerede, ennå, snart, nylig y lenge."
+        },
+        {
+          "topic": "Adverbios de grado",
+          "subtopics": [],
+          "slug": "adverbios-de-grado",
+          "topic_id": null,
+          "description": "Uso de veldig, ganske, litt, nokså y for."
+        },
+        {
+          "topic": "Adverbios de dirección y movimiento",
+          "subtopics": [],
+          "slug": "adverbios-de-direccion-y-movimiento",
+          "topic_id": null,
+          "description": "Uso de opp, ned, inn, ut, bort y hjem."
+        },
+        {
+          "topic": "Conectores de secuencia",
+          "subtopics": [],
+          "slug": "conectores-de-secuencia",
+          "topic_id": null,
+          "description": "Primero, después, entonces y finalmente."
+        },
+        {
+          "topic": "Conectores de contraste y consecuencia",
+          "subtopics": [],
+          "slug": "conectores-de-contraste-y-consecuencia",
+          "topic_id": null,
+          "description": "Uso de men, derfor, likevel y så."
+        },
+        {
+          "topic": "Conectores para ordenar una narración",
+          "subtopics": [],
+          "slug": "conectores-para-ordenar-una-narracion",
+          "topic_id": null,
+          "description": "Enlazar acontecimientos de forma clara."
+        }
+      ]
+    },
+    {
+      "name": "Infinitivo, imperativo y construcciones verbales",
+      "blocks": [
+        {
+          "topic": "Infinitivo como sujeto o complemento",
+          "subtopics": [],
+          "slug": "infinitivo-como-sujeto-o-complemento",
+          "topic_id": null,
+          "description": "Uso del infinitivo en estructuras sencillas."
+        },
+        {
+          "topic": "Imperativo: formas y usos ampliados",
+          "subtopics": [],
+          "slug": "imperativo-formas-y-usos-ampliados",
+          "topic_id": null,
+          "description": "Dar instrucciones, consejos y advertencias."
+        },
+        {
+          "topic": "Deber y tener que: må y må ha",
+          "subtopics": [],
+          "slug": "deber-y-tener-que-ma-y-ma-ha",
+          "topic_id": null,
+          "description": "Expresar obligación y necesidad."
+        },
+        {
+          "topic": "Construcciones con holde på å",
+          "subtopics": [],
+          "slug": "construcciones-con-holde-pa-a",
+          "topic_id": null,
+          "description": "Expresar una acción que está en curso."
+        },
+        {
+          "topic": "Construcciones con pleie å",
+          "subtopics": [],
+          "slug": "construcciones-con-pleie-a",
+          "topic_id": null,
+          "description": "Hablar de hábitos y acciones habituales."
+        },
+        {
+          "topic": "Verbos con objeto y complemento",
+          "subtopics": [],
+          "slug": "verbos-con-objeto-y-complemento",
+          "topic_id": null,
+          "description": "Patrones frecuentes de verbos cotidianos."
+        }
+      ]
+    },
+    {
+      "name": "Comparación y cantidad",
+      "blocks": [
+        {
+          "topic": "Comparaciones con enn",
+          "subtopics": [],
+          "slug": "comparaciones-con-enn",
+          "topic_id": null,
+          "description": "Comparar personas, objetos y situaciones."
+        },
+        {
+          "topic": "Igualdad con like ... som",
+          "subtopics": [],
+          "slug": "igualdad-con-like-som",
+          "topic_id": null,
+          "description": "Expresar que dos elementos son iguales en algún aspecto."
+        },
+        {
+          "topic": "Cuanto más..., más...",
+          "subtopics": [],
+          "slug": "cuanto-mas-mas",
+          "topic_id": null,
+          "description": "Introducción a jo ... jo ... en comparaciones correlativas."
+        },
+        {
+          "topic": "Expresiones de cantidad y medida",
+          "subtopics": [],
+          "slug": "expresiones-de-cantidad-y-medida",
+          "topic_id": null,
+          "description": "Cuánto, cuántos, suficiente y demasiado."
+        },
+        {
+          "topic": "Partitivos y cantidades habituales",
+          "subtopics": [],
+          "slug": "partitivos-y-cantidades-habituales",
+          "topic_id": null,
+          "description": "Expresar porciones, recipientes y cantidades cotidianas."
+        }
+      ]
+    },
+    {
+      "name": "Expresiones impersonales y pasivas iniciales",
+      "blocks": [
+        {
+          "topic": "Det er y det blir",
+          "subtopics": [],
+          "slug": "det-er-y-det-blir",
+          "topic_id": null,
+          "description": "Describir estados, cambios y situaciones."
+        },
+        {
+          "topic": "Det går an å",
+          "subtopics": [],
+          "slug": "det-gar-an-a",
+          "topic_id": null,
+          "description": "Expresar que algo es posible o viable."
+        },
+        {
+          "topic": "Man y estructuras impersonales",
+          "subtopics": [],
+          "slug": "man-y-estructuras-impersonales",
+          "topic_id": null,
+          "description": "Hablar de acciones generales sin mencionar un agente concreto."
+        },
+        {
+          "topic": "Pasiva con bli: introducción",
+          "subtopics": [],
+          "slug": "pasiva-con-bli-introduccion",
+          "topic_id": null,
+          "description": "Reconocer y formar pasivas sencillas con bli."
+        }
+      ]
+    },
+    {
+      "name": "Tiempo, fechas y expresiones cotidianas",
+      "blocks": [
+        {
+          "topic": "Duración con i, på y om",
+          "subtopics": [],
+          "slug": "duracion-con-i-pa-y-om",
+          "topic_id": null,
+          "description": "Expresar cuánto se tarda y cuándo ocurre algo."
+        },
+        {
+          "topic": "Frecuencia y periodicidad",
+          "subtopics": [],
+          "slug": "frecuencia-y-periodicidad",
+          "topic_id": null,
+          "description": "Expresiones como hver dag, annenhver uke y en gang i måneden."
+        },
+        {
+          "topic": "Desde y hasta: fra ... til",
+          "subtopics": [],
+          "slug": "desde-y-hasta-fra-til",
+          "topic_id": null,
+          "description": "Expresar intervalos de tiempo y lugar."
+        },
+        {
+          "topic": "Hace y dentro de: for ... siden y om",
+          "subtopics": [],
+          "slug": "hace-y-dentro-de-for-siden-y-om",
+          "topic_id": null,
+          "description": "Distinguir pasado transcurrido y tiempo futuro."
+        },
+        {
+          "topic": "Fechas, estaciones y celebraciones",
+          "subtopics": [],
+          "slug": "fechas-estaciones-y-celebraciones",
+          "topic_id": null,
+          "description": "Hablar de fechas, estaciones y acontecimientos del año."
+        }
+      ]
+    },
+    {
+      "name": "Funciones comunicativas y patrones A2",
+      "blocks": [
+        {
+          "topic": "Narrar acontecimientos pasados",
+          "subtopics": [],
+          "slug": "narrar-acontecimientos-pasados",
+          "topic_id": "NO_PAST_TENSE",
+          "description": "Contar experiencias y secuencias usando pasado y conectores."
+        },
+        {
+          "topic": "Hablar de planes e intenciones",
+          "subtopics": [],
+          "slug": "hablar-de-planes-e-intenciones",
+          "topic_id": null,
+          "description": "Combinar skal, vil, kommer til å y expresiones temporales."
+        },
+        {
+          "topic": "Expresar opiniones y preferencias",
+          "subtopics": [],
+          "slug": "expresar-opiniones-y-preferencias",
+          "topic_id": null,
+          "description": "Usar synes, tror, mener y liker en frases sencillas."
+        },
+        {
+          "topic": "Dar consejos y hacer sugerencias",
+          "subtopics": [],
+          "slug": "dar-consejos-y-hacer-sugerencias",
+          "topic_id": null,
+          "description": "Usar bør, kan y expresiones de recomendación."
+        },
+        {
+          "topic": "Invitar, aceptar y rechazar",
+          "subtopics": [],
+          "slug": "invitar-aceptar-y-rechazar",
+          "topic_id": null,
+          "description": "Formular invitaciones y responder de manera natural."
+        },
+        {
+          "topic": "Expresar acuerdo y desacuerdo",
+          "subtopics": [],
+          "slug": "expresar-acuerdo-y-desacuerdo",
+          "topic_id": null,
+          "description": "Reaccionar a opiniones con expresiones frecuentes."
+        },
+        {
+          "topic": "Describir personas, lugares y experiencias",
+          "subtopics": [],
+          "slug": "describir-personas-lugares-y-experiencias",
+          "topic_id": null,
+          "description": "Combinar adjetivos, comparativos y estructuras descriptivas."
+        },
+        {
+          "topic": "Expresar permiso, obligación y prohibición",
+          "subtopics": [],
+          "slug": "expresar-permiso-obligacion-y-prohibicion",
+          "topic_id": "NO_MODAL_VERBS",
+          "description": "Usar modales y expresiones impersonales en situaciones cotidianas."
+        }
+      ]
+    }
+  ],
+  "title": "Norwegian Bokmål A2 – Grammar syllabus",
+  "description": "Temario orientativo de gramática y estructuras de nivel A2 para estudiantes de noruego Bokmål. Amplía los contenidos de A1 hacia la narración en pasado, la comparación, las subordinadas y una mayor variedad de estructuras comunicativas. La selección y profundidad pueden variar según el curso y el examen."
+}

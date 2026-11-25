@@ -3184,3 +3184,136 @@ textarea {
     transition: none;
   }
 }
+
+/* --- Guide-driven lessons ------------------------------------------------ */
+
+/* Level headings separate one CEFR band's syllabus from the next. */
+.guide-level {
+  margin: 0;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* "Sin practicar todavía" must read as information, not as a disabled state. */
+.guide-block__never {
+  opacity: 0.75;
+  font-style: italic;
+}
+
+.guide-explanation {
+  max-width: 78ch;
+}
+
+.guide-explanation__meta {
+  margin-top: 24px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 0.78rem;
+}
+
+/* Markdown produced by the model. It is rendered as components, so only the
+   typography has to be defined here. */
+.markdown {
+  display: grid;
+  gap: 14px;
+  line-height: 1.65;
+}
+
+.markdown h3,
+.markdown h4,
+.markdown h5 {
+  margin: 6px 0 0;
+  color: var(--ink);
+}
+
+.markdown h3 {
+  font-size: 1.02rem;
+}
+
+.markdown h4 {
+  font-size: 0.94rem;
+}
+
+.markdown h5 {
+  font-size: 0.88rem;
+}
+
+.markdown p {
+  margin: 0;
+}
+
+.markdown ul,
+.markdown ol {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+}
+
+.markdown code {
+  background: var(--surface-2);
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-size: 0.86em;
+}
+
+.markdown strong {
+  color: var(--ink);
+}
+
+.markdown__table {
+  overflow-x: auto;
+}
+
+.markdown__table table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.86rem;
+}
+
+.markdown__table th,
+.markdown__table td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.markdown__table th {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* "Continuar con…" answers "what now?" before the syllabus, so it is the one
+   thing on the page with a filled accent. */
+.guide-continue {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.guide-continue__body {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.guide-continue__eyebrow {
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.guide-continue h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.guide-continue p {
+  margin: 0;
+}

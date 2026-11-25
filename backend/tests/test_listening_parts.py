@@ -43,7 +43,9 @@ def _structure_parts(level: str) -> list[dict[str, object]]:
 def test_every_english_level_defines_four_or_five_parts():
     # FALLBACK_PARTS mirrors the Cambridge papers only: other languages must
     # import their exam structure, and listening_parts() says so explicitly.
-    assert set(FALLBACK_PARTS) == set(levels_for("en"))
+    # A1 has no Cambridge listening paper — the A1 band exists for the grammar
+    # guide, not for an exam — so it is the one English level with no parts.
+    assert set(FALLBACK_PARTS) == set(levels_for("en")) - {"A1"}
     for level, parts in FALLBACK_PARTS.items():
         numbers = [spec.part for spec in parts]
         assert numbers == sorted(numbers), level
@@ -54,7 +56,8 @@ def test_every_english_level_defines_four_or_five_parts():
 
 def test_fallback_matches_the_imported_exam_structure():
     problems: list[str] = []
-    for level in levels_for("en"):
+    # A1 is excluded: it has no imported exam structure and no Cambridge paper.
+    for level in [item for item in levels_for("en") if item in FALLBACK_PARTS]:
         expected = {spec.part: spec for spec in FALLBACK_PARTS[level]}
         for raw in _structure_parts(level):
             part = int(raw["part"])

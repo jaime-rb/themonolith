@@ -11,7 +11,7 @@ from app.models.catalog import (
 )
 from app.models.exercise import AnswerKey, Exercise, ExerciseItem
 from app.models.learning import Attempt, ErrorRecord, ReviewSchedule, StudySession, TopicProgress
-from app.models.lesson import Lesson
+from app.models.lesson import Lesson, TopicExplanation
 from app.models.listening import ListeningPlay
 from app.models.mock_exam import MockExam
 from app.models.rephrasing import RephrasingStructure
@@ -37,6 +37,7 @@ __all__ = [
     "AnswerKey",
     "ListeningPlay",
     "Lesson",
+    "TopicExplanation",
     "MockExam",
     "RephrasingStructure",
     "StudySession",

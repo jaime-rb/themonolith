@@ -52,15 +52,20 @@ LANGUAGE_META: dict[str, dict[str, object]] = {
 # Every CEFR band the app understands. A language need not use all of them.
 CEFR_LEVELS: tuple[str, ...] = ("A1", "A2", "B1", "B2", "C1", "C2")
 
-# Which bands each language is prepared for. Cambridge English starts at A2;
+# Which bands each language is prepared for. Cambridge English starts at A1 in
+# the guides (the A1 syllabus is taught even though the exam starts at A2);
 # Norskprøven is sat at A1 through C1.
 LANGUAGE_LEVELS: dict[str, tuple[str, ...]] = {
-    "en": ("A2", "B1", "B2", "C1", "C2"),
+    "en": ("A1", "A2", "B1", "B2", "C1", "C2"),
     "no": ("A1", "A2", "B1", "B2", "C1"),
 }
 
 # Cambridge exam names per band, kept here so the seed has one source.
 CAMBRIDGE_EXAM_NAMES: dict[str, str] = {
+    # Cambridge does not sell an A1 exam, but the A1 grammar syllabus ships with
+    # the guides and beginners need somewhere to start. It is labelled by band
+    # only, so nothing claims an exam that does not exist.
+    "A1": "A1 (Beginner)",
     "A2": "A2 Key",
     "B1": "B1 Preliminary",
     "B2": "B2 First",
@@ -236,7 +241,7 @@ LOCAL_USERNAME = "local"
 
 CORRECTION_CRITERIA_VERSION = "v1"
 VALIDATOR_VERSION = "v1"
-PROMPT_VERSION = "v1"
+PROMPT_VERSION = "v3"
 
 # Provider names that resolve to the offline curated bank. Everything else is
 # treated as a remote model that needs an API key.

@@ -17,6 +17,9 @@ class GenerationRequest:
     exercise_type: str
     difficulty: int | None = None
     part: int | None = None
+    # Practice started from a lesson: the block's name and its subtopics.
+    block_label: str | None = None
+    focus: list[str] = field(default_factory=list)
 
 class LLMProvider(Protocol):
     name: str
@@ -31,6 +34,41 @@ prompt excerpt and the validation report.
 Failures are reported by raising `ExerciseGenerationUnavailable`. The generator
 uses it to try the next compatible exercise type, and the API turns it into a
 `503` with a machine-readable `reason`.
+
+## Contrast items
+
+A lesson teaches one structure (present simple, inversion, `used to`). If every
+item uses that structure, the learner can answer by matching the title instead
+of reading the sentence. Lesson practice therefore asks for **contrast items**:
+items whose keyed answer is a *competing* structure, with the deciding cue in
+the sentence (`right now`, `these days`, a stative verb, a temporary situation).
+
+Each item carries two optional fields:
+
+| Field | Meaning |
+| --- | --- |
+| `tests_contrast` | `true` when the keyed answer is not the focus structure |
+| `contrast_with` | The competing structure that is correct (`present continuous`) |
+
+The prompt sets these only for lesson practice (`block_label` present); reading
+and vocabulary exercises are unchanged. `validate_exercise` enforces what it can
+deterministically, without judging the linguistics:
+
+- `missing_contrast_with` is an **error** when the item is marked as a contrast
+  but names no competing structure.
+- `contrast_not_explained` is a **warning** when the explanation never mentions
+  the named structure.
+- `no_contrast_item` is a **warning** when lesson practice contains no contrast
+  item at all. It is deliberately not an error: rejecting the exercise would
+  leave the learner with nothing to practise when a model ignores the rule.
+
+Both fields are stored in the item's `metadata` and reach the client, which
+shows the marker **only after correction**. Announcing it in the prompt would
+hand over the answer.
+
+The offline bank has contrast items too, so the behaviour is visible without a
+key: `data/examples/exercises/a2_present_tense_contrast_mc.json` and
+`b1_present_tense_contrast_mc.json` cover `PRESENT_TENSES`.
 
 ## Providers
 

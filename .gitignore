@@ -18,6 +18,9 @@ database/session.secret
 # Backups made before a destructive import: they hold real learner progress.
 database/backups/
 
+# Docker deployment state (SQLite, audio, uploads, Whisper weights).
+storage/
+
 # Node
 node_modules/
 frontend/dist/

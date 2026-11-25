@@ -30,6 +30,13 @@ class Exercise(Base, TimestampMixin):
     difficulty: Mapped[int] = mapped_column(Integer, nullable=False, default=2)
 
     topic_ids: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    # Practice started from a lesson is tagged with its block, e.g.
+    # "en:B1:present-continuous". That tag is what lets the lesson list say when
+    # a block was last practised, including blocks the topic catalogue has no
+    # equivalent for.
+    guide_block: Mapped[str | None] = mapped_column(
+        String(160), nullable=True, index=True
+    )
     objective_ids: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
 
     # --- Listening -------------------------------------------------------

@@ -14,6 +14,12 @@ class GenerationRequest:
     exercise_type: str
     difficulty: int | None = None
     part: int | None = None
+    # A guide block can be studied and practised even when the exercise
+    # catalogue has no matching topic. These three fields are how that focus
+    # reaches the provider: the provider builds its prompt from the request
+    # alone, so anything not here never reaches the model.
+    block_label: str | None = None
+    focus: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -46,6 +52,22 @@ class JsonCompletionProvider(Protocol):
 
     def complete_json(self, prompt: str, *, system: str | None = None) -> dict[str, Any]:
         """Return the parsed JSON object the model produced."""
+
+
+class TextCompletionProvider(Protocol):
+    """Optional capability: ask the model for free-form text.
+
+    A grammar explanation is prose, not a data structure. Requesting it as JSON
+    means the model escapes newlines and markdown syntax inside a string, which
+    it does badly at length. This capability exists so explanations can be asked
+    for as plain text.
+    """
+
+    name: str
+    model: str
+
+    def complete_text(self, prompt: str, *, system: str | None = None) -> str:
+        """Return the model's answer as raw text."""
 
 
 class ExerciseGenerationUnavailable(Exception):

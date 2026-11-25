@@ -1,0 +1,48 @@
+{
+  "id": "curated-a2-present-contrast-001",
+  "title": "Present simple and present continuous",
+  "level": "A2",
+  "skill": "USE_OF_ENGLISH",
+  "exercise_type": "MULTIPLE_CHOICE",
+  "part": null,
+  "difficulty": 2,
+  "instructions": "Choose the correct form of the verb. Both the present simple and the present continuous appear, so read the cue in each sentence before choosing.",
+  "context": null,
+  "topics": ["PRESENT_TENSES"],
+  "items": [
+    {
+      "prompt": "My brother ___ football every Saturday.",
+      "options": ["plays", "is playing", "play", "played"],
+      "answer": "plays",
+      "explanation": "Every Saturday is a routine, so the present simple is used. With he/she/it the verb takes -s: plays."
+    },
+    {
+      "prompt": "Be quiet! The baby ___ a nap right now.",
+      "options": ["is having", "has", "have", "having"],
+      "answer": "is having",
+      "tests_contrast": true,
+      "contrast_with": "present continuous",
+      "explanation": "The cue right now describes an action happening at this moment, so the present continuous is required: is having. The present simple has describes routines and habits, which this sentence is not about."
+    },
+    {
+      "prompt": "She usually ___ to work by bus.",
+      "options": ["goes", "is going", "go", "going"],
+      "answer": "goes",
+      "explanation": "Usually marks a habit, so the present simple is correct. With she the verb takes -s: goes."
+    },
+    {
+      "prompt": "I ___ my homework at the moment, so I can't go out.",
+      "options": ["am doing", "do", "does", "did"],
+      "answer": "am doing",
+      "tests_contrast": true,
+      "contrast_with": "present continuous",
+      "explanation": "At the moment signals an action in progress, so the present continuous is correct: am doing. The present simple do would describe a habit, and the sentence says what is happening now."
+    },
+    {
+      "prompt": "Water ___ at 100 degrees Celsius.",
+      "options": ["boils", "is boiling", "boil", "boiled"],
+      "answer": "boils",
+      "explanation": "A general truth uses the present simple: water boils at 100 degrees."
+    }
+  ]
+}

@@ -7,6 +7,14 @@ import { useAsync } from "../../hooks/useAsync";
 import { api } from "../../services/api";
 import { ACCENTS, THEME_MODES, useTheme } from "../../context/ThemeContext";
 import { isSoundEnabled, playSound, setSoundEnabled } from "../../services/sound";
+import {
+  MAX_AUTO_ADVANCE_DELAY_MS,
+  MIN_AUTO_ADVANCE_DELAY_MS,
+  isVocabAutoAdvanceEnabled,
+  setVocabAutoAdvanceDelayMs,
+  setVocabAutoAdvanceEnabled,
+  vocabAutoAdvanceDelayMs,
+} from "../../services/vocabularySettings";
 
 export function SettingsPage() {
   const { level, levels, setLevel } = useLevel();
@@ -17,6 +25,12 @@ export function SettingsPage() {
   // Local to this device, so it is state read from storage rather than the
   // profile: sound on a shared laptop is a device question, not a learner one.
   const [sound, setSound] = useState(() => isSoundEnabled());
+  // Same reasoning for the word-review pace: it is about this screen, not about
+  // which learner is using it.
+  const [autoAdvance, setAutoAdvance] = useState(() => isVocabAutoAdvanceEnabled());
+  const [delaySeconds, setDelaySeconds] = useState(() =>
+    (vocabAutoAdvanceDelayMs() / 1000).toFixed(1),
+  );
   const [report, setReport] = useState<Record<string, unknown> | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
 
@@ -171,6 +185,65 @@ export function SettingsPage() {
         <p className="muted">
           The preference is stored on this device rather than on the profile, so it carries over
           when you switch learner and is cleared only with the site data.
+        </p>
+      </section>
+
+      <section className="panel">
+        <div className="panel__header">
+          <div>
+            <h2>Repaso de palabras</h2>
+            <p>
+              En <strong>Completar el hueco</strong>, una respuesta correcta puede pasar sola a la
+              siguiente palabra. Las respuestas falladas siempre esperan, porque el significado es
+              lo que hay que leer.
+            </p>
+          </div>
+          <Badge tone={autoAdvance ? "success" : "neutral"}>
+            {autoAdvance ? "On" : "Off"}
+          </Badge>
+        </div>
+        <label className="checkbox">
+          <input
+            type="checkbox"
+            checked={autoAdvance}
+            onChange={(event) => {
+              const next = event.target.checked;
+              setAutoAdvance(next);
+              setVocabAutoAdvanceEnabled(next);
+            }}
+          />
+          <span>Pasar a la siguiente palabra automáticamente al acertar</span>
+        </label>
+        <label className="field">
+          <span>Espera antes de avanzar (segundos)</span>
+          <input
+            type="number"
+            min={MIN_AUTO_ADVANCE_DELAY_MS / 1000}
+            max={MAX_AUTO_ADVANCE_DELAY_MS / 1000}
+            step={0.1}
+            value={delaySeconds}
+            disabled={!autoAdvance}
+            onChange={(event) => {
+              const raw = event.target.value;
+              setDelaySeconds(raw);
+              const seconds = Number(raw.replace(",", "."));
+              // Only persist a usable number: an empty or half-typed value
+              // must not reset the stored delay to the minimum.
+              if (Number.isFinite(seconds) && seconds > 0) {
+                setVocabAutoAdvanceDelayMs(seconds * 1000);
+              }
+            }}
+            onBlur={() => {
+              // Show what actually got stored, so a value outside the range does
+              // not look like it was accepted.
+              setDelaySeconds((vocabAutoAdvanceDelayMs() / 1000).toFixed(1));
+            }}
+          />
+        </label>
+        <p className="muted">
+          Por defecto 0,5 s: suficiente para ver que has acertado y corto para no frenar la sesión.
+          La preferencia se guarda en este dispositivo y el interruptor también está en la propia
+          tarjeta de repaso.
         </p>
       </section>
 

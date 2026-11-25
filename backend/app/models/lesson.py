@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from sqlalchemy import JSON, Boolean, Index, Integer, String, Text
+from sqlalchemy import JSON, Boolean, Index, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, TimestampMixin
@@ -71,3 +71,44 @@ class Lesson(Base, TimestampMixin):
     source: Mapped[str] = mapped_column(String(120), nullable=False, default="seed")
     version: Mapped[str] = mapped_column(String(20), nullable=False, default="1.0")
     active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, index=True)
+
+
+class TopicExplanation(Base, TimestampMixin):
+    """A generated explanation of one guide block, cached forever.
+
+    The lesson guides are finer-grained than the lesson catalogue: 588 blocks
+    against a few hundred hand-written lessons. Writing them by hand is not the
+    goal, so each block's explanation is produced on first open and stored, and
+    every later open reads the stored copy instead of paying for another model
+    call.
+
+    Keyed by ``(language, level_code, topic_key)`` rather than by database id:
+    the key is derived from the guide file, so re-importing the guide updates the
+    explanation in place instead of orphaning it.
+    """
+
+    __tablename__ = "topic_explanations"
+    __table_args__ = (
+        UniqueConstraint(
+            "language", "level_code", "topic_key", name="uq_topic_explanation_key"
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+
+    language: Mapped[str] = mapped_column(String(8), nullable=False, index=True)
+    level_code: Mapped[str] = mapped_column(String(16), nullable=False, index=True)
+    # The block's stable slug inside the level, e.g. "present-continuous".
+    topic_key: Mapped[str] = mapped_column(String(160), nullable=False)
+
+    # The human title, kept so a cached row is readable without the guide file.
+    title: Mapped[str] = mapped_column(String(200), nullable=False, default="")
+    # The catalogue topic this block practises, when one exists.
+    topic_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+
+    markdown: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    provider: Mapped[str] = mapped_column(String(40), nullable=False, default="")
+    model: Mapped[str] = mapped_column(String(80), nullable=False, default="")
+    # Which prompt produced it. Bumping the prompt version marks old rows stale
+    # instead of silently mixing two styles of explanation.
+    prompt_version: Mapped[str] = mapped_column(String(20), nullable=False, default="v1")

@@ -166,6 +166,31 @@ reach the app can pick any profile, and every learner's history is visible in
 the profile picker. Only expose it on a network you trust; it is a household or
 classroom tool, not a multi-tenant service.
 
+### Docker deployment
+
+A `Dockerfile` (frontend build + Nginx + FastAPI) and a `docker-compose.yml`
+deploy the whole app on one host. The frontend container serves the built SPA
+and proxies `/api` to the backend, so the browser uses one origin.
+
+```bash
+cp .env.docker.example .env    # first run on the target host
+mkdir -p storage/{database,audio,uploads,models}
+docker compose up -d --build   # http://<host>:8081
+```
+
+To deploy to `eniac@192.168.1.151`:
+
+```bash
+./deploy.sh
+# or: make deploy
+# or: HTTP_PORT=9000 ./deploy.sh
+```
+
+The script syncs the source with `rsync`, preserves the remote `.env` and the
+SQLite/audio/Whisper volumes, backs up the database online, rebuilds the
+images and waits for the healthcheck. See `docs/deployment.md` for persistence,
+configuration and operations.
+
 ## Using DeepSeek
 
 The default provider is the offline curated bank. To generate exercises with
@@ -321,6 +346,10 @@ Notes on behaviour:
 | `make typecheck` | TypeScript check |
 | `make build` | Production frontend build |
 | `make import` | Re-import the JSON catalogue |
+| `make vocab-import` | Import `data/vocabulary/evp-british.csv` into the local database |
+| `make docker-build` | Build the Docker images locally |
+| `make docker-up` / `make docker-down` | Start or stop the local Compose stack |
+| `make deploy` | Deploy to `eniac@192.168.1.151` (`./deploy.sh`) |
 
 Listening audio is optional. To attach a recording you own or have licensed:
 
@@ -501,6 +530,8 @@ tolerance and rejection of invalid output).
 - `docs/exercise-providers.md` — offline bank, DeepSeek adapter, prompts and
   failure modes
 - `docs/architecture.md` — engines, flows, data model and extension points
+- `docs/deployment.md` — Docker Compose deployment, persistent volumes and the
+  `deploy.sh` workflow
 - `docs/sprint-01-acceptance.md` — sprint checklist and verified acceptance
 - `data/syllabus/schema/topic.schema.json` — formal JSON Schema
 

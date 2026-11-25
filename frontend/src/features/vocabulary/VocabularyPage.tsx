@@ -4,9 +4,21 @@ import { useLevel } from "../../context/LevelContext";
 import { useAsync } from "../../hooks/useAsync";
 import { api, ApiError } from "../../services/api";
 import { playSound } from "../../services/sound";
+import {
+  isVocabAutoAdvanceEnabled,
+  isVocabHardModeEnabled,
+  setVocabAutoAdvanceEnabled,
+  setVocabHardModeEnabled,
+  vocabAutoAdvanceDelayMs,
+} from "../../services/vocabularySettings";
 import { renderFilled, renderGap } from "../../utils/cloze";
 import { posLabel } from "../../utils/format";
-import type { VocabularyCloze, VocabularyStats, VocabularyWord } from "../../types";
+import type {
+  VocabularyCloze,
+  VocabularyClozeDifficulty,
+  VocabularyStats,
+  VocabularyWord,
+} from "../../types";
 
 const STATUS_TONE: Record<VocabularyWord["status"], "neutral" | "info" | "success"> = {
   new: "neutral",
@@ -148,6 +160,26 @@ export function VocabularyPage() {
   const [clozeGraded, setClozeGraded] = useState<VocabularyCloze | null>(null);
   const [clozeLoading, setClozeLoading] = useState(false);
   const [clozeError, setClozeError] = useState<string | null>(null);
+  // The meaning is written by the model on demand, so the graded card needs a
+  // short "writing…" state instead of claiming none exists.
+  const [clozeDefining, setClozeDefining] = useState(false);
+  // Which card the in-flight definition request belongs to, so a late answer
+  // cannot clear the state of the card that replaced it.
+  const definingFor = useRef<number | null>(null);
+  // Device preference: after a correct gap answer, move on by itself. Read once
+  // on mount so the pace cannot change halfway through a card, and the delay is
+  // the value configured in Settings (0,5 s by default).
+  const [autoAdvance, setAutoAdvance] = useState(() => isVocabAutoAdvanceEnabled());
+  const [autoAdvanceDelayMs] = useState(() => vocabAutoAdvanceDelayMs());
+  // Hard mode swaps the wrong options for plausible ones. It is a device
+  // preference like the pace, and it selects a *different* stored exercise, so
+  // toggling it reloads the card instead of reusing the sentence on screen.
+  const [hardMode, setHardMode] = useState(() => isVocabHardModeEnabled());
+  const difficulty: VocabularyClozeDifficulty = hardMode ? "hard" : "standard";
+  // Pending auto-advance, so a manual "Siguiente palabra", a mode change or a
+  // new session can cancel it. Without this, a fire after the learner advanced
+  // by hand would skip a word.
+  const autoAdvanceTimer = useRef<number | null>(null);
   // Sentences already asked for in this session, so a rerender cannot bill the
   // same word twice.
   const clozeRequested = useRef<Set<number>>(new Set());
@@ -165,6 +197,25 @@ export function VocabularyPage() {
     modeRef.current = mode;
   }, [mode]);
 
+  // Same reason: the prefetch and the retry callbacks outlive a render and must
+  // use the difficulty of the moment, not the one captured when they were made.
+  const difficultyRef = useRef<VocabularyClozeDifficulty>("standard");
+  useEffect(() => {
+    difficultyRef.current = hardMode ? "hard" : "standard";
+  }, [hardMode]);
+
+  /** Drop a pending automatic move, if there is one. */
+  const cancelAutoAdvance = useCallback(() => {
+    if (autoAdvanceTimer.current !== null) {
+      window.clearTimeout(autoAdvanceTimer.current);
+      autoAdvanceTimer.current = null;
+    }
+  }, []);
+
+  // Leaving the page must not keep a timer alive that advances a card the
+  // learner can no longer see.
+  useEffect(() => cancelAutoAdvance, [cancelAutoAdvance]);
+
   /**
    * Ask the backend to write sentences for the given cards, once each.
    *
@@ -179,13 +230,14 @@ export function VocabularyPage() {
     if (pending.length === 0) return;
 
     pending.forEach((id) => prefetched.current.add(id));
-    api.prefetchVocabularyClozes(pending).catch(() => {
+    api.prefetchVocabularyClozes(pending, difficultyRef.current).catch(() => {
       // Let a later card retry rather than leaving them marked as done.
       pending.forEach((id) => prefetched.current.delete(id));
     });
   }, []);
 
   const load = useCallback(async () => {
+    cancelAutoAdvance();
     setLoading(true);
     setError(null);
     setFinished(false);
@@ -196,6 +248,7 @@ export function VocabularyPage() {
     prefetched.current.clear();
     setCloze(null);
     setClozeGraded(null);
+    setClozeDefining(false);
     try {
       const session = await api.vocabularySession(selectedLevels);
       setCards(session.cards);
@@ -210,7 +263,7 @@ export function VocabularyPage() {
     } finally {
       setLoading(false);
     }
-  }, [selectedLevels, queuePrefetch]);
+  }, [selectedLevels, queuePrefetch, cancelAutoAdvance]);
 
   useEffect(() => {
     void load();
@@ -245,7 +298,9 @@ export function VocabularyPage() {
   useEffect(() => {
     if (mode !== "cloze" || !current || clozeGraded) return;
     onScreen.current = current.id;
-    if (cloze?.entry_id === current.id) return;
+    // Same word but the other difficulty is a different exercise, so the
+    // sentence on screen cannot be reused.
+    if (cloze?.entry_id === current.id && cloze.difficulty === difficulty) return;
     if (clozeRequested.current.has(current.id)) return;
 
     const requestedFor = current.id;
@@ -264,7 +319,7 @@ export function VocabularyPage() {
      */
     const load = async (attempt = 0): Promise<void> => {
       try {
-        const body = await api.vocabularyCloze(requestedFor);
+        const body = await api.vocabularyCloze(requestedFor, difficulty);
         // Discard an answer for a word that is no longer on screen.
         if (onScreen.current === requestedFor) setCloze(body);
         prefetchRef.current();
@@ -289,24 +344,40 @@ export function VocabularyPage() {
     };
 
     void load();
-  }, [mode, current, cloze, clozeGraded]);
+  }, [mode, current, cloze, clozeGraded, difficulty]);
 
   async function answerCloze(choice: string) {
     if (!current || busy || clozeGraded) return;
     setBusy(true);
     setClozeError(null);
     try {
-      const graded = await api.answerVocabularyCloze(current.id, choice);
+      const graded = await api.answerVocabularyCloze(current.id, choice, difficulty);
       setClozeGraded(graded);
       playSound(graded.correct ? "correct" : "incorrect");
+      // A correct answer is the only one that moves on by itself: a wrong one
+      // shows the meaning and waits, because that is the part worth reading.
+      const willAdvance = graded.correct && autoAdvance;
+      if (willAdvance) {
+        cancelAutoAdvance();
+        autoAdvanceTimer.current = window.setTimeout(() => {
+          autoAdvanceTimer.current = null;
+          advance();
+        }, autoAdvanceDelayMs);
+      }
       // Grading moves the schedule, so the counters must not lag behind it.
       statsState.reload();
 
-      // Getting it wrong is the moment the meaning is worth paying for: the
-      // word is now known to be unfamiliar, and the text is stored for good.
-      if (!graded.correct && !graded.definition) {
+      // The card stays on screen (a wrong answer, or auto-advance off), so the
+      // meaning is worth its model call: there is nothing else to read while it
+      // is missing, and it is stored for good afterwards. When the card is about
+      // to disappear on its own the meaning would never be seen, so it is not
+      // paid for.
+      if (!willAdvance && !graded.definition) {
+        const card = current.id;
+        definingFor.current = card;
+        setClozeDefining(true);
         api
-          .defineWord(current.id)
+          .defineWord(card)
           .then((described) =>
             setClozeGraded((previous) =>
               previous && previous.entry_id === described.id
@@ -315,7 +386,14 @@ export function VocabularyPage() {
             ),
           )
           // A missing explanation must not become an error on a graded card.
-          .catch(() => undefined);
+          .catch(() => undefined)
+          .finally(() => {
+            // Only clear the state of the card that asked for it.
+            if (definingFor.current === card) {
+              definingFor.current = null;
+              setClozeDefining(false);
+            }
+          });
       }
     } catch (caught) {
       setClozeError(
@@ -331,7 +409,7 @@ export function VocabularyPage() {
     setClozeError(null);
     clozeRequested.current.delete(current.id);
     try {
-      await api.resetVocabularyCloze(current.id);
+      await api.resetVocabularyCloze(current.id, difficultyRef.current);
     } catch {
       // The reset is best effort: fetching again still tries to build one.
     }
@@ -431,6 +509,9 @@ export function VocabularyPage() {
   }, [mode]);
 
   function advance() {
+    // Cleared first: a manual advance must not let a pending timer fire on the
+    // card that just appeared.
+    cancelAutoAdvance();
     setRevealed(false);
     setError(null);
     // Each word gets its own sentence, so nothing about the gap exercise may
@@ -438,12 +519,38 @@ export function VocabularyPage() {
     setCloze(null);
     setClozeGraded(null);
     setClozeError(null);
+    setClozeDefining(false);
+    definingFor.current = null;
     if (index + 1 >= cards.length) {
       setFinished(true);
       statsState.reload();
     } else {
       setIndex(index + 1);
     }
+  }
+
+  function toggleAutoAdvance() {
+    const next = !autoAdvance;
+    setAutoAdvance(next);
+    setVocabAutoAdvanceEnabled(next);
+    // Turning it off while the current card is waiting must stop the move.
+    if (!next) cancelAutoAdvance();
+  }
+
+  function toggleHardMode() {
+    const next = !hardMode;
+    setHardMode(next);
+    setVocabHardModeEnabled(next);
+    // The two difficulties are different sentences. Drop the card on screen and
+    // forget what was requested, so the effect fetches the other exercise
+    // instead of showing a sentence for the mode the learner just left.
+    setCloze(null);
+    setClozeGraded(null);
+    setClozeError(null);
+    setClozeDefining(false);
+    definingFor.current = null;
+    if (current) clozeRequested.current.delete(current.id);
+    prefetched.current.clear();
   }
 
   const progress = useMemo(
@@ -567,6 +674,28 @@ export function VocabularyPage() {
         </button>
       </div>
 
+      <section className="panel vocab-options" aria-label="Opciones de completar el hueco">
+        <label className="checkbox">
+          <input
+            type="checkbox"
+            checked={hardMode}
+            onChange={toggleHardMode}
+            disabled={mode !== "cloze"}
+          />
+          <span>
+            <strong>Muy difícil</strong> — las tres opciones encajan gramaticalmente; solo se
+            resuelve con la colocación, la preposición o el matiz de significado.
+          </span>
+        </label>
+        <p className="muted">
+          {mode === "cloze"
+            ? hardMode
+              ? "Cada palabra usa una frase distinta de la del modo normal, guardada aparte: puedes volver atrás sin perderla."
+              : "Sin esta opción, dos de las tres respuestas se descartan de un vistazo. Actívala para obligarte a leer el matiz."
+            : "Se aplica al modo «Completar el hueco»; cámbialo arriba para usarlo."}
+        </p>
+      </section>
+
       {stats && (
         <p className="muted">
           El acierto cuenta las palabras que has juzgado: «ya la sabía» y «la sabía» cuentan como
@@ -620,11 +749,27 @@ export function VocabularyPage() {
           </div>
           <div className="vocab-card__meta">
             <Badge tone="info">{current.level}</Badge>
+            {cloze?.difficulty === "hard" && <Badge tone="warning">Muy difícil</Badge>}
             {current.part_of_speech && <span className="muted">{posLabel(current.part_of_speech)}</span>}
             {current.topic && <span className="muted">{current.topic}</span>}
             <span className="muted">
               {index + 1} / {cards.length}
             </span>
+            {/* The pace switch lives next to the card it changes, not only in
+                Settings: this is where the learner notices it is too fast. */}
+            <button
+              type="button"
+              className={autoAdvance ? "chip chip--on" : "chip"}
+              aria-pressed={autoAdvance}
+              onClick={toggleAutoAdvance}
+              title={
+                autoAdvance
+                  ? `Las respuestas correctas pasan solas en ${(autoAdvanceDelayMs / 1000).toLocaleString("es-ES")} s`
+                  : "Las respuestas correctas esperan a que pulses Siguiente palabra"
+              }
+            >
+              {autoAdvance ? "Avance automático: sí" : "Avance automático: no"}
+            </button>
           </div>
 
           {clozeError && <ErrorPanel message={clozeError} />}
@@ -699,6 +844,8 @@ export function VocabularyPage() {
                   <h2 className="vocab-card__word">{clozeGraded.word}</h2>
                   {clozeGraded.definition ? (
                     <p>{clozeGraded.definition}</p>
+                  ) : clozeDefining ? (
+                    <p className="muted">Escribiendo el significado…</p>
                   ) : (
                     <p className="muted">
                       Todavía no hay significado guardado para esta palabra. Usa «¿La sabes?» si
@@ -713,6 +860,11 @@ export function VocabularyPage() {
                   <button type="button" className="button" onClick={advance}>
                     Siguiente palabra
                   </button>
+                  {clozeGraded.correct && autoAdvance && (
+                    <p className="muted">
+                      Pasando a la siguiente palabra en {(autoAdvanceDelayMs / 1000).toLocaleString("es-ES")} s…
+                    </p>
+                  )}
                 </div>
               )}
 

@@ -21,6 +21,12 @@ export function TopicCard({
     <Link to={`/topics/${topic.id}`} className="topic-card">
       <div className="topic-card__top">
         <Badge tone="info">{categoryLabel(topic.category)}</Badge>
+        {/* Whether there is theory behind this topic. It is the first thing to
+            know before choosing: "Lesson" means it can be read and then
+            practised, "Extra" means practice only. */}
+        <Badge tone={topic.has_lesson ? "success" : "neutral"}>
+          {topic.has_lesson ? "Lesson" : "Extra"}
+        </Badge>
         <DifficultyDots value={topic.difficulty} />
       </div>
       <h3>{topic.name}</h3>

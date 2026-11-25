@@ -77,6 +77,15 @@ repository. It is **not** a CEFR frequency list, and every entry records
 list was the original default and has been retired in favour of the imported EVP
 list, which is bigger and carries a real level for each sense.
 
+### Deployment
+
+`./deploy.sh` copies `data/vocabulary` to the host and imports the list into the
+deployed database, so a fresh deployment is usable without a manual step. The
+import defaults to `--if-empty`: re-importing would replace each stored
+definition with the file's (the EVP CSV has none) and erase the ones generated in
+the app. Use `VOCAB_IMPORT=always ./deploy.sh` to re-import on purpose, or
+`VOCAB_IMPORT=never` to leave the table alone. See `docs/deployment.md`.
+
 ### Import file format
 
 CSV or TSV with a header row. Column order does not matter.
@@ -99,6 +108,7 @@ Useful flags:
 | `--source` | Recorded on every row; required for `--deactivate-missing` to mean anything |
 | `--deactivate-missing` | Retires entries **from the same source** that are absent from this file |
 | `--replace` | Deletes every word (all sources) and the learner progress on them, then imports this file |
+| `--if-empty` | Skips the import when the table already has entries; used by the deployment |
 | `--delimiter tab` | Overrides the automatic `.tsv` detection |
 
 A sense is identified by `(word, pos, guideword, level)`, so `abandon` as a B2 verb
@@ -220,7 +230,8 @@ is the answer. Grading happens on the server: the client sends the choice and
 spaced-repetition model rather than a parallel one.
 
 Sentences are written by the configured model when the word's exercise is first
-requested, and stored in `vocabulary_clozes` per word — not per learner — so a
+requested, and stored in `vocabulary_clozes` per word and difficulty — not per
+learner — so a
 word costs one call ever and every profile sees the same sentence. Getting an
 answer wrong also fetches the meaning if none is stored, because that is the
 moment the learner needs it.
@@ -285,6 +296,68 @@ that cannot be prepared in advance), and every following card answers in about
 The words are shuffled on every request, so retrying a card does not teach "the
 answer is the second button".
 
+#### Very hard mode
+
+The standard exercise has one real decision and two options that can be ruled out
+at a glance. A learner who has seen the sentence twice can answer it by
+elimination, without knowing the word.
+
+**Muy difícil** asks for the opposite. Every wrong option is the same part of
+speech as the answer and fits the gap grammatically, so none of them can be
+discarded on grammar. Only close knowledge of the word settles it: a fixed
+collocation, a dependent preposition, countability or transitivity, register, or
+a shade of meaning (intensity, formality, positive or negative connotation) that
+the sentence's own cue rules out. The prompt also asks for a sentence whose cue
+carries that information — a collocation or a preposition rather than a blunt
+time expression.
+
+The second verification pass matters more here than anywhere else, because
+near-synonyms are exactly what "plausible" means: if two options fit, the
+exercise is broken no matter how good it looks, so the sentence is repaired or
+regenerated. A rejected option is replaced with another plausible one, not with
+an absurd one, so repairing does not quietly turn the card back into the
+standard exercise.
+
+Two things follow from how it is stored:
+
+- **A separate sentence per word per difficulty.** `vocabulary_clozes` is keyed
+  by `(entry_id, difficulty)`, so turning the option on costs one model call for
+  that word and never overwrites the standard sentence; turning it off costs
+  nothing.
+- **Grading knows which one it is.** The answer request carries the difficulty,
+  otherwise a hard sentence could be graded against the standard answer key.
+
+The option is off by default, saved per device, disabled while the review is in
+"¿La sabes?" mode, and shown as a `Muy difícil` badge on the card so it is clear
+which exercise is on screen. Hard sentences cost one extra attempt on average
+(three instead of two), because plausible options are more likely to turn out to
+also fit.
+
+#### Auto-advance after a correct answer
+Answering correctly does not need a second decision, so the card can move on by
+itself. A toggle in the card header (`Avance automático`) and a matching panel in
+**Ajustes** control it, because the two places where a learner notices the pace
+are the card and the settings screen. Both write the same device-level keys
+(`cambridge:vocab-auto-advance`, `cambridge:vocab-auto-advance-delay`), read by
+`services/vocabularySettings.ts`.
+
+- **Correct answers only.** A wrong answer shows the sentence filled, the word and
+  its meaning, and waits for *Siguiente palabra*; skipping that would skip the part
+  worth reading.
+- **The meaning is written whenever the card stays.** If auto-advance is off — or
+  the answer was wrong — the card is not going anywhere, so the definition is
+  requested on the spot and shown as *Escribiendo el significado…* until it
+  arrives. It is stored for good, so the next time it is free. When a correct
+  answer is about to advance on its own, the request is skipped: nobody would see
+  the text, and it would be a paid call thrown away.
+- **Delay is configurable**, 0.2–5 s in 0.1 steps, 0.5 s by default. Shorter than
+  that the tick is a flash; longer and pressing the button is just as quick.
+- **The timer is cancelled** by a manual advance, turning the switch off, a new
+  session or leaving the page. Without that, a fire after the learner moved by hand
+  would skip a word.
+- **Know? is unchanged.** It is a two-button verdict, so there is nothing to
+  advance from automatically.
+
 ### Three-way grading
 
 | Answer | Effect | Accuracy |
@@ -323,10 +396,10 @@ read as a broken 0%.
 | POST | `/api/vocabulary/{id}/dismiss` | Mark known without a review |
 | POST | `/api/vocabulary/{id}/define` | Write the meaning of a word that has none (what "I don't know it" calls) |
 | GET | `/api/vocabulary/{id}` | One word with its meaning and schedule; read-only, no model call |
-| GET | `/api/vocabulary/{id}/cloze` | The fill-the-gap exercise, written on first request |
-| POST | `/api/vocabulary/{id}/cloze/answer` | `{choice}`; grades it and moves the word's schedule |
-| POST | `/api/vocabulary/cloze/prefetch` | `{entry_ids}`; writes the next few sentences in the background |
-| DELETE | `/api/vocabulary/{id}/cloze` | Throw away a bad sentence so the next request writes another |
+| GET | `/api/vocabulary/{id}/cloze?difficulty=standard\|hard` | The fill-the-gap exercise, written on first request; each difficulty is cached separately |
+| POST | `/api/vocabulary/{id}/cloze/answer` | `{choice, difficulty}`; grades it and moves the word's schedule |
+| POST | `/api/vocabulary/cloze/prefetch` | `{entry_ids, difficulty}`; writes the next few sentences in the background |
+| DELETE | `/api/vocabulary/{id}/cloze?difficulty=` | Throw away a bad sentence so the next request writes another, for that difficulty only |
 | DELETE | `/api/vocabulary/{id}/state` | Reset a word to `new` |
 | GET | `/api/vocabulary/words?level=&status=&topic=&q=` | Browse and search |
 | GET | `/api/vocabulary/stats?levels=` | Counts, due total, coverage, accuracy |
@@ -346,7 +419,7 @@ and never shared.
 | --- | --- |
 | `vocabulary_entries` | Shared content: the word, its sense, level and source |
 | `vocabulary_states` | Per-learner interval, ease, reps, lapses and counters |
-| `vocabulary_clozes` | One gap sentence and three wrong options per word, shared by all profiles |
+| `vocabulary_clozes` | One gap sentence and three wrong options per word and difficulty, shared by all profiles |
 
 `active = false` hides an entry without deleting the learner's history for it. A
 cloze is deleted with its word: `ON DELETE CASCADE`.

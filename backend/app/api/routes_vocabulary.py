@@ -23,6 +23,7 @@ _STATUS_FOR = {
     "not_found": 404,
     "unknown_level": 400,
     "invalid_result": 400,
+    "invalid_difficulty": 400,
     "definition_pending": 409,
     "cloze_pending": 409,
     "cloze_missing": 409,
@@ -45,11 +46,18 @@ class ReviewRequest(BaseModel):
 
 class ClozeAnswerRequest(BaseModel):
     choice: str = Field(description="The option the learner picked")
+    difficulty: str = Field(
+        default="standard",
+        description="standard or hard: which of the two exercises is being graded",
+    )
 
 
 class ClozePrefetchRequest(BaseModel):
     entry_ids: list[int] = Field(
         default_factory=list, description="Cards the learner is about to reach"
+    )
+    difficulty: str = Field(
+        default="standard", description="Which exercise the cards will need"
     )
 
 
@@ -129,13 +137,22 @@ def prefetch_clozes(
 
     pending = [entry_id for entry_id in payload.entry_ids if entry_id > 0]
     if pending:
-        background.add_task(cloze_service.prefetch, pending)
+        background.add_task(
+            cloze_service.prefetch, pending, payload.difficulty
+        )
     return {"queued": min(len(pending), cloze_service.PREFETCH_AHEAD)}
 
 
 @router.get("/{entry_id}/cloze")
 def cloze(
     entry_id: int,
+    difficulty: str = Query(
+        default="standard",
+        description=(
+            "standard rules options out at a glance; hard makes every option "
+            "plausible and decides on collocation or a subtle difference in meaning"
+        ),
+    ),
     profile: User = Depends(get_current_profile),
     db: Session = Depends(get_db),
 ) -> dict[str, object]:
@@ -144,11 +161,17 @@ def cloze(
     The word itself is not in the payload: it is the answer. It appears in the
     response to an answer, together with the meaning, so the learner can see what
     the sentence was actually saying.
+
+    Two exercises exist per word, one per difficulty, and they are cached
+    separately: turning the hard mode on never overwrites the standard sentence.
     """
 
     try:
         return cloze_service.build_or_get(
-            db, entry_id=entry_id, settings=get_settings()
+            db,
+            entry_id=entry_id,
+            settings=get_settings(),
+            difficulty=difficulty,
         )
     except service.VocabularyError as exc:
         raise _fail(exc) from exc
@@ -165,7 +188,11 @@ def answer_cloze(
 
     try:
         return cloze_service.answer(
-            db, profile, entry_id=entry_id, choice=payload.choice
+            db,
+            profile,
+            entry_id=entry_id,
+            choice=payload.choice,
+            difficulty=payload.difficulty,
         )
     except service.VocabularyError as exc:
         raise _fail(exc) from exc
@@ -174,13 +201,17 @@ def answer_cloze(
 @router.delete("/{entry_id}/cloze", status_code=200)
 def reset_cloze(
     entry_id: int,
+    difficulty: str = Query(default="standard"),
     profile: User = Depends(get_current_profile),
     db: Session = Depends(get_db),
 ) -> dict[str, object]:
     """Throw away a sentence that does not work, so the next request writes a new one."""
 
-    cloze_service.reset(db, entry_id=entry_id)
-    return {"entry_id": entry_id, "reset": True}
+    try:
+        cloze_service.reset(db, entry_id=entry_id, difficulty=difficulty)
+    except service.VocabularyError as exc:
+        raise _fail(exc) from exc
+    return {"entry_id": entry_id, "difficulty": difficulty, "reset": True}
 
 
 @router.post("/{entry_id}/dismiss")

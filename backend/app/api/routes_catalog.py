@@ -19,6 +19,7 @@ from app.engines.exercise.llm.stub import bank_coverage
 from app.engines.learning.progress import as_utc
 from app.models import ExamType, Exercise, Level, Topic, TopicProgress, TopicRelation, User
 from app.schemas.catalog import ImportReportOut, LevelOut, TopicDetail, TopicSummary
+from app.services import topic_explanations
 from app.services.objectives import list_objectives
 
 router = APIRouter(tags=["catalogue"])
@@ -84,6 +85,12 @@ def list_topics(
     topics = db.scalars(select(Topic).order_by(Topic.category, Topic.name)).all()
     filtered = [topic for topic in topics if _matches(topic, level, category, q)]
 
+    # Which topics have a lesson behind them. Only meaningful for a single
+    # level: without one the list mixes levels that differ in guidance.
+    with_lesson = (
+        topic_explanations.lesson_topic_ids(db, get_settings(), level) if level else frozenset()
+    )
+
     practised: dict[str, datetime | None] = {}
     if profile is not None and filtered:
         rows = db.execute(
@@ -108,6 +115,7 @@ def list_topics(
             # SQLite stores naive datetimes; without a timezone the browser
             # reads the value as local time and the label is off by the offset.
             "last_practised_at": as_utc(practised.get(topic.id)),
+            "has_lesson": topic.id in with_lesson,
         }
         for topic in filtered[:limit]
     ]
@@ -162,6 +170,15 @@ def get_topic(
         "examples": list(topic.examples or []),
         "version": topic.version,
         "exercise_count": exercise_count,
+        # The detail screen shows the same tag as the list. A topic is not a
+        # level, so "has a lesson" is asked for every level it belongs to and
+        # answered for the first one: the guide is per level, and the card has
+        # to say something definite.
+        "has_lesson": any(
+            topic.id in topic_explanations.lesson_topic_ids(db, get_settings(), band)
+            for band in (topic.levels or [])
+            if band in LEVEL_CODES
+        ),
         "related_topics": related,
         "progress": (
             {

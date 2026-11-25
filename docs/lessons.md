@@ -52,6 +52,70 @@ client would have nothing to draw with it.
   exercise is generated and, when a lesson exists, offers *"Lee la teoría antes de
   empezar"*. A topic without a lesson simply shows nothing — that is a normal
   answer, not an error.
+- **After correcting** practice started from a block, the result screen offers
+  *\"Siguiente lección\"*, which opens the **theory** of the next block in the
+  same level, in guide order. Reading the rule is the step before practising it,
+  and the theory page ends with *\"Practicar este tema\"*. The order comes from
+  `utils/guide.ts`, shared with the continuation card on `/lessons`, so both
+  screens agree. The last block of a level returns to the syllabus instead of
+  jumping to another level, and \"Repetir este bloque\" stays available for a low
+  score.
+- **A block's theory** keeps its practice button at the end of the text, after
+  the explanation, not in the header. The learner reads the rule first; the
+  button is the next step, not a competing call to action above the title.
+- **Practice offers every format the block supports.** A chip row above the
+  exercise switches between the formats the catalogue declares for the block:
+  `MULTIPLE_CHOICE` and `OPEN_CLOZE` in English, plus `KEY_WORD_TRANSFORMATION`
+  and `WORD_FORMATION` where the topic allows them, and `TRUE_FALSE` in
+  Norwegian. Choosing one generates that exercise; the answer box appears
+  instead of options, and the key word, when there is one, is shown as a badge.
+  The row is hidden once the answers are corrected, because switching would
+  throw the correction away.
+
+## Formats
+
+The list comes from the backend (`exercise_types` on the block payload), never
+from the client:
+
+- a block that maps to a catalogue topic inherits that topic's declared formats,
+  in catalogue order (`PRESENT_TENSES` → multiple choice, open cloze;
+  `WORD_FORMATION` → word formation first);
+- a block with no topic falls back to the language's formats that need no shared
+  option pool;
+- with the offline bank the list is narrowed to formats the bank can serve, so a
+  chip never leads to a 503.
+
+`MATCHING` and `GAPPED_TEXT` are excluded on purpose: their items share a pool of
+options or one passage, which the per-item contract of lesson practice cannot
+express yet. `TRUE_FALSE` is included because each item carries its own two
+options — and because leaving it out left every Norwegian block with a single
+format, which hid the selector and made the practice look multiple-choice only.
+
+The writer is told the shape of the formats whose structure the validator
+enforces: a key-word prompt is three lines (original sentence, key word in
+capitals, gap) and its answers are only the words that replace the gap; a
+word-formation prompt carries the base word in brackets; a true/false item offers
+exactly two options (the two truth values in the language of the content) and the
+explanation quotes the part of the claim that decides it. The contrast rule is
+limited to formats with options (`MULTIPLE_CHOICE` and `OPEN_CLOZE`): a
+transformation has no distractors to contrast with.
+
+## Contrast items
+
+A lesson is practised through items that mostly use its structure, which invites
+matching the title instead of reading the sentence. Lesson practice therefore
+includes at least one **contrast item**: the keyed answer is a competing
+structure, decided by an explicit cue in the sentence. Present simple practice,
+for example, includes an item where *right now* makes the present continuous the
+only correct answer.
+
+The prompt requests these items and the validator checks the marker (see
+`docs/exercise-providers.md`). The UI labels them only after correction, so the
+learner cannot use the label to answer.
+
+This applies to generated practice and to the curated bank: the present-tense
+exercises in `data/examples/exercises/` already contain contrast items, so the
+behaviour is visible with the offline provider.
 
 ## Content layout
 

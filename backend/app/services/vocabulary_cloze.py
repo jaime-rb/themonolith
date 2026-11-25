@@ -30,7 +30,7 @@ from app.db import SessionLocal
 from app.engines.exercise.llm import get_provider
 from app.engines.exercise.llm.base import ExerciseGenerationUnavailable
 from app.models import User, VocabularyCloze, VocabularyEntry
-from app.models.vocabulary import CLOZE_GAP
+from app.models.vocabulary import CLOZE_GAP, DEFAULT_DIFFICULTY, DIFFICULTIES
 from app.services import vocabulary as vocabulary_service
 from app.services.vocabulary import VocabularyError
 
@@ -38,6 +38,11 @@ DISTRACTOR_COUNT = 3
 OPTION_COUNT = DISTRACTOR_COUNT + 1
 MAX_SENTENCE_CHARS = 400
 MAX_OPTION_CHARS = 60
+# Hard sentences are pickier: all three options have to be plausible, so more of
+# them turn out to also fit the sentence and get rejected. One extra attempt is
+# cheaper than a card that fails after a learner has waited for it.
+STANDARD_MAX_ATTEMPTS = 2
+HARD_MAX_ATTEMPTS = 3
 # How many upcoming cards to write ahead. A learner reading the sentence and the
 # options spends a few seconds per card, and one sentence takes a few seconds to
 # write, so a window of three was not enough: answering quickly outran it and the
@@ -68,24 +73,38 @@ VERIFY_SYSTEM = (
 
 # How many times to ask for a new sentence when the one that came back has more
 # than one fitting option. Bounded so a bad word cannot loop.
-MAX_ATTEMPTS = 2
+MAX_ATTEMPTS = STANDARD_MAX_ATTEMPTS
 
 # Sentences being written right now, so two tabs cannot pay for the same one.
-_INFLIGHT: set[int] = set()
+# Keyed by (entry, difficulty): the two are different exercises and may be
+# written at the same time without either blocking the other.
+_INFLIGHT: set[tuple[int, str]] = set()
 _INFLIGHT_LOCK = threading.Lock()
 
 
-def _claim(entry_id: int) -> bool:
+def _difficulty(value: str | None) -> str:
+    """Validate the requested mode, defaulting to the standard exercise."""
+
+    chosen = (value or DEFAULT_DIFFICULTY).strip().lower()
+    if chosen not in DIFFICULTIES:
+        raise VocabularyError(
+            f"Unknown exercise difficulty '{value}'.", code="invalid_difficulty"
+        )
+    return chosen
+
+
+def _claim(entry_id: int, difficulty: str) -> bool:
+    key = (entry_id, difficulty)
     with _INFLIGHT_LOCK:
-        if entry_id in _INFLIGHT:
+        if key in _INFLIGHT:
             return False
-        _INFLIGHT.add(entry_id)
+        _INFLIGHT.add(key)
         return True
 
 
-def _release(entry_id: int) -> None:
+def _release(entry_id: int, difficulty: str) -> None:
     with _INFLIGHT_LOCK:
-        _INFLIGHT.discard(entry_id)
+        _INFLIGHT.discard((entry_id, difficulty))
 
 
 def _normalise(value: str | None) -> str:
@@ -99,30 +118,41 @@ def build_or_get(
     *,
     entry_id: int,
     settings: Settings,
+    difficulty: str = DEFAULT_DIFFICULTY,
     provider=None,
     rng: random.Random | None = None,
 ) -> dict[str, Any]:
     """Return the exercise for a word, writing it the first time it is needed.
 
+    ``difficulty`` selects between two different exercises: the standard one, whose
+    wrong options can mostly be ruled out at a glance, and the hard one, where
+    every option fits the grammar and only close knowledge of the word decides.
+    They are cached separately, so turning the option on never destroys the
+    sentence a learner already had.
+
     The options are shuffled on every call, so a learner who retries the card
     does not learn "the answer is the second button".
     """
 
+    mode = _difficulty(difficulty)
     entry = db.get(VocabularyEntry, entry_id)
     if entry is None or not entry.active:
         raise VocabularyError("Vocabulary entry not found.", code="not_found")
 
     cloze = db.scalar(
-        select(VocabularyCloze).where(VocabularyCloze.entry_id == entry_id)
+        select(VocabularyCloze).where(
+            VocabularyCloze.entry_id == entry_id,
+            VocabularyCloze.difficulty == mode,
+        )
     )
     if cloze is None:
-        if not _claim(entry_id):
+        if not _claim(entry_id, mode):
             # Another request is already writing this one, almost always the
             # prefetch. Waiting is the right answer: the learner has this card
             # on screen and the sentence is seconds away, so an error here would
             # be a worse experience than a short pause for something that is
             # already being paid for.
-            cloze = _wait_for_cloze(db, entry_id)
+            cloze = _wait_for_cloze(db, entry_id, mode)
             if cloze is None:
                 raise VocabularyError(
                     "This exercise is taking longer than expected. Try again in a moment.",
@@ -132,18 +162,21 @@ def build_or_get(
             try:
                 # Re-check under the claim: the other request may have just finished.
                 cloze = db.scalar(
-                    select(VocabularyCloze).where(VocabularyCloze.entry_id == entry_id)
+                    select(VocabularyCloze).where(
+                        VocabularyCloze.entry_id == entry_id,
+                        VocabularyCloze.difficulty == mode,
+                    )
                 )
                 if cloze is None:
-                    cloze = _write(db, entry, provider or get_provider(settings))
+                    cloze = _write(db, entry, provider or get_provider(settings), mode)
             finally:
-                _release(entry_id)
+                _release(entry_id, mode)
 
     return _payload(entry, cloze, rng=rng, include_answer=False)
 
 
 def _wait_for_cloze(
-    db: Session, entry_id: int, timeout: float = WAIT_TIMEOUT_SECONDS
+    db: Session, entry_id: int, difficulty: str, timeout: float = WAIT_TIMEOUT_SECONDS
 ) -> VocabularyCloze | None:
     """Block until another request stores this sentence, or give up."""
 
@@ -153,7 +186,10 @@ def _wait_for_cloze(
         # other connection committed instead of this session's first snapshot.
         db.rollback()
         cloze = db.scalar(
-            select(VocabularyCloze).where(VocabularyCloze.entry_id == entry_id)
+            select(VocabularyCloze).where(
+                VocabularyCloze.entry_id == entry_id,
+                VocabularyCloze.difficulty == difficulty,
+            )
         )
         if cloze is not None:
             return cloze
@@ -161,7 +197,9 @@ def _wait_for_cloze(
     return None
 
 
-def prefetch(entry_ids: Iterable[int]) -> int:
+def prefetch(
+    entry_ids: Iterable[int], difficulty: str = DEFAULT_DIFFICULTY
+) -> int:
     """Write the sentences the next cards will need, after the reply is sent.
 
     This is only worth doing because the learner chose Fill the gap: every card
@@ -175,6 +213,13 @@ def prefetch(entry_ids: Iterable[int]) -> int:
     not manage to write it.
     """
 
+    try:
+        mode = _difficulty(difficulty)
+    except VocabularyError:
+        return 0
+
+    # Hard sentences are billed like any other, so a stale client must not be able
+    # to queue them for a whole list of words it is not going to reach.
     ids = list(dict.fromkeys(entry_ids))[:PREFETCH_AHEAD]
     if not ids:
         return 0
@@ -186,7 +231,7 @@ def prefetch(entry_ids: Iterable[int]) -> int:
     if getattr(llm, "complete_json", None) is None:
         return 0
 
-    claimed = [entry_id for entry_id in ids if _claim(entry_id)]
+    claimed = [entry_id for entry_id in ids if _claim(entry_id, mode)]
     if not claimed:
         return 0
 
@@ -195,27 +240,32 @@ def prefetch(entry_ids: Iterable[int]) -> int:
         # Bounded: SQLite tolerates a few concurrent short writes, and the
         # provider is happier with a handful of requests than with eight.
         with ThreadPoolExecutor(max_workers=min(PREFETCH_WORKERS, len(claimed))) as pool:
-            for result in pool.map(lambda entry_id: _write_one(entry_id, llm), claimed):
+            for result in pool.map(
+                lambda entry_id: _write_one(entry_id, llm, mode), claimed
+            ):
                 written += 1 if result else 0
     finally:
         for entry_id in claimed:
-            _release(entry_id)
+            _release(entry_id, mode)
     return written
 
 
-def _write_one(entry_id: int, llm) -> bool:
+def _write_one(entry_id: int, llm, difficulty: str) -> bool:
     """Write one prefetched sentence, swallowing every failure."""
 
     try:
         with SessionLocal() as db:
             if db.scalar(
-                select(VocabularyCloze).where(VocabularyCloze.entry_id == entry_id)
+                select(VocabularyCloze).where(
+                    VocabularyCloze.entry_id == entry_id,
+                    VocabularyCloze.difficulty == difficulty,
+                )
             ) is not None:
                 return False
             entry = db.get(VocabularyEntry, entry_id)
             if entry is None or not entry.active:
                 return False
-            _write(db, entry, llm)
+            _write(db, entry, llm, difficulty)
             return True
     except Exception:
         # A bad sentence for a card nobody has opened yet must not turn into an
@@ -229,6 +279,7 @@ def answer(
     *,
     entry_id: int,
     choice: str,
+    difficulty: str = DEFAULT_DIFFICULTY,
 ) -> dict[str, Any]:
     """Grade one choice and move the spaced-repetition schedule accordingly.
 
@@ -236,14 +287,22 @@ def answer(
     other exercise in the app is graded on the server: the answer key is not
     something a client should be trusted with, and `review_word` already knows
     how to turn a right or wrong answer into an interval.
+
+    ``difficulty`` is required to identify which of the two sentences for the
+    word is being graded; defaulting silently would grade the learner against an
+    exercise they were never shown.
     """
 
+    mode = _difficulty(difficulty)
     entry = db.get(VocabularyEntry, entry_id)
     if entry is None or not entry.active:
         raise VocabularyError("Vocabulary entry not found.", code="not_found")
 
     cloze = db.scalar(
-        select(VocabularyCloze).where(VocabularyCloze.entry_id == entry_id)
+        select(VocabularyCloze).where(
+            VocabularyCloze.entry_id == entry_id,
+            VocabularyCloze.difficulty == mode,
+        )
     )
     if cloze is None:
         raise VocabularyError(
@@ -262,11 +321,19 @@ def answer(
     return payload
 
 
-def reset(db: Session, *, entry_id: int) -> None:
-    """Forget a generated exercise, which is what a retry after a bad one means."""
+def reset(db: Session, *, entry_id: int, difficulty: str = DEFAULT_DIFFICULTY) -> None:
+    """Forget a generated exercise, which is what a retry after a bad one means.
 
+    Only the exercise the learner was looking at goes: the other difficulty is a
+    different sentence and there is no reason to make them pay for it again.
+    """
+
+    mode = _difficulty(difficulty)
     cloze = db.scalar(
-        select(VocabularyCloze).where(VocabularyCloze.entry_id == entry_id)
+        select(VocabularyCloze).where(
+            VocabularyCloze.entry_id == entry_id,
+            VocabularyCloze.difficulty == mode,
+        )
     )
     if cloze is not None:
         db.delete(cloze)
@@ -289,6 +356,7 @@ def _payload(
         "level": entry.cefr_level,
         "part_of_speech": entry.part_of_speech,
         "topic": entry.topic,
+        "difficulty": cloze.difficulty,
         "sentence": cloze.sentence,
         "gap": CLOZE_GAP,
         "options": options,
@@ -314,7 +382,7 @@ def _load_distractors(cloze: VocabularyCloze) -> list[str]:
 
 
 def _write(
-    db: Session, entry: VocabularyEntry, llm
+    db: Session, entry: VocabularyEntry, llm, difficulty: str
 ) -> VocabularyCloze:
     complete = getattr(llm, "complete_json", None)
     if complete is None:
@@ -324,14 +392,15 @@ def _write(
             code="provider_unsupported",
         )
 
+    attempts = HARD_MAX_ATTEMPTS if difficulty == "hard" else STANDARD_MAX_ATTEMPTS
     # Structural checks catch a broken sentence; they cannot catch a sentence
     # where a second option is also true ("The apple is ___" with both red and
     # blue offered). That needs a second pass with the finished options in front
     # of it, because the model that wrote them is blind to its own ambiguity.
     last_reason = "the provider returned no usable exercise"
-    for _ in range(MAX_ATTEMPTS):
+    for _ in range(attempts):
         try:
-            raw = complete(_prompt(entry), system=CLOZE_SYSTEM)
+            raw = complete(_prompt(entry, difficulty), system=CLOZE_SYSTEM)
         except ExerciseGenerationUnavailable as exc:
             raise VocabularyError(str(exc), code="provider_error") from exc
         if not isinstance(raw, dict):
@@ -359,6 +428,7 @@ def _write(
                 # accepted rather than turning a flaky check into a broken mode.
                 cloze = VocabularyCloze(
                     entry_id=entry.id,
+                    difficulty=difficulty,
                     sentence=sentence,
                     answer=answer,
                     distractors=json.dumps(distractors, ensure_ascii=False),
@@ -384,7 +454,12 @@ def _write(
                 break
 
             replacements = _replacement_distractors(
-                complete, sentence, answer, [*distractors], len(spare)
+                complete,
+                sentence,
+                answer,
+                [*distractors],
+                len(spare),
+                difficulty,
             )
             if replacements is None:
                 last_reason = f"{len(report.fitting)} of the four options fit the gap"
@@ -401,19 +476,38 @@ def _write(
 
 
 def _replacement_distractors(
-    complete, sentence: str, answer: str, existing: list[str], count: int
+    complete,
+    sentence: str,
+    answer: str,
+    existing: list[str],
+    count: int,
+    difficulty: str,
 ) -> list[str] | None:
     """Ask for new wrong options to replace ones that turned out to fit."""
 
+    # A hard exercise keeps being hard when an option is replaced: asking for
+    # something "that can be ruled out immediately" would quietly turn the card
+    # back into the standard one.
+    requirement = (
+        "Each one must fit the grammar of the gap perfectly and be plausible at "
+        "first glance, yet be wrong in this sentence for a precise reason: the "
+        "collocation, the dependent preposition, countability or transitivity, "
+        "the register, or a difference in meaning that only the sentence's own "
+        "cue settles. Do not offer an option that would also make the sentence "
+        "true, and do not reuse any option listed above."
+        if difficulty == "hard"
+        else (
+            "Each one must be both ungrammatical in the gap and untrue of the "
+            "sentence, so it can be ruled out immediately. Do not offer a synonym "
+            "of the answer or another word that would also make the sentence "
+            "true, and do not reuse any option listed above."
+        )
+    )
     prompt = (
         f"Sentence with a gap:\n{sentence}\n\n"
         f"The word that belongs in the gap is: {answer}\n"
         f"Options already used, which are all wrong: {', '.join(existing)}\n\n"
-        f"Write {count} more wrong option(s) for that gap. Each one must be both "
-        "ungrammatical in the gap and untrue of the sentence, so it can be ruled "
-        "out immediately. Do not offer a synonym of the answer or another word "
-        "that would also make the sentence true, and do not reuse any option "
-        "listed above.\n\n"
+        f"Write {count} more wrong option(s) for that gap. {requirement}\n\n"
         'Answer as {"distractors": ["..."]}.'
     )
     try:
@@ -554,13 +648,52 @@ def _validated(
     return sentence, answer, distractors
 
 
-def _prompt(entry: VocabularyEntry) -> str:
+def _prompt(entry: VocabularyEntry, difficulty: str = DEFAULT_DIFFICULTY) -> str:
     sense = " / ".join(
         part
         for part in (entry.part_of_speech, entry.guideword and f"({entry.guideword})")
         if part
     )
     definition = entry.definition or "(not available)"
+    # The two modes differ only in what the wrong options are allowed to look
+    # like. The sentence, the answer and the "exactly one option" rule are the
+    # same, because a hard exercise that is ambiguous is a broken exercise.
+    if difficulty == "hard":
+        options_brief = (
+            f"Then write exactly {DISTRACTOR_COUNT} wrong options to fill that gap, "
+            "and make the exercise hard on purpose:\n"
+            "- every wrong option must belong to the same word class as the answer "
+            "and be grammatically possible in the gap, so none of them can be "
+            "eliminated on grammar alone;\n"
+            "- each one must be a word learners genuinely confuse with the answer: "
+            "a near-synonym, a word from the same family, or a word that "
+            "collocates with something similar;\n"
+            "- each one must be wrong for a precise, subtle reason the sentence "
+            "itself reveals: a fixed collocation, a dependent preposition, "
+            "countability or transitivity, register, or a shade of meaning "
+            "(intensity, formality, positive or negative connotation) that the "
+            "cue in the sentence rules out;\n"
+            "- build the sentence so that cue is present. A collocation or a "
+            "dependent preposition is ideal, because it decides the answer "
+            "without spelling it out;\n"
+            "- no wrong option may be a word that would also make the sentence "
+            "true or equally natural.\n"
+            "A learner must know the word to answer this; eliminating absurd "
+            "options must not be enough."
+        )
+    else:
+        options_brief = (
+            f"Then write exactly {DISTRACTOR_COUNT} wrong options to fill that gap:\n"
+            "- two that cannot work in that sentence at all: a different word class, "
+            "or a meaning that makes the sentence impossible. Not a synonym, and not "
+            "a word that would also fit the gap.\n"
+            "- one that is a real trap: the same word class as the answer, "
+            "grammatically possible in the gap, and wrong only because of its "
+            "meaning.\n"
+            "The options must be single words or short phrases, never sentences, and "
+            "must never repeat the answer. Only one option may be correct."
+        )
+
     return (
         f"Headword: {entry.display}\n"
         f"Part of speech: {sense or 'unknown'}\n"
@@ -577,15 +710,7 @@ def _prompt(entry: VocabularyEntry) -> str:
         "example 'Her dress was a deep ___' for 'blue'), or choose distractors "
         "from a different area entirely. Never offer a second word that would "
         "also make the sentence true.\n\n"
-        f"Then write exactly {DISTRACTOR_COUNT} wrong options to fill that gap:\n"
-        "- two that cannot work in that sentence at all: a different word class, "
-        "or a meaning that makes the sentence impossible. Not a synonym, and not "
-        "a word that would also fit the gap.\n"
-        "- one that is a real trap: the same word class as the answer, "
-        "grammatically possible in the gap, and wrong only because of its "
-        "meaning.\n"
-        "The options must be single words or short phrases, never sentences, and "
-        "must never repeat the answer. Only one option may be correct.\n\n"
+        f"{options_brief}\n\n"
         'Answer as {"sentence": "...", "answer": "...", "distractors": ["...", '
         '"...", "..."]}.'
     )

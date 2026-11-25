@@ -1,0 +1,48 @@
+{
+  "id": "curated-b1-present-contrast-001",
+  "title": "Choosing between present forms",
+  "level": "B1",
+  "skill": "USE_OF_ENGLISH",
+  "exercise_type": "MULTIPLE_CHOICE",
+  "part": null,
+  "difficulty": 2,
+  "instructions": "Choose the correct form of the verb. Read the cue in each sentence: not every item is about a routine.",
+  "context": null,
+  "topics": ["PRESENT_TENSES"],
+  "items": [
+    {
+      "prompt": "My sister ___ in a hospital.",
+      "options": ["works", "is working", "work", "working"],
+      "answer": "works",
+      "explanation": "A permanent situation uses the present simple: works. It describes her job, not something temporary."
+    },
+    {
+      "prompt": "Normally I ___ coffee in the morning.",
+      "options": ["drink", "am drinking", "drinks", "drinking"],
+      "answer": "drink",
+      "explanation": "Normally marks a habit, so the present simple is used: drink."
+    },
+    {
+      "prompt": "Don't take that book — my father ___ it at the moment.",
+      "options": ["is reading", "reads", "read", "reading"],
+      "answer": "is reading",
+      "tests_contrast": true,
+      "contrast_with": "present continuous",
+      "explanation": "At the moment describes an action in progress, so the present continuous is required: is reading. The present simple reads would present it as a habit, which is not what the cue says."
+    },
+    {
+      "prompt": "These days she ___ to improve her English before the exam.",
+      "options": ["is trying", "tries", "try", "trying"],
+      "answer": "is trying",
+      "tests_contrast": true,
+      "contrast_with": "present continuous",
+      "explanation": "These days describes a current, temporary situation, so the present continuous is correct: is trying. The present simple tries would make it sound like a permanent habit."
+    },
+    {
+      "prompt": "This soup ___ delicious.",
+      "options": ["tastes", "is tasting", "taste", "tasting"],
+      "answer": "tastes",
+      "explanation": "Taste is a stative verb here, so it is not normally used in the continuous form: the soup tastes delicious."
+    }
+  ]
+}

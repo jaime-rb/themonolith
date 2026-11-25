@@ -1,0 +1,32 @@
+# Version control and local tooling
+.git
+.gitignore
+.venv
+**/__pycache__
+**/*.py[cod]
+.pytest_cache
+.ruff_cache
+.mypy_cache
+.coverage
+htmlcov
+
+# Frontend dependencies and build output (the image builds them itself)
+frontend/node_modules
+frontend/dist
+frontend/.vite
+
+# Local database, secrets and runtime state. These are mounted volumes.
+database
+storage
+.env
+.env.local
+.env.*.local
+
+# User-generated audio and uploads. Mounted volumes, never baked into an image.
+data/audio/listening
+data/uploads
+
+# Editor and OS noise
+.DS_Store
+.idea
+.vscode

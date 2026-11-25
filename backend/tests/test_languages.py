@@ -65,8 +65,9 @@ def test_normalise_accepts_any_spelling():
 def test_every_language_level_is_a_valid_code():
     assert set(LEVEL_CODES) == {level_key(lang, c) for lang in LANGUAGE_LEVELS for c in LANGUAGE_LEVELS[lang]}
     assert set(levels_for("no")) == {"NO:A1", "NO:A2", "NO:B1", "NO:B2", "NO:C1"}
-    # English must be untouched by the addition.
-    assert set(levels_for("en")) == {"A2", "B1", "B2", "C1", "C2"}
+    # English runs the full range: the A1 grammar guide ships with the app, even
+    # though Cambridge sells no A1 exam.
+    assert set(levels_for("en")) == {"A1", "A2", "B1", "B2", "C1", "C2"}
 
 
 def test_level_directories_do_not_collide():
@@ -284,20 +285,20 @@ def test_each_language_remembers_its_own_level(client: TestClient):
     assert back["level_by_language"] == {"en": "C1", "no": "NO:A1"}
 
 
-def test_switching_to_english_avoids_a_band_english_does_not_offer(client: TestClient):
-    """English starts at A2; a Norwegian A1 learner must not land on A1."""
+def test_switching_to_norwegian_avoids_a_band_norwegian_does_not_offer(client: TestClient):
+    """Norskprøven stops at C1; a C2 English learner must not land on C2."""
 
     created = client.post(
         "/api/profiles",
-        json={"display_name": "A1 learner", "preferred_language": "no", "preferred_level": "NO:A1"},
+        json={"display_name": "C2 learner", "preferred_language": "en", "preferred_level": "C2"},
     ).json()
 
     switched = client.patch(
-        f"/api/profiles/{created['id']}", json={"preferred_language": "en"}
+        f"/api/profiles/{created['id']}", json={"preferred_language": "no"}
     ).json()
 
-    assert switched["preferred_level"] in {"A2", "B1", "B2", "C1", "C2"}
-    assert switched["preferred_level"] == "A2", "the lowest band English offers"
+    assert switched["preferred_level"] in {"NO:A1", "NO:A2", "NO:B1", "NO:B2", "NO:C1"}
+    assert switched["preferred_level"] == "NO:A1", "the lowest band Norwegian offers"
 
 
 def test_switching_language_clears_an_exam_goal_from_the_other_one(isolated_client: TestClient):

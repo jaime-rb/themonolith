@@ -1,0 +1,1042 @@
+{
+  "level": "A2",
+  "language": "en",
+  "categories": [
+    {
+      "name": "Present Tenses",
+      "blocks": [
+        {
+          "topic": "Present Simple",
+          "subtopics": [
+            "Affirmative, negative and interrogative forms",
+            "Third person singular",
+            "Spelling rules",
+            "Frequency adverbs",
+            "Uses and common expressions"
+          ],
+          "slug": "present-simple",
+          "topic_id": "PRESENT_TENSES"
+        },
+        {
+          "topic": "Present Continuous",
+          "subtopics": [
+            "Affirmative, negative and interrogative forms",
+            "Spelling rules (-ing)",
+            "Actions happening now",
+            "Temporary situations",
+            "Future arrangements"
+          ],
+          "slug": "present-continuous",
+          "topic_id": "PRESENT_TENSES"
+        },
+        {
+          "topic": "Present Simple vs Present Continuous",
+          "subtopics": [
+            "Habits and routines vs actions happening now",
+            "Permanent and temporary situations",
+            "Stative verbs",
+            "Common time expressions"
+          ],
+          "slug": "present-simple-vs-present-continuous",
+          "topic_id": "PRESENT_TENSES"
+        }
+      ]
+    },
+    {
+      "name": "Past Tenses",
+      "blocks": [
+        {
+          "topic": "Past Simple of To Be",
+          "subtopics": [
+            "Was and were",
+            "Affirmative, negative and interrogative forms",
+            "There was and there were"
+          ],
+          "slug": "past-simple-of-to-be",
+          "topic_id": "PAST_TENSES"
+        },
+        {
+          "topic": "Past Simple",
+          "subtopics": [
+            "Regular verbs",
+            "Irregular verbs",
+            "Affirmative, negative and interrogative forms",
+            "Spelling and pronunciation of -ed",
+            "Past time expressions"
+          ],
+          "slug": "past-simple",
+          "topic_id": "PAST_TENSES"
+        },
+        {
+          "topic": "Past Continuous",
+          "subtopics": [
+            "Affirmative, negative and interrogative forms",
+            "Actions in progress at a past moment",
+            "Background actions"
+          ],
+          "slug": "past-continuous",
+          "topic_id": "PAST_TENSES"
+        },
+        {
+          "topic": "Past Simple vs Past Continuous",
+          "subtopics": [
+            "Completed actions and actions in progress",
+            "Interrupted actions",
+            "When and while"
+          ],
+          "slug": "past-simple-vs-past-continuous",
+          "topic_id": "PAST_TENSES"
+        }
+      ]
+    },
+    {
+      "name": "Present Perfect",
+      "blocks": [
+        {
+          "topic": "Present Perfect Simple",
+          "subtopics": [
+            "Have and has + past participle",
+            "Affirmative, negative and interrogative forms",
+            "Regular and irregular past participles",
+            "Life experiences"
+          ],
+          "slug": "present-perfect-simple",
+          "topic_id": "PRESENT_TENSES"
+        },
+        {
+          "topic": "Present Perfect with Ever and Never",
+          "subtopics": [
+            "Questions about life experiences",
+            "Ever in questions",
+            "Never in affirmative sentences"
+          ],
+          "slug": "present-perfect-with-ever-and-never",
+          "topic_id": "PRESENT_TENSES"
+        },
+        {
+          "topic": "Present Perfect with Just, Already and Yet",
+          "subtopics": [
+            "Just for recent actions",
+            "Already for completed actions",
+            "Yet in questions and negative sentences"
+          ],
+          "slug": "present-perfect-with-just-already-and-yet",
+          "topic_id": "PRESENT_TENSES"
+        },
+        {
+          "topic": "Present Perfect with For and Since",
+          "subtopics": [
+            "For + period of time",
+            "Since + starting point",
+            "Situations continuing until now"
+          ],
+          "slug": "present-perfect-with-for-and-since",
+          "topic_id": "PRESENT_TENSES"
+        },
+        {
+          "topic": "Present Perfect vs Past Simple",
+          "subtopics": [
+            "Finished and unfinished time periods",
+            "Life experiences vs specific past events",
+            "Time expressions"
+          ],
+          "slug": "present-perfect-vs-past-simple",
+          "topic_id": "PAST_TENSES"
+        }
+      ]
+    },
+    {
+      "name": "Future Forms",
+      "blocks": [
+        {
+          "topic": "Will and Won't",
+          "subtopics": [
+            "Predictions",
+            "Spontaneous decisions",
+            "Offers and promises",
+            "Affirmative, negative and interrogative forms"
+          ],
+          "slug": "will-and-won-t",
+          "topic_id": null
+        },
+        {
+          "topic": "Be Going To",
+          "subtopics": [
+            "Plans and intentions",
+            "Predictions based on evidence",
+            "Affirmative, negative and interrogative forms"
+          ],
+          "slug": "be-going-to",
+          "topic_id": "FUTURE_FORMS"
+        },
+        {
+          "topic": "Present Continuous for Future Arrangements",
+          "subtopics": [
+            "Fixed personal arrangements",
+            "Future time expressions"
+          ],
+          "slug": "present-continuous-for-future-arrangements",
+          "topic_id": "FUTURE_FORMS"
+        },
+        {
+          "topic": "Future Forms: Will vs Going To vs Present Continuous",
+          "subtopics": [
+            "Predictions and intentions",
+            "Spontaneous decisions",
+            "Arranged future events"
+          ],
+          "slug": "future-forms-will-vs-going-to-vs-present-continuous",
+          "topic_id": "FUTURE_FORMS"
+        }
+      ]
+    },
+    {
+      "name": "Modal Verbs",
+      "blocks": [
+        {
+          "topic": "Can and Could",
+          "subtopics": [
+            "Ability in the present and past",
+            "Possibility",
+            "Requests and permission"
+          ],
+          "slug": "can-and-could",
+          "topic_id": null
+        },
+        {
+          "topic": "Must and Mustn't",
+          "subtopics": [
+            "Obligation",
+            "Prohibition",
+            "Rules and instructions"
+          ],
+          "slug": "must-and-mustn-t",
+          "topic_id": null
+        },
+        {
+          "topic": "Have To and Don't Have To",
+          "subtopics": [
+            "External obligation",
+            "Lack of obligation",
+            "Present and past forms"
+          ],
+          "slug": "have-to-and-don-t-have-to",
+          "topic_id": null
+        },
+        {
+          "topic": "Should and Shouldn't",
+          "subtopics": [
+            "Advice",
+            "Recommendations",
+            "Opinions about what is right"
+          ],
+          "slug": "should-and-shouldn-t",
+          "topic_id": null
+        },
+        {
+          "topic": "May and Might",
+          "subtopics": [
+            "Possibility",
+            "Uncertain predictions"
+          ],
+          "slug": "may-and-might",
+          "topic_id": null
+        },
+        {
+          "topic": "Would Like",
+          "subtopics": [
+            "Polite requests",
+            "Offers and preferences",
+            "Would like + noun or infinitive"
+          ],
+          "slug": "would-like",
+          "topic_id": "LIKE_AND_WOULD_LIKE"
+        }
+      ]
+    },
+    {
+      "name": "Conditionals and Wishes",
+      "blocks": [
+        {
+          "topic": "Zero Conditional",
+          "subtopics": [
+            "General truths",
+            "Facts and regular results",
+            "If + present simple, present simple"
+          ],
+          "slug": "zero-conditional",
+          "topic_id": "CONDITIONALS"
+        },
+        {
+          "topic": "First Conditional",
+          "subtopics": [
+            "Real future possibilities",
+            "If + present simple, will + infinitive",
+            "Other modal verbs in the result clause"
+          ],
+          "slug": "first-conditional",
+          "topic_id": "CONDITIONALS"
+        },
+        {
+          "topic": "Basic Conditional Variations",
+          "subtopics": [
+            "Unless",
+            "When and if",
+            "Imperatives in conditional sentences"
+          ],
+          "slug": "basic-conditional-variations",
+          "topic_id": "CONDITIONALS"
+        }
+      ]
+    },
+    {
+      "name": "Nouns and Articles",
+      "blocks": [
+        {
+          "topic": "Countable and Uncountable Nouns",
+          "subtopics": [
+            "Countable nouns",
+            "Uncountable nouns",
+            "Singular and plural forms",
+            "Common uncountable nouns"
+          ],
+          "slug": "countable-and-uncountable-nouns",
+          "topic_id": "QUANTIFIERS"
+        },
+        {
+          "topic": "Plural Nouns",
+          "subtopics": [
+            "Regular plural forms",
+            "Irregular plurals",
+            "Spelling rules",
+            "Plural-only nouns"
+          ],
+          "slug": "plural-nouns",
+          "topic_id": "PLURAL_AND_SPELLING"
+        },
+        {
+          "topic": "Articles: A, An and The",
+          "subtopics": [
+            "Indefinite articles",
+            "Definite article",
+            "First and subsequent references",
+            "General and specific meaning"
+          ],
+          "slug": "articles-a-an-and-the",
+          "topic_id": "ARTICLES_AND_DETERMINERS"
+        },
+        {
+          "topic": "Zero Article",
+          "subtopics": [
+            "General plural nouns",
+            "Uncountable nouns",
+            "Meals, languages and school subjects",
+            "Common expressions"
+          ],
+          "slug": "zero-article",
+          "topic_id": "ARTICLES_AND_DETERMINERS"
+        },
+        {
+          "topic": "Possessive Nouns",
+          "subtopics": [
+            "Apostrophe + s",
+            "Plural possessives",
+            "Possessive structures with of"
+          ],
+          "slug": "possessive-nouns",
+          "topic_id": "POSSESSIVES_A2"
+        }
+      ]
+    },
+    {
+      "name": "Determiners and Quantifiers",
+      "blocks": [
+        {
+          "topic": "Some and Any",
+          "subtopics": [
+            "Use in affirmative sentences",
+            "Use in negative sentences",
+            "Use in questions",
+            "Offers and requests"
+          ],
+          "slug": "some-and-any",
+          "topic_id": "QUANTIFIERS"
+        },
+        {
+          "topic": "Much, Many and A Lot Of",
+          "subtopics": [
+            "Much with uncountable nouns",
+            "Many with countable nouns",
+            "A lot of with both types"
+          ],
+          "slug": "much-many-and-a-lot-of",
+          "topic_id": "QUANTIFIERS"
+        },
+        {
+          "topic": "Few, A Few, Little and A Little",
+          "subtopics": [
+            "Few and a few",
+            "Little and a little",
+            "Countable and uncountable nouns"
+          ],
+          "slug": "few-a-few-little-and-a-little",
+          "topic_id": null
+        },
+        {
+          "topic": "Too and Enough",
+          "subtopics": [
+            "Too + adjective",
+            "Too much and too many",
+            "Adjective + enough",
+            "Enough + noun"
+          ],
+          "slug": "too-and-enough",
+          "topic_id": null
+        },
+        {
+          "topic": "Other, Another and Others",
+          "subtopics": [
+            "Another + singular noun",
+            "Other + plural or uncountable noun",
+            "Others as pronouns"
+          ],
+          "slug": "other-another-and-others",
+          "topic_id": null
+        },
+        {
+          "topic": "Both, Either and Neither",
+          "subtopics": [
+            "Basic use of both",
+            "Either and neither",
+            "Both of and either of"
+          ],
+          "slug": "both-either-and-neither",
+          "topic_id": null
+        }
+      ]
+    },
+    {
+      "name": "Pronouns and Possessives",
+      "blocks": [
+        {
+          "topic": "Subject and Object Pronouns",
+          "subtopics": [
+            "Subject pronouns",
+            "Object pronouns",
+            "Pronoun position"
+          ],
+          "slug": "subject-and-object-pronouns",
+          "topic_id": null
+        },
+        {
+          "topic": "Possessive Adjectives and Pronouns",
+          "subtopics": [
+            "My, your, his, her, its, our and their",
+            "Mine, yours, his, hers, ours and theirs",
+            "Possessive adjective vs possessive pronoun"
+          ],
+          "slug": "possessive-adjectives-and-pronouns",
+          "topic_id": "POSSESSIVES_A2"
+        },
+        {
+          "topic": "Reflexive Pronouns",
+          "subtopics": [
+            "Myself, yourself, himself, herself",
+            "Ourselves, yourselves and themselves",
+            "Basic reflexive uses"
+          ],
+          "slug": "reflexive-pronouns",
+          "topic_id": null
+        },
+        {
+          "topic": "Indefinite Pronouns",
+          "subtopics": [
+            "Someone, anyone, no one and everyone",
+            "Something, anything, nothing and everything",
+            "Somewhere, anywhere, nowhere and everywhere"
+          ],
+          "slug": "indefinite-pronouns",
+          "topic_id": null
+        },
+        {
+          "topic": "One and Ones",
+          "subtopics": [
+            "Replacing singular nouns",
+            "Replacing plural nouns",
+            "Avoiding repetition"
+          ],
+          "slug": "one-and-ones",
+          "topic_id": null
+        }
+      ]
+    },
+    {
+      "name": "Adjectives and Adverbs",
+      "blocks": [
+        {
+          "topic": "Adjective Order",
+          "subtopics": [
+            "Opinion, size, age, shape and colour",
+            "Origin and material",
+            "Adjective order before nouns"
+          ],
+          "slug": "adjective-order",
+          "topic_id": null
+        },
+        {
+          "topic": "Comparative Adjectives",
+          "subtopics": [
+            "Short adjectives",
+            "Long adjectives",
+            "Irregular comparatives",
+            "Than"
+          ],
+          "slug": "comparative-adjectives",
+          "topic_id": "COMPARATIVES_AND_SUPERLATIVES"
+        },
+        {
+          "topic": "Superlative Adjectives",
+          "subtopics": [
+            "Short and long adjectives",
+            "Irregular superlatives",
+            "The + superlative",
+            "In and of"
+          ],
+          "slug": "superlative-adjectives",
+          "topic_id": "COMPARATIVES_AND_SUPERLATIVES"
+        },
+        {
+          "topic": "As ... As",
+          "subtopics": [
+            "Equality comparisons",
+            "Not as ... as",
+            "As much as and as many as"
+          ],
+          "slug": "as-as",
+          "topic_id": null
+        },
+        {
+          "topic": "Adverbs of Manner",
+          "subtopics": [
+            "Formation with -ly",
+            "Irregular adverbs",
+            "Adjective vs adverb",
+            "Position in sentences"
+          ],
+          "slug": "adverbs-of-manner",
+          "topic_id": "ADVERBS_OF_FREQUENCY"
+        },
+        {
+          "topic": "Adverbs of Frequency and Degree",
+          "subtopics": [
+            "Always, usually, often, sometimes and never",
+            "Very, quite, really and too",
+            "Adverb position"
+          ],
+          "slug": "adverbs-of-frequency-and-degree",
+          "topic_id": "ADVERBS_OF_FREQUENCY"
+        },
+        {
+          "topic": "Adverbs of Time and Place",
+          "subtopics": [
+            "Today, yesterday, tomorrow and soon",
+            "Here, there, everywhere and outside",
+            "Position in sentences"
+          ],
+          "slug": "adverbs-of-time-and-place",
+          "topic_id": "ADVERBS_OF_FREQUENCY"
+        }
+      ]
+    },
+    {
+      "name": "Prepositions",
+      "blocks": [
+        {
+          "topic": "Prepositions of Time",
+          "subtopics": [
+            "At, on and in",
+            "Before and after",
+            "During",
+            "From ... to",
+            "Until"
+          ],
+          "slug": "prepositions-of-time",
+          "topic_id": "PREPOSITIONS_OF_TIME_AND_PLACE"
+        },
+        {
+          "topic": "Prepositions of Place",
+          "subtopics": [
+            "At, in and on",
+            "Above and below",
+            "Behind and in front of",
+            "Between and opposite",
+            "Next to and near"
+          ],
+          "slug": "prepositions-of-place",
+          "topic_id": "PREPOSITIONS_OF_TIME_AND_PLACE"
+        },
+        {
+          "topic": "Prepositions of Movement",
+          "subtopics": [
+            "Into and out of",
+            "Across and through",
+            "Along and past",
+            "Towards and away from"
+          ],
+          "slug": "prepositions-of-movement",
+          "topic_id": "PREPOSITIONS_OF_TIME_AND_PLACE"
+        },
+        {
+          "topic": "Adjective + Preposition",
+          "subtopics": [
+            "Good at",
+            "Interested in",
+            "Afraid of",
+            "Famous for",
+            "Different from"
+          ],
+          "slug": "adjective-preposition",
+          "topic_id": "PREPOSITIONS_OF_TIME_AND_PLACE"
+        },
+        {
+          "topic": "Verb + Preposition",
+          "subtopics": [
+            "Listen to",
+            "Wait for",
+            "Look at and look for",
+            "Depend on",
+            "Talk to and talk about"
+          ],
+          "slug": "verb-preposition",
+          "topic_id": "PREPOSITIONS_OF_TIME_AND_PLACE"
+        }
+      ]
+    },
+    {
+      "name": "Questions and Sentence Structure",
+      "blocks": [
+        {
+          "topic": "Wh- Questions",
+          "subtopics": [
+            "Who, what, where, when and why",
+            "Which, whose and how",
+            "How much, how many and how often",
+            "How long and how far"
+          ],
+          "slug": "wh-questions",
+          "topic_id": "QUESTION_FORMS"
+        },
+        {
+          "topic": "Subject and Object Questions",
+          "subtopics": [
+            "Questions about the subject",
+            "Questions about the object",
+            "Auxiliary verbs in questions"
+          ],
+          "slug": "subject-and-object-questions",
+          "topic_id": "QUESTION_FORMS"
+        },
+        {
+          "topic": "Question Tags",
+          "subtopics": [
+            "Basic question tag formation",
+            "Positive and negative tags",
+            "Tags with be and auxiliary verbs"
+          ],
+          "slug": "question-tags",
+          "topic_id": "QUESTION_FORMS"
+        },
+        {
+          "topic": "Indirect Questions",
+          "subtopics": [
+            "Could you tell me ...?",
+            "Do you know ...?",
+            "Word order in indirect questions"
+          ],
+          "slug": "indirect-questions",
+          "topic_id": "QUESTION_FORMS"
+        },
+        {
+          "topic": "There Is and There Are",
+          "subtopics": [
+            "Affirmative and negative forms",
+            "Questions",
+            "There was and there were",
+            "There will be"
+          ],
+          "slug": "there-is-and-there-are",
+          "topic_id": "THERE_IS_THERE_ARE"
+        },
+        {
+          "topic": "Imperatives",
+          "subtopics": [
+            "Affirmative imperatives",
+            "Negative imperatives",
+            "Let's and let's not",
+            "Instructions and advice"
+          ],
+          "slug": "imperatives",
+          "topic_id": "IMPERATIVES_AND_REQUESTS"
+        }
+      ]
+    },
+    {
+      "name": "Verb Patterns",
+      "blocks": [
+        {
+          "topic": "Verb + Infinitive",
+          "subtopics": [
+            "Want to",
+            "Need to",
+            "Would like to",
+            "Hope to",
+            "Decide to"
+          ],
+          "slug": "verb-infinitive",
+          "topic_id": "GERUNDS_AND_INFINITIVES"
+        },
+        {
+          "topic": "Verb + Gerund",
+          "subtopics": [
+            "Enjoy doing",
+            "Like and love doing",
+            "Hate doing",
+            "Finish doing",
+            "Avoid doing"
+          ],
+          "slug": "verb-gerund",
+          "topic_id": "GERUNDS_AND_INFINITIVES"
+        },
+        {
+          "topic": "Verb + Object + Infinitive",
+          "subtopics": [
+            "Want someone to do something",
+            "Ask someone to do something",
+            "Tell someone to do something"
+          ],
+          "slug": "verb-object-infinitive",
+          "topic_id": "GERUNDS_AND_INFINITIVES"
+        },
+        {
+          "topic": "Infinitive of Purpose",
+          "subtopics": [
+            "To + infinitive",
+            "Expressing reasons and purposes",
+            "Why ...? and to ..."
+          ],
+          "slug": "infinitive-of-purpose",
+          "topic_id": "GERUNDS_AND_INFINITIVES"
+        },
+        {
+          "topic": "Like, Love, Hate and Prefer",
+          "subtopics": [
+            "Verb + -ing",
+            "Verb + to-infinitive",
+            "Would prefer",
+            "Would rather"
+          ],
+          "slug": "like-love-hate-and-prefer",
+          "topic_id": "LIKE_AND_WOULD_LIKE"
+        }
+      ]
+    },
+    {
+      "name": "Passive Voice",
+      "blocks": [
+        {
+          "topic": "Present Simple Passive",
+          "subtopics": [
+            "Am, is and are + past participle",
+            "Affirmative, negative and interrogative forms",
+            "By + agent"
+          ],
+          "slug": "present-simple-passive",
+          "topic_id": "PASSIVE_VOICE"
+        },
+        {
+          "topic": "Past Simple Passive",
+          "subtopics": [
+            "Was and were + past participle",
+            "Affirmative and negative forms",
+            "Questions in the passive"
+          ],
+          "slug": "past-simple-passive",
+          "topic_id": "PASSIVE_VOICE"
+        },
+        {
+          "topic": "Active vs Passive Voice",
+          "subtopics": [
+            "Choosing between active and passive",
+            "Focus on the action or the agent",
+            "Common passive structures"
+          ],
+          "slug": "active-vs-passive-voice",
+          "topic_id": "PASSIVE_VOICE"
+        }
+      ]
+    },
+    {
+      "name": "Reported Speech",
+      "blocks": [
+        {
+          "topic": "Reported Statements",
+          "subtopics": [
+            "Say and tell",
+            "Basic tense changes",
+            "Pronoun changes",
+            "Time and place expressions"
+          ],
+          "slug": "reported-statements",
+          "topic_id": null
+        },
+        {
+          "topic": "Reported Questions",
+          "subtopics": [
+            "Reporting yes/no questions",
+            "Reporting wh- questions",
+            "Word order in reported questions"
+          ],
+          "slug": "reported-questions",
+          "topic_id": null
+        },
+        {
+          "topic": "Reported Commands and Requests",
+          "subtopics": [
+            "Tell someone to do something",
+            "Ask someone to do something",
+            "Negative reported commands"
+          ],
+          "slug": "reported-commands-and-requests",
+          "topic_id": null
+        }
+      ]
+    },
+    {
+      "name": "Conjunctions and Linking Words",
+      "blocks": [
+        {
+          "topic": "Coordinating Conjunctions",
+          "subtopics": [
+            "And",
+            "But",
+            "Or",
+            "So"
+          ],
+          "slug": "coordinating-conjunctions",
+          "topic_id": "CONJUNCTIONS_AND_LINKERS"
+        },
+        {
+          "topic": "Because and Because Of",
+          "subtopics": [
+            "Because + clause",
+            "Because of + noun or noun phrase"
+          ],
+          "slug": "because-and-because-of",
+          "topic_id": null
+        },
+        {
+          "topic": "Although, Though and However",
+          "subtopics": [
+            "Expressing contrast",
+            "Although and though + clause",
+            "However as a linking adverb"
+          ],
+          "slug": "although-though-and-however",
+          "topic_id": null
+        },
+        {
+          "topic": "When, While and Before",
+          "subtopics": [
+            "Time clauses",
+            "Simultaneous actions",
+            "Sequence of events"
+          ],
+          "slug": "when-while-and-before",
+          "topic_id": null
+        },
+        {
+          "topic": "So and Such",
+          "subtopics": [
+            "So + adjective or adverb",
+            "Such + noun phrase",
+            "Expressing degree"
+          ],
+          "slug": "so-and-such",
+          "topic_id": null
+        }
+      ]
+    },
+    {
+      "name": "Basic Phrasal Verbs and Expressions",
+      "blocks": [
+        {
+          "topic": "Common Phrasal Verbs",
+          "subtopics": [
+            "Get up",
+            "Wake up",
+            "Turn on and turn off",
+            "Put on and take off",
+            "Look after",
+            "Find out"
+          ],
+          "slug": "common-phrasal-verbs",
+          "topic_id": "PHRASAL_VERBS"
+        },
+        {
+          "topic": "Separable and Inseparable Phrasal Verbs",
+          "subtopics": [
+            "Object placement",
+            "Pronoun position",
+            "Common examples"
+          ],
+          "slug": "separable-and-inseparable-phrasal-verbs",
+          "topic_id": "PHRASAL_VERBS"
+        },
+        {
+          "topic": "Common Verb Expressions",
+          "subtopics": [
+            "Have a shower",
+            "Make a mistake",
+            "Take a photo",
+            "Do homework",
+            "Go shopping"
+          ],
+          "slug": "common-verb-expressions",
+          "topic_id": null
+        }
+      ]
+    },
+    {
+      "name": "Word Formation and Spelling",
+      "blocks": [
+        {
+          "topic": "Noun Formation",
+          "subtopics": [
+            "Common noun suffixes",
+            "-er and -or",
+            "-ness",
+            "-tion and -ment"
+          ],
+          "slug": "noun-formation",
+          "topic_id": null
+        },
+        {
+          "topic": "Adjective Formation",
+          "subtopics": [
+            "-ful and -less",
+            "-ed and -ing adjectives",
+            "Common adjective endings"
+          ],
+          "slug": "adjective-formation",
+          "topic_id": null
+        },
+        {
+          "topic": "Prefixes",
+          "subtopics": [
+            "Un-",
+            "In- and im-",
+            "Dis-",
+            "Re-"
+          ],
+          "slug": "prefixes",
+          "topic_id": null
+        },
+        {
+          "topic": "Comparative and Superlative Spelling",
+          "subtopics": [
+            "Spelling rules for -er and -est",
+            "Doubling final consonants",
+            "Changing -y to -i"
+          ],
+          "slug": "comparative-and-superlative-spelling",
+          "topic_id": "COMPARATIVES_AND_SUPERLATIVES"
+        }
+      ]
+    },
+    {
+      "name": "Numbers, Dates and Quantities",
+      "blocks": [
+        {
+          "topic": "Ordinal Numbers and Dates",
+          "subtopics": [
+            "Ordinal numbers",
+            "Writing and saying dates",
+            "British and American date formats"
+          ],
+          "slug": "ordinal-numbers-and-dates",
+          "topic_id": null
+        },
+        {
+          "topic": "Fractions, Percentages and Decimals",
+          "subtopics": [
+            "Common fractions",
+            "Percentages",
+            "Decimal numbers"
+          ],
+          "slug": "fractions-percentages-and-decimals",
+          "topic_id": null
+        },
+        {
+          "topic": "Measurements and Quantities",
+          "subtopics": [
+            "Weight and length",
+            "Distance and temperature",
+            "Containers and quantities",
+            "Units of measurement"
+          ],
+          "slug": "measurements-and-quantities",
+          "topic_id": null
+        }
+      ]
+    },
+    {
+      "name": "A2 Key Word Transformations and Sentence Patterns",
+      "blocks": [
+        {
+          "topic": "Basic Sentence Transformations",
+          "subtopics": [
+            "Changing affirmative to negative",
+            "Changing statements to questions",
+            "Combining sentences",
+            "Rephrasing with equivalent expressions"
+          ],
+          "slug": "basic-sentence-transformations",
+          "topic_id": null
+        },
+        {
+          "topic": "Comparative and Superlative Transformations",
+          "subtopics": [
+            "As ... as",
+            "Not as ... as",
+            "Comparative to superlative transformations"
+          ],
+          "slug": "comparative-and-superlative-transformations",
+          "topic_id": "COMPARATIVES_AND_SUPERLATIVES"
+        },
+        {
+          "topic": "Modal Verb Transformations",
+          "subtopics": [
+            "Must and have to",
+            "Should and ought to",
+            "Can and be able to"
+          ],
+          "slug": "modal-verb-transformations",
+          "topic_id": "MODAL_VERBS"
+        },
+        {
+          "topic": "Common A2 Sentence Patterns",
+          "subtopics": [
+            "It takes + person + time + to-infinitive",
+            "Would like + noun or infinitive",
+            "Too ... to",
+            "Adjective + enough + to-infinitive"
+          ],
+          "slug": "common-a2-sentence-patterns",
+          "topic_id": "WORD_ORDER"
+        }
+      ]
+    }
+  ],
+  "title": "A2 English Grammar Syllabus",
+  "description": "Complete grammar syllabus for A2 level, organized into categories and study blocks."
+}

@@ -214,8 +214,8 @@ def rename_profile(
         if preferred_language in LANGUAGES:
             # Changing language restores the band last used in that language.
             # Only when there is none does it fall back to the same CEFR band,
-            # and only when that band exists there: English has no A1, so a
-            # Norwegian A1 learner moving to English lands on the lowest band
+            # and only when that band exists there: Norskprøven stops at C1, so a
+            # C2 English learner moving to Norwegian lands on the lowest band
             # rather than on a level the exam does not offer.
             restored = remembered_level(user, preferred_language)
             if restored is None:
