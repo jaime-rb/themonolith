@@ -123,10 +123,16 @@ make frontend        # Vite dev server
 Its own documentation starts at `projects/cambridge/README.md` and
 `projects/cambridge/docs/`.
 
+## What is next
+
+This is Foundation v0.1.0. The work that remains — a real agent runtime, workflow
+approval gates, PostgreSQL memory and template migrations — is tracked in
+[`docs/roadmap.md`](docs/roadmap.md), with the acceptance criteria for each and
+the decisions that should not be re-litigated.
+
 ## Design notes
 
-- **Isolation is enforced, not requested.** A project-scoped Brain read requires
-  the project id; the provider refuses without it, and never falls back to a
+- **Isolation is enforced, not requested.** A project-scoped Brain read requires  the project id; the provider refuses without it, and never falls back to a
   shared folder.
 - **Nothing generated becomes knowledge by being written.** Proposals go to a
   `proposals/` section that search does not read; promotion is a separate act.
